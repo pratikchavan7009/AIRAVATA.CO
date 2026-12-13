@@ -403,6 +403,14 @@ function AppWorkspace() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
+    const themeColor = isDark ? '#000000' : '#FFFFFF';
+    let metaThemeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!metaThemeColor) {
+      metaThemeColor = document.createElement('meta');
+      metaThemeColor.name = 'theme-color';
+      document.head.appendChild(metaThemeColor);
+    }
+    metaThemeColor.setAttribute('content', themeColor);
     try {
       localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
     } catch {
@@ -800,9 +808,12 @@ function AppWorkspace() {
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7] print:bg-white print:text-black">
-      {/* Apple Frosted Floating Sticky Header */}
-      <header className="no-print sticky top-0 z-30 h-16 border-b border-black/[0.06] bg-white/80 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0A0A0C]/80">
-        <div className="mx-auto flex h-full max-w-[1680px] items-center justify-between gap-4 px-5">
+      {/* Solid Edge-to-Edge iPadOS-Seamless Sticky Header (No Blur Scrim, Exact Safe-Area Inset) */}
+      <header
+        data-testid="app-top-header"
+        className="no-print sticky top-0 left-0 right-0 z-30 w-full border-b border-black/[0.08] bg-[#FFFFFF] pt-[env(safe-area-inset-top,0px)] dark:border-white/[0.09] dark:bg-[#000000]"
+      >
+        <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-4 px-5">
           <a
             href="#workspace"
             onClick={(e) => {

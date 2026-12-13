@@ -14,13 +14,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-  }
-
-  body {
     color: #1D1D1F;
     background-color: #F5F5F7;
   }
 
+  html.dark,
   .dark body {
     color: #F5F5F7;
     background-color: #000000;

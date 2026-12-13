@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#000000" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Airavata" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -25,18 +25,26 @@
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       (function () {
+        var isDark = true;
         try {
           var saved = localStorage.getItem('airavata_theme_v1');
-          if (saved !== 'light') {
-            document.documentElement.classList.add('dark');
-          }
+          isDark = saved !== 'light';
         } catch (e) {
+          isDark = true;
+        }
+        if (isDark) {
           document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) {
+          meta.setAttribute('content', isDark ? '#000000' : '#FFFFFF');
         }
       })();
     </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-[#000000] dark:text-[#F8FAFC] antialiased">
+  <body class="bg-[#F5F5F7] text-[#1D1D1F] dark:bg-[#000000] dark:text-[#F5F5F7] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
