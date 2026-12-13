@@ -1,0 +1,8 @@
+{
+  "name": "AIRAVATA MAX",
+  "description": "AI-powered civil engineering RA billing workbench that parses site measurements and generates cross-linked Excel workbooks with live formulas. ",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
