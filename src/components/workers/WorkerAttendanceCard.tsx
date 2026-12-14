@@ -196,43 +196,44 @@ export function WorkerAttendanceCard({
   return (
     <article
       data-testid={`worker-card-${worker.id}`}
-      className="relative rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl transition-all duration-200 hover:-translate-y-[1px] hover:border-black/[0.14] dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.18]"
+      className="ron-glass-card !rounded-[26px] relative transition-all duration-200 hover:-translate-y-[1px]"
     >
-      {/* Top Row: Clickable Worker Name + Per-Worker Date Pill + Three-Dot Menu */}
+      {/* Top Row: Clickable Worker Name + Per-Worker Date Pill + Circular Hub Button */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-black/[0.06] px-5 py-3.5 dark:border-white/[0.08]">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onOpenHub(worker.id, 'calendar')}
-              className="truncate text-left text-[15px] font-semibold tracking-[-0.015em] text-[#1D1D1F] transition-colors hover:opacity-75 focus-visible:outline-none focus-visible:underline dark:text-[#F5F5F7]"
+              className="ron-heading truncate text-left text-[16px] font-medium tracking-[-0.015em] text-[#121614] transition-colors hover:opacity-75 focus-visible:outline-none focus-visible:underline dark:text-[#F4F6F5]"
             >
               {worker.name}
             </button>
+            <span className="ron-pill-neutral !py-0.5 !text-[10px]">
+              {worker.designation}
+            </span>
             {showSiteBadge && primarySite && (
               <span
                 data-testid={`worker-site-badge-${worker.id}`}
-                className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-black/[0.04] px-2 py-0.5 text-[10px] font-semibold tracking-tight text-[#1D1D1F] dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-[#F5F5F7]"
+                className="ron-pill-neutral inline-flex items-center gap-1 !py-0.5 !text-[10px]"
               >
-                <Building2 className="h-2.5 w-2.5 text-[#6E6E73] dark:text-[#86868B]" />
+                <Building2 className="h-2.5 w-2.5 opacity-70" />
                 <span className="max-w-[130px] truncate">{primarySite.name}</span>
               </span>
             )}
             {primarySite && daySiteId && daySiteId !== primarySite.id && (
-              <span className="rounded-full border border-[#0A84FF]/30 bg-[#0A84FF]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0066CC] dark:text-[#0A84FF]">
+              <span className="rounded-full border border-[#0A84FF]/30 bg-[#0A84FF]/10 px-2 py-0.5 text-[10px] font-semibold text-[#0066CC] dark:text-[#64B5FF]">
                 Shifted today
               </span>
             )}
             {!worker.active && (
-              <span className="rounded-full bg-black/[0.05] px-2 py-0.5 text-[10px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#86868B]">
+              <span className="ron-pill-amber !py-0.5 !text-[10px]">
                 Archived
               </span>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
-            <span>{worker.designation}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums text-[#1D1D1F]/80 dark:text-[#F5F5F7]/80">
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#5C6660] dark:text-[#8E9B94]">
+            <span className="font-mono tabular-nums text-[#121614]/85 dark:text-[#F4F6F5]/85">
               {payRateText}
             </span>
             <span aria-hidden="true">·</span>
@@ -282,13 +283,13 @@ export function WorkerAttendanceCard({
             </button>
           </div>
 
-          {/* Three-dot Menu Button -> Opens Worker Detail Hub */}
+          {/* Circular Glass Hub Button -> Opens Worker Detail Hub */}
           <button
             type="button"
             onClick={() => onOpenHub(worker.id, 'profile')}
             aria-label={`Open detail hub for ${worker.name}`}
             title="Worker Profile, Calendar & Advances"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.03] text-[#6E6E73] transition-all hover:bg-black/[0.08] hover:text-[#1D1D1F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/25 dark:border-white/[0.10] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:bg-white/[0.12] dark:hover:text-[#F5F5F7] dark:focus-visible:ring-white/30"
+            className="ron-icon-btn h-8 w-8"
           >
             <MoreVertical className="h-4 w-4" />
           </button>
@@ -408,12 +409,12 @@ export function WorkerAttendanceCard({
             }
             aria-pressed={status === 'P' || status === 'HD'}
             title="Click once for Present (1.0), click again for Half Day (0.5)"
-            className={`inline-flex h-9 min-w-[70px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold tracking-wide transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#30D158]/50 disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap ${
+            className={`inline-flex h-9 min-w-[70px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold tracking-wide transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#108258]/40 disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap ${
               status === 'P'
-                ? 'border-[#30D158] bg-[#30D158] text-black shadow-sm hover:brightness-95'
+                ? 'border-[#108258]/45 bg-[#108258]/15 text-[#0F6B48] shadow-[0_0_16px_rgba(16,130,88,0.18)] dark:border-[#34D399]/50 dark:bg-[#34D399]/20 dark:text-[#6EE7B7] dark:shadow-[0_0_18px_rgba(52,211,153,0.22)]'
                 : status === 'HD'
-                ? 'border-[#0A84FF] bg-[#0A84FF] text-white shadow-sm hover:brightness-95'
-                : 'border-black/[0.12] bg-black/[0.03] text-[#1D1D1F] hover:border-[#30D158]/70 hover:text-[#146C2E] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:border-[#30D158]/70 dark:hover:text-[#30D158]'
+                ? 'border-[#0A84FF]/45 bg-[#0A84FF]/15 text-[#0055B3] shadow-[0_0_14px_rgba(10,132,255,0.16)] dark:border-[#64B5FF]/50 dark:bg-[#0A84FF]/22 dark:text-[#93C5FD]'
+                : 'border-black/[0.1] bg-black/[0.03] text-[#121614] hover:border-[#108258]/50 hover:text-[#0F6B48] dark:border-white/[0.11] dark:bg-white/[0.05] dark:text-[#F4F6F5] dark:hover:border-[#34D399]/50 dark:hover:text-[#6EE7B7]'
             }`}
           >
             {status === 'HD' ? 'HD / ½' : 'P'}
@@ -427,10 +428,10 @@ export function WorkerAttendanceCard({
             aria-label={`Mark ${worker.name} Absent`}
             aria-pressed={status === 'A'}
             title="Mark Absent (clears O/T hrs to 0)"
-            className={`inline-flex h-9 min-w-[46px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF453A]/50 disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap ${
+            className={`inline-flex h-9 min-w-[46px] items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E11D48]/40 disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap ${
               status === 'A'
-                ? 'border-[#FF453A] bg-[#FF453A] text-white shadow-sm hover:brightness-95'
-                : 'border-black/[0.12] bg-black/[0.03] text-[#1D1D1F] hover:border-[#FF453A]/70 hover:text-[#B31919] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:border-[#FF453A]/70 dark:hover:text-[#FF453A]'
+                ? 'border-[#E11D48]/45 bg-[#E11D48]/14 text-[#BE123C] shadow-[0_0_16px_rgba(225,29,72,0.16)] dark:border-[#FB7185]/50 dark:bg-[#FB7185]/20 dark:text-[#FDA4AF]'
+                : 'border-black/[0.1] bg-black/[0.03] text-[#121614] hover:border-[#E11D48]/50 hover:text-[#BE123C] dark:border-white/[0.11] dark:bg-white/[0.05] dark:text-[#F4F6F5] dark:hover:border-[#FB7185]/50 dark:hover:text-[#FDA4AF]'
             }`}
           >
             A
@@ -496,39 +497,39 @@ export function WorkerAttendanceCard({
         </div>
       </div>
 
-      {/* Live Month-To-Date Footer Strip */}
-      <div className="grid grid-cols-5 divide-x divide-black/[0.06] overflow-hidden rounded-b-3xl border-t border-black/[0.06] bg-black/[0.02] px-2 py-2.5 text-center dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#0A0A0C]/70">
+      {/* Live Month-To-Date Telemetry Strip */}
+      <div className="grid grid-cols-5 divide-x divide-black/[0.06] overflow-hidden rounded-b-[26px] border-t border-black/[0.06] bg-black/[0.02] px-2 py-2.5 text-center dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-[#080C0A]/70">
         <div className="px-1">
-          <div className="text-[10px] font-medium text-[#6E6E73] dark:text-[#86868B]">Days</div>
-          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#5C6660] dark:text-[#8E9B94]">Days</div>
+          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#121614] dark:text-[#F4F6F5]">
             {summary.effectiveDays}
           </div>
         </div>
         <div className="px-1">
-          <div className="text-[10px] font-medium text-[#6E6E73] dark:text-[#86868B]">OT Hrs</div>
-          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#B25E00] dark:text-[#FF9F0A]">
+          <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#5C6660] dark:text-[#8E9B94]">OT Hrs</div>
+          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#B25E00] dark:text-[#FBBF24]">
             {summary.totalOtHours}h
           </div>
         </div>
         <div className="px-1">
-          <div className="text-[10px] font-medium text-[#6E6E73] dark:text-[#86868B]">Earned</div>
-          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#5C6660] dark:text-[#8E9B94]">Earned</div>
+          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#121614] dark:text-[#F4F6F5]">
             ₹{formatRupeesCompact(summary.grossEarned)}
           </div>
         </div>
         <div className="px-1">
-          <div className="text-[10px] font-medium text-[#6E6E73] dark:text-[#86868B]">Advance</div>
-          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#B25E00] dark:text-[#FF9F0A]">
+          <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#5C6660] dark:text-[#8E9B94]">Advance</div>
+          <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-[#B25E00] dark:text-[#FBBF24]">
             ₹{formatRupeesCompact(summary.totalAdvance)}
           </div>
         </div>
         <div className="px-1">
-          <div className="text-[10px] font-medium text-[#6E6E73] dark:text-[#86868B]">Net Payable</div>
+          <div className="text-[10px] font-medium uppercase tracking-[0.04em] text-[#5C6660] dark:text-[#8E9B94]">Net Payable</div>
           <div
             className={`mt-0.5 font-mono text-xs font-bold tabular-nums ${
               summary.netPayable < 0
-                ? 'text-[#D70015] dark:text-[#FF453A]'
-                : 'text-[#146C2E] dark:text-[#30D158]'
+                ? 'text-[#BE123C] dark:text-[#FB7185]'
+                : 'text-[#0F6B48] dark:text-[#34D399]'
             }`}
           >
             ₹{formatRupeesCompact(summary.netPayable)}

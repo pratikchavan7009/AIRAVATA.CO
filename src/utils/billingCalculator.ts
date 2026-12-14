@@ -64,8 +64,10 @@ export function computeBillingSummary(
   settings: ProjectSettings,
   bbsLink?: BbsBillingLinkContext
 ): BillingSummary {
-  const cgstDec = (Number(settings.cgstPercent) || 0) / 100;
-  const sgstDec = (Number(settings.sgstPercent) || 0) / 100;
+  const rawCgst = Number(settings.cgstPercent);
+  const rawSgst = Number(settings.sgstPercent);
+  const cgstDec = (Number.isFinite(rawCgst) ? Math.max(0, rawCgst) : 0) / 100;
+  const sgstDec = (Number.isFinite(rawSgst) ? Math.max(0, rawSgst) : 0) / 100;
 
   const computedItems: ComputedBOQItem[] = items.map((item) => {
     const isLinkedSteel = Boolean(
@@ -75,13 +77,18 @@ export function computeBillingSummary(
     );
 
     if (isLinkedSteel && bbsLink) {
-      const activeDias = bbsLink.computedBbs.diaSummaries.filter((d) =>
+      const allDias = Array.isArray(bbsLink.computedBbs?.diaSummaries)
+        ? bbsLink.computedBbs.diaSummaries
+        : [];
+      const activeDias = allDias.filter((d) =>
         bbsLink.bbs.hideZeroDiaInMeasurement ? d.netBillableMt > 0 : true
       );
       const effectiveDias =
         activeDias.length > 0
           ? activeDias
-          : [bbsLink.computedBbs.diaSummaries[0]];
+          : allDias.length > 0
+            ? [allDias[0]]
+            : [];
 
       const computedMeasurements: ComputedMeasurementRow[] = effectiveDias.map(
         (diaSummary) => ({
@@ -308,17 +315,21 @@ export function calculateDeductionBreakdown(
   totalDeductions: number;
   netPayableAfterDeductions: number;
 } {
+  const safeSub = Number.isFinite(subtotalExclGst) ? subtotalExclGst : 0;
+  const safeGross = Number.isFinite(totalInclGst) ? totalInclGst : 0;
+  const safeRetPct = Number.isFinite(config.retentionPercent) ? Math.max(0, config.retentionPercent) : 0;
+  const safeTdsPct = Number.isFinite(config.tdsPercent) ? Math.max(0, config.tdsPercent) : 0;
   const retentionBaseAmount =
-    config.retentionBase === 'GROSS' ? totalInclGst : subtotalExclGst;
+    config.retentionBase === 'GROSS' ? safeGross : safeSub;
   const retentionAmount = config.enableRetention
-    ? retentionBaseAmount * (config.retentionPercent / 100)
+    ? retentionBaseAmount * (safeRetPct / 100)
     : 0;
   // TDS is strictly calculated on Basic / Taxable Value (Excl. GST)
   const tdsAmount = config.enableTds
-    ? subtotalExclGst * (config.tdsPercent / 100)
+    ? safeSub * (safeTdsPct / 100)
     : 0;
   const totalDeductions = retentionAmount + tdsAmount;
-  const netPayableAfterDeductions = totalInclGst - totalDeductions;
+  const netPayableAfterDeductions = safeGross - totalDeductions;
   return {
     retentionAmount,
     tdsAmount,

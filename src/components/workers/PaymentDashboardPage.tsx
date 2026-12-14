@@ -68,29 +68,29 @@ function PayrollDonutChart({ metrics }: { metrics: DashboardMetrics }) {
       id: 'wages_paid',
       label: 'Daily Wages Paid',
       value: Math.max(0, metrics.totalDailyWagesPaid),
-      color: '#A1A1AA',
-      textClass: 'text-[#1D1D1F] dark:text-[#E5E5EA]',
+      color: '#94A39B',
+      textClass: 'text-[#121614] dark:text-[#E5ECE8]',
     },
     {
       id: 'salary_paid',
       label: 'Monthly Salary Paid',
       value: Math.max(0, metrics.totalMonthlySalaryPaid),
-      color: '#636366',
-      textClass: 'text-[#48484A] dark:text-[#AEAEB2]',
+      color: '#5C6660',
+      textClass: 'text-[#444E49] dark:text-[#B4C0B9]',
     },
     {
       id: 'advance_paid',
       label: 'Total Advance Paid',
       value: Math.max(0, metrics.totalAdvancePaid),
-      color: '#FF9F0A',
-      textClass: 'text-[#B25E00] dark:text-[#FF9F0A]',
+      color: '#F59E0B',
+      textClass: 'text-[#B25E00] dark:text-[#FBBF24]',
     },
     {
       id: 'unpaid',
       label: 'Remaining Unpaid Payable',
       value: Math.max(0, metrics.totalPayable),
-      color: '#30D158',
-      textClass: 'text-[#146C2E] dark:text-[#30D158]',
+      color: '#108258',
+      textClass: 'text-[#0F6B48] dark:text-[#34D399]',
     },
   ];
 
@@ -104,18 +104,18 @@ function PayrollDonutChart({ metrics }: { metrics: DashboardMetrics }) {
   return (
     <div
       data-testid="dashboard-donut-chart"
-      className="flex h-full flex-col rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="ron-glass-card flex h-full flex-col p-5"
     >
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <h3 className="ron-heading text-base font-normal tracking-[-0.015em] text-[#121614] dark:text-[#F4F6F5]">
             Payroll Distribution
           </h3>
-          <p className="text-[11px] text-[#6E6E73] dark:text-[#86868B]">
+          <p className="text-[11px] text-[#5C6660] dark:text-[#8E9B94]">
             Wages Paid vs. Salary Paid vs. Advances vs. Unpaid Payable
           </p>
         </div>
-        <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#AEAEB2]">
+        <span className="ron-pill-neutral font-mono text-[11px] font-semibold tabular-nums">
           {metrics.paidPercent}% disbursed
         </span>
       </div>
@@ -258,35 +258,35 @@ function WorkerComparisonBarChart({
   return (
     <div
       data-testid="dashboard-grouped-bar-chart"
-      className="flex h-full flex-col rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="ron-glass-card flex h-full flex-col p-5"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <h3 className="ron-heading text-base font-normal tracking-[-0.015em] text-[#121614] dark:text-[#F4F6F5]">
             Worker-Wise Comparison
           </h3>
-          <p className="text-[11px] text-[#6E6E73] dark:text-[#86868B]">
+          <p className="text-[11px] text-[#5C6660] dark:text-[#8E9B94]">
             Click any worker&apos;s bar to open their Payment Calendar directly
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#5C6660] dark:text-[#8E9B94]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#3A3A3C] dark:bg-[#E5E5EA]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#3A433E] dark:bg-[#E5ECE8]" />
             Gross
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#8E8E93]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B] dark:bg-[#FBBF24]" />
             Paid + Adv
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#30D158]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#108258] dark:bg-[#34D399]" />
             Pending
           </span>
         </div>
       </div>
 
       {/* Hover Tooltip Bar */}
-      <div className="mb-2.5 flex min-h-[26px] items-center justify-between rounded-xl bg-black/[0.03] px-3 py-1 text-[11px] dark:bg-[#0A0A0C]">
+      <div className="mb-2.5 flex min-h-[28px] items-center justify-between rounded-xl border border-black/[0.05] bg-black/[0.025] px-3 py-1 text-[11px] dark:border-white/[0.06] dark:bg-[#080C0A]">
         {hoveredRow ? (
           <>
             <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7] truncate">
@@ -392,7 +392,7 @@ function WorkerComparisonBarChart({
                     width={barW}
                     height={Math.max(1.5, grossH)}
                     rx="3"
-                    className="fill-[#3A3A3C] dark:fill-[#E5E5EA]"
+                    className="fill-[#3A433E] dark:fill-[#E5ECE8]"
                   />
 
                   {/* Bar 2: Paid + Advance */}
@@ -402,7 +402,7 @@ function WorkerComparisonBarChart({
                     width={barW}
                     height={Math.max(1.5, disbursedH)}
                     rx="3"
-                    fill="#8E8E93"
+                    fill="#F59E0B"
                   />
 
                   {/* Bar 3: Pending Payable */}
@@ -412,7 +412,7 @@ function WorkerComparisonBarChart({
                     width={barW}
                     height={Math.max(1.5, pendingH)}
                     rx="3"
-                    fill="#30D158"
+                    fill="#108258"
                   />
 
                   {/* X-axis worker label */}
@@ -528,7 +528,7 @@ export function PaymentDashboardPage({
   return (
     <div className="space-y-6" data-testid="payment-dashboard-page">
       {/* Top Month & Export Control Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/[0.06] bg-white/90 px-5 py-3.5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <div className="ron-glass-card flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <div className="flex flex-wrap items-center gap-3">
           {/* Month / Year Switcher */}
           <div className="flex items-center gap-1.5">
@@ -536,7 +536,7 @@ export function PaymentDashboardPage({
               type="button"
               aria-label="Previous dashboard month"
               onClick={() => onMonthKeyChange(shiftMonthKey(monthKey, -1))}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.03] text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+              className="ron-icon-btn h-9 w-9"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -544,7 +544,7 @@ export function PaymentDashboardPage({
               aria-label="Dashboard month"
               value={month}
               onChange={(e) => onMonthKeyChange(formatMonthKey(year, Number(e.target.value)))}
-              className="h-9 rounded-xl border border-black/[0.08] bg-white px-3 text-xs font-semibold text-[#1D1D1F] focus:border-[#1D1D1F] focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/50"
+              className="h-9 rounded-xl border border-black/[0.09] bg-white/80 px-3 text-xs font-semibold text-[#121614] focus:border-[#121614] focus:outline-none dark:border-white/[0.11] dark:bg-[#080C0A] dark:text-[#F4F6F5] dark:focus:border-white/50"
             >
               {MONTH_NAMES.map((m, idx) => (
                 <option key={m} value={idx + 1}>
@@ -556,7 +556,7 @@ export function PaymentDashboardPage({
               aria-label="Dashboard year"
               value={year}
               onChange={(e) => onMonthKeyChange(formatMonthKey(Number(e.target.value), month))}
-              className="h-9 rounded-xl border border-black/[0.08] bg-white px-3 font-mono text-xs font-semibold tabular-nums text-[#1D1D1F] focus:border-[#1D1D1F] focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/50"
+              className="h-9 rounded-xl border border-black/[0.09] bg-white/80 px-3 font-mono text-xs font-semibold tabular-nums text-[#121614] focus:border-[#121614] focus:outline-none dark:border-white/[0.11] dark:bg-[#080C0A] dark:text-[#F4F6F5] dark:focus:border-white/50"
             >
               {yearOptions.map((y) => (
                 <option key={y} value={y}>
@@ -568,7 +568,7 @@ export function PaymentDashboardPage({
               type="button"
               aria-label="Next dashboard month"
               onClick={() => onMonthKeyChange(shiftMonthKey(monthKey, 1))}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.03] text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+              className="ron-icon-btn h-9 w-9"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -631,93 +631,133 @@ export function PaymentDashboardPage({
         </div>
       </div>
 
-      {/* TOP 5 KPI CARDS */}
+      {/* TOP 5 SMOKY-GLASS KPI TELEMETRY CARDS */}
       <div
         data-testid="dashboard-kpi-strip"
-        className="grid grid-cols-1 divide-y divide-black/[0.06] overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0 dark:divide-white/[0.08] dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
       >
-        <div className="p-5">
-          <div className="text-[11px] font-medium tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-            1. Total Wages Paid
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#5C6660] dark:text-[#8E9B94]">
+              01 · Wages Paid
+            </div>
+            <div
+              data-testid="kpi-daily-wages-paid"
+              className="ron-heading mt-2 font-mono text-2xl font-normal tracking-tight tabular-nums text-[#121614] dark:text-[#F4F6F5]"
+            >
+              ₹{formatRupeesCompact(metrics.totalDailyWagesPaid)}
+            </div>
+            <div className="mt-1 text-[11px] text-[#5C6660] dark:text-[#8E9B94]">
+              Daily-wage settled payouts
+            </div>
           </div>
-          <div
-            data-testid="kpi-daily-wages-paid"
-            className="mt-1.5 font-mono text-xl font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]"
-          >
-            ₹{formatRupeesCompact(metrics.totalDailyWagesPaid)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
-            Daily-wage settled payouts
-          </div>
-        </div>
-
-        <div className="p-5">
-          <div className="text-[11px] font-medium tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-            2. Total Salary Paid
-          </div>
-          <div
-            data-testid="kpi-monthly-salary-paid"
-            className="mt-1.5 font-mono text-xl font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]"
-          >
-            ₹{formatRupeesCompact(metrics.totalMonthlySalaryPaid)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
-            Monthly staff settled payouts
+          <div className="mt-3.5 h-[2px] w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+            <div
+              className="h-full bg-[#121614]/60 dark:bg-white/60"
+              style={{
+                width: `${metrics.grandGrossEarned > 0 ? Math.min(100, Math.round((metrics.totalDailyWagesPaid / metrics.grandGrossEarned) * 100)) : 0}%`,
+              }}
+            />
           </div>
         </div>
 
-        <div className="p-5">
-          <div className="text-[11px] font-medium tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-            3. Total Advance Paid
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#5C6660] dark:text-[#8E9B94]">
+              02 · Salary Paid
+            </div>
+            <div
+              data-testid="kpi-monthly-salary-paid"
+              className="ron-heading mt-2 font-mono text-2xl font-normal tracking-tight tabular-nums text-[#121614] dark:text-[#F4F6F5]"
+            >
+              ₹{formatRupeesCompact(metrics.totalMonthlySalaryPaid)}
+            </div>
+            <div className="mt-1 text-[11px] text-[#5C6660] dark:text-[#8E9B94]">
+              Monthly staff settled payouts
+            </div>
           </div>
-          <div
-            data-testid="kpi-total-advance"
-            className="mt-1.5 font-mono text-xl font-semibold tracking-tight tabular-nums text-[#B25E00] dark:text-[#FF9F0A]"
-          >
-            ₹{formatRupeesCompact(metrics.totalAdvancePaid)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
-            All workers · {formatMonthLabel(monthKey)}
-          </div>
-        </div>
-
-        <div className="bg-[#30D158]/[0.06] p-5 dark:bg-[#30D158]/[0.08]">
-          <div className="text-[11px] font-medium tracking-[0.04em] uppercase text-[#146C2E] dark:text-[#30D158]">
-            4. Wages & Salary Payable
-          </div>
-          <div
-            data-testid="kpi-total-payable"
-            className="mt-1.5 font-mono text-xl font-semibold tracking-tight tabular-nums text-[#146C2E] dark:text-[#30D158]"
-          >
-            ₹{formatRupeesCompact(metrics.totalPayable)}
-          </div>
-          <div className="mt-1 text-[11px] text-[#146C2E]/80 dark:text-[#30D158]/80">
-            Remaining unpaid balance
+          <div className="mt-3.5 h-[2px] w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+            <div
+              className="h-full bg-[#5C6660] dark:bg-[#94A39B]"
+              style={{
+                width: `${metrics.grandGrossEarned > 0 ? Math.min(100, Math.round((metrics.totalMonthlySalaryPaid / metrics.grandGrossEarned) * 100)) : 0}%`,
+              }}
+            />
           </div>
         </div>
 
-        <div className="p-5">
-          <div className="flex items-center justify-between text-[11px] font-medium tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-            <span>5. Grand Gross</span>
-            <span className="font-mono font-semibold normal-case tracking-normal tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
-              {metrics.paidPercent}% paid
-            </span>
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#5C6660] dark:text-[#8E9B94]">
+              03 · Advance Paid
+            </div>
+            <div
+              data-testid="kpi-total-advance"
+              className="ron-heading mt-2 font-mono text-2xl font-normal tracking-tight tabular-nums text-[#B25E00] dark:text-[#FBBF24]"
+            >
+              ₹{formatRupeesCompact(metrics.totalAdvancePaid)}
+            </div>
+            <div className="mt-1 text-[11px] text-[#5C6660] dark:text-[#8E9B94]">
+              All workers · {formatMonthLabel(monthKey)}
+            </div>
           </div>
-          <div
-            data-testid="kpi-grand-gross"
-            className="mt-1.5 font-mono text-xl font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]"
-          >
-            ₹{formatRupeesCompact(metrics.grandGrossEarned)}
+          <div className="mt-3.5 h-[2px] w-full overflow-hidden rounded-full bg-[#F59E0B]/15">
+            <div
+              className="h-full bg-[#F59E0B] dark:bg-[#FBBF24]"
+              style={{
+                width: `${metrics.grandGrossEarned > 0 ? Math.min(100, Math.round((metrics.totalAdvancePaid / metrics.grandGrossEarned) * 100)) : 0}%`,
+              }}
+            />
           </div>
-          {/* Paid vs. Unpaid Percentage Bar */}
-          <div className="mt-2.5 space-y-1">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
+        </div>
+
+        <div className="ron-glass-card flex flex-col justify-between border-[#108258]/25 bg-[#108258]/[0.05] p-5 dark:border-[#34D399]/25 dark:bg-[#108258]/[0.10]">
+          <div>
+            <div className="text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#0F6B48] dark:text-[#34D399]">
+              04 · Net Payable
+            </div>
+            <div
+              data-testid="kpi-total-payable"
+              className="ron-heading mt-2 font-mono text-2xl font-normal tracking-tight tabular-nums text-[#0F6B48] dark:text-[#34D399]"
+            >
+              ₹{formatRupeesCompact(metrics.totalPayable)}
+            </div>
+            <div className="mt-1 text-[11px] text-[#0F6B48]/80 dark:text-[#34D399]/80">
+              Remaining unpaid balance
+            </div>
+          </div>
+          <div className="mt-3.5 h-[2px] w-full overflow-hidden rounded-full bg-[#108258]/15 dark:bg-[#34D399]/15">
+            <div
+              className="h-full bg-[#108258] dark:bg-[#34D399]"
+              style={{ width: `${metrics.unpaidPercent}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.09em] uppercase text-[#5C6660] dark:text-[#8E9B94]">
+              <span>05 · Grand Gross</span>
+              <span className="font-mono font-semibold normal-case tracking-normal tabular-nums text-[#121614] dark:text-[#F4F6F5]">
+                {metrics.paidPercent}% paid
+              </span>
+            </div>
+            <div
+              data-testid="kpi-grand-gross"
+              className="ron-heading mt-2 font-mono text-2xl font-normal tracking-tight tabular-nums text-[#121614] dark:text-[#F4F6F5]"
+            >
+              ₹{formatRupeesCompact(metrics.grandGrossEarned)}
+            </div>
+          </div>
+          {/* Paid vs. Unpaid Percentage Hairline */}
+          <div className="mt-3 space-y-1">
+            <div className="h-[3px] w-full overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.12]">
               <div
-                className="h-full rounded-full bg-[#1D1D1F] transition-all duration-500 dark:bg-white"
+                className="h-full rounded-full bg-[#108258] transition-all duration-500 dark:bg-[#34D399]"
                 style={{ width: `${metrics.paidPercent}%` }}
               />
             </div>
-            <div className="flex justify-between font-mono text-[10px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
+            <div className="flex justify-between font-mono text-[10px] tabular-nums text-[#5C6660] dark:text-[#8E9B94]">
               <span>Disbursed {metrics.paidPercent}%</span>
               <span>Unpaid {metrics.unpaidPercent}%</span>
             </div>
@@ -738,8 +778,8 @@ export function PaymentDashboardPage({
         </div>
       </div>
 
-      {/* MASTER ALL-WORKERS TABLE */}
-      <div className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      {/* MASTER ALL-WORKERS TABLE (Tier-2 High-Contrast Surface) */}
+      <div className="ron-table-surface overflow-hidden">
         {/* Search & Filter Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08]">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -950,7 +990,7 @@ export function PaymentDashboardPage({
                           type="button"
                           data-testid={`dashboard-payslip-btn-${worker.id}`}
                           onClick={() => onOpenWorkerPaySlip(worker.id)}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#1D1D1F] px-3 py-1.5 text-[11px] font-semibold text-white transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap"
+                          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#121614] px-3 text-[11px] font-semibold text-white transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-black dark:hover:bg-[#E5ECE8] whitespace-nowrap"
                         >
                           <Wallet className="h-3 w-3" />
                           Pay Slip
@@ -958,21 +998,21 @@ export function PaymentDashboardPage({
                         <button
                           type="button"
                           onClick={() => onDownloadWorkerExcel(worker)}
+                          aria-label={`Download ${worker.name} monthly Excel`}
                           title={`Download ${worker.name}'s monthly Excel (.xlsx)`}
-                          className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-black/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+                          className="ron-icon-btn h-8 w-8"
                         >
-                          <FileSpreadsheet className="h-3 w-3 text-[#146C2E] dark:text-[#30D158]" />
-                          Excel
+                          <FileSpreadsheet className="h-3.5 w-3.5 text-[#0F6B48] dark:text-[#34D399]" />
                         </button>
                         <button
                           type="button"
                           data-testid={`dashboard-worker-pdf-btn-${worker.id}`}
                           onClick={() => onPrintWorkerMonthlyPdf(worker)}
+                          aria-label={`Download ${worker.name} monthly PDF`}
                           title={`Download ${worker.name}'s monthly A4 Portrait PDF`}
-                          className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-black/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.08] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+                          className="ron-icon-btn h-8 w-8"
                         >
-                          <FileText className="h-3 w-3 text-[#6E6E73] dark:text-[#86868B]" />
-                          PDF
+                          <FileText className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </td>
@@ -982,7 +1022,7 @@ export function PaymentDashboardPage({
             </tbody>
 
             {/* Sticky Grand Total Footer Row */}
-            <tfoot className="sticky bottom-0 z-10 border-t border-black/[0.1] bg-[#F5F5F7]/95 font-semibold text-[#1D1D1F] backdrop-blur-md dark:border-white/[0.12] dark:bg-[#161618]/95 dark:text-[#F5F5F7]">
+            <tfoot className="sticky bottom-0 z-10 border-t border-black/[0.1] bg-[#EFEFED]/95 font-semibold text-[#121614] backdrop-blur-md dark:border-white/[0.12] dark:bg-[#111714]/95 dark:text-[#F4F6F5]">
               <tr>
                 <td colSpan={3} className="px-5 py-3.5 text-xs tracking-wide uppercase">
                   Grand Total ({filteredRows.length}{' '}

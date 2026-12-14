@@ -47,19 +47,19 @@ export const SettingsPanel: React.FC<Props> = ({
   };
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl transition-colors hover:border-black/[0.12] dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] dark:hover:border-white/[0.15]">
+    <section className="ron-glass-card overflow-hidden">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-black/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]/20 focus-visible:ring-inset dark:hover:bg-white/[0.03] dark:focus-visible:ring-white/30"
+        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-black/[0.02] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121614]/20 focus-visible:ring-inset dark:hover:bg-white/[0.03] dark:focus-visible:ring-white/30"
       >
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
-            <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#6E6E73] dark:text-[#86868B]" />
+          <div className="flex items-center gap-2 text-sm font-medium text-[#121614] dark:text-[#F4F6F5]">
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#66706A] dark:text-white/50" />
             <span>Project &amp; Company Settings</span>
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-[#6E6E73] dark:text-[#86868B]">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-[#66706A] dark:text-white/50">
             <span className="truncate">{settings.contractorName}</span>
             <span aria-hidden="true">·</span>
             <span>{settings.projectName}</span>
@@ -69,7 +69,7 @@ export const SettingsPanel: React.FC<Props> = ({
             <span className="font-mono tabular-nums">{settings.invoiceNo}</span>
           </div>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-black/[0.08] bg-black/[0.03] px-3 py-1 text-xs font-medium text-[#1D1D1F] whitespace-nowrap dark:border-white/[0.10] dark:bg-white/[0.06] dark:text-[#F5F5F7]">
+        <span className="ron-pill-neutral inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap">
           {open ? 'Hide' : 'Edit'}
           {open ? (
             <ChevronUp className="h-3.5 w-3.5" />
@@ -470,14 +470,14 @@ const Field: React.FC<{
   onChange: (val: string) => void;
 }> = ({ label, value, mono, onChange }) => (
   <div>
-    <label className="mb-1 block text-[11px] font-medium text-[#6E6E73] dark:text-[#86868B]">
+    <label className="mb-1 block text-[11px] font-medium text-[#66706A] dark:text-white/55">
       {label}
     </label>
     <input
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`w-full rounded-xl border border-black/[0.12] bg-white px-3 py-2 text-xs text-[#1D1D1F] transition-colors focus:border-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]/10 dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/60 dark:focus:ring-white/15 ${
+      className={`w-full rounded-xl border border-black/[0.09] bg-white/80 px-3 py-2 text-xs text-[#121614] transition-colors focus:border-[#121614] focus:outline-none focus:ring-2 focus:ring-[#121614]/10 dark:border-white/[0.10] dark:bg-white/[0.04] dark:text-[#F4F6F5] dark:focus:border-white/50 dark:focus:ring-white/15 ${
         mono ? 'font-mono tabular-nums' : ''
       }`}
     />

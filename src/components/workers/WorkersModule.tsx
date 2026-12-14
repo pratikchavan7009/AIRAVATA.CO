@@ -53,9 +53,11 @@ import {
   downloadWorkerMonthlyExcel,
   downloadWorkerSalarySlipExcel,
 } from '../../services/billingApi.ts';
+import { saveBlobFile } from '../../utils/fileDownload.ts';
 import { useSiteContext } from '../../context/SiteContext.tsx';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
-import { ModuleHeroBanner } from '../common/ModuleHeroBanner.tsx';
+import { WorkforcePulseWireframe } from '../ui/ArchitecturalWireframes.tsx';
+import { TelemetryStatusDot } from '../ui/TelemetryPrimitives.tsx';
 import { WorkerAttendanceCard } from './WorkerAttendanceCard.tsx';
 import { WorkerDetailHub, type WorkerHubTab } from './WorkerDetailHub.tsx';
 import { PaymentDashboardPage } from './PaymentDashboardPage.tsx';
@@ -87,7 +89,7 @@ export function WorkersModule({
   activeView,
   data,
   settings,
-  customPhotoUrl,
+  customPhotoUrl: _customPhotoUrl,
   onDataChange,
   onSwitchView,
   onNotify,
@@ -331,6 +333,7 @@ export function WorkersModule({
     let present = 0;
     let halfDay = 0;
     let absent = 0;
+    let otCount = 0;
     let activeCount = 0;
     for (const w of data.workers) {
       if (!w.active) continue;
@@ -345,8 +348,9 @@ export function WorkersModule({
       if (rec?.status === 'P') present += 1;
       else if (rec?.status === 'HD') halfDay += 1;
       else if (rec?.status === 'A') absent += 1;
+      if ((rec?.otHours || 0) > 0) otCount += 1;
     }
-    return { activeCount, present, halfDay, absent };
+    return { activeCount, present, halfDay, absent, otCount };
   }, [
     data.workers,
     data.attendance,
@@ -609,16 +613,11 @@ export function WorkersModule({
   const handleDownloadBackup = () => {
     try {
       const blob = new Blob([JSON.stringify(data, null, 2)], {
-        type: 'application/json',
+        type: 'application/json;charset=utf-8',
       });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `airavata_workforce_backup_${getTodayIsoDate()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      saveBlobFile(blob, `airavata_workforce_backup_${getTodayIsoDate()}.json`, {
+        extension: '.json',
+      });
       setBackupMenuOpen(false);
       onNotify('Downloaded Workforce JSON backup');
     } catch {
@@ -841,149 +840,242 @@ export function WorkersModule({
 
   return (
     <>
-    <main className="worker-screen-app mx-auto max-w-[1680px] space-y-6 p-5 sm:p-6">
-      {/* Apple Monochrome Workforce Hero Banner */}
-      <ModuleHeroBanner
-        variant={activeView === 'workers' ? 'workforce' : 'payments'}
-        customPhotoUrl={customPhotoUrl}
-        eyebrow={
-          activeView === 'workers'
-            ? `Site Workforce · ${siteScope === 'active' ? activeSite.name : 'All Sites'}`
-            : `Payroll & Disbursements · ${siteScope === 'active' ? activeSite.name : 'All Sites'}`
-        }
-        title={
-          activeView === 'workers'
-            ? 'Workers & Daily Attendance'
-            : siteScope === 'active'
-              ? `Payment Dashboard (${activeSite.name})`
-              : 'Payment Dashboard (All Workers)'
-        }
-        subtitle={
-          activeView === 'workers'
-            ? `${globalDateStats.activeCount} active staff${siteScope === 'active' ? ` at ${activeSite.name}` : ' across all sites'} · ${globalDateStats.present} Present, ${globalDateStats.halfDay} Half Day, ${globalDateStats.absent} Absent on ${formatDateDDMMYYYY(globalDate)}`
-            : `${siteScope === 'active' ? activeSite.name : 'All-sites'} payroll ledger & settlement summary for ${formatMonthLabel(dashboardMonthKey)}`
-        }
-        kpis={
-          activeView === 'workers'
-            ? [
-                {
-                  label: 'Present',
-                  value: String(globalDateStats.present),
-                  sub: `of ${globalDateStats.activeCount} active`,
-                  tone: 'green',
-                },
-                {
-                  label: 'Half Day',
-                  value: String(globalDateStats.halfDay),
-                  sub: formatDateDDMMYYYY(globalDate),
-                  tone: 'default',
-                },
-                {
-                  label: 'Absent',
-                  value: String(globalDateStats.absent),
-                  sub: 'Unmarked / Off',
-                  tone: globalDateStats.absent > 0 ? 'red' : 'default',
-                },
-              ]
-            : [
-                {
-                  label: 'Grand Gross',
-                  value: `₹${formatRupeesCompact(dashboardMetrics.grandGrossEarned)}`,
-                  sub: formatMonthLabel(dashboardMonthKey),
-                  tone: 'default',
-                },
-                {
-                  label: 'Net Payable',
-                  value: `₹${formatRupeesCompact(dashboardMetrics.totalPayable)}`,
-                  sub: `${dashboardMetrics.unpaidPercent}% unpaid`,
-                  tone: 'green',
-                },
-              ]
-        }
-        rightSlot={
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Sub-view Switcher (shown on small screens where top bar links collapse) */}
-            <div className="inline-flex items-center rounded-full border border-black/[0.08] bg-black/[0.04] p-0.5 text-xs font-semibold md:hidden dark:border-white/[0.1] dark:bg-white/[0.06]">
-              <button
-                type="button"
-                onClick={() => onSwitchView('workers')}
-                className={`rounded-full px-3 py-1.5 transition-all whitespace-nowrap ${
-                  activeView === 'workers'
-                    ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-white dark:text-black'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
-                }`}
-              >
-                Daily Attendance
-              </button>
-              <button
-                type="button"
-                onClick={() => onSwitchView('payroll_dashboard')}
-                className={`rounded-full px-3 py-1.5 transition-all whitespace-nowrap ${
-                  activeView === 'payroll_dashboard'
-                    ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-white dark:text-black'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
-                }`}
-              >
-                Payment Dashboard
-              </button>
+    <main className="worker-screen-app mx-auto max-w-[1680px] space-y-6 p-5 pb-24 sm:p-6 sm:pb-24">
+      {/* RonDesignLab 2-Column Smoky-Glass Workforce Telemetry Hero */}
+      <section className="ron-glass-card relative overflow-hidden p-5 sm:p-7">
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
+          {/* Left Column: Telemetry Header, KV Metrics & Quick Actions */}
+          <div className="flex flex-col justify-between gap-5 lg:col-span-7">
+            <div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#5C6660] dark:text-[#8E9B94]">
+                  {activeView === 'workers'
+                    ? `Workforce Telemetry · ${siteScope === 'active' ? activeSite.name : 'All Sites'}`
+                    : `Payroll Telemetry · ${siteScope === 'active' ? activeSite.name : 'All Sites'}`}
+                </span>
+                <TelemetryStatusDot
+                  tone={
+                    activeView === 'workers'
+                      ? globalDateStats.present + globalDateStats.halfDay > 0
+                        ? 'emerald'
+                        : 'amber'
+                      : dashboardMetrics.totalPayable > 0
+                        ? 'amber'
+                        : 'emerald'
+                  }
+                  label={
+                    activeView === 'workers'
+                      ? `${globalDateStats.present + globalDateStats.halfDay}/${globalDateStats.activeCount} On-Site`
+                      : `${dashboardMetrics.paidPercent}% Disbursed`
+                  }
+                />
+              </div>
+
+              <h1 className="ron-heading mt-2.5 text-2xl font-normal tracking-[-0.025em] text-[#121614] sm:text-[30px] sm:leading-[1.15] dark:text-[#F4F6F5]">
+                {activeView === 'workers'
+                  ? 'Workers & Daily Attendance'
+                  : siteScope === 'active'
+                    ? `Payment Dashboard — ${activeSite.name}`
+                    : 'Payment Dashboard — All Sites'}
+              </h1>
+
+              <p className="mt-1.5 text-xs text-[#5C6660] sm:text-[13px] dark:text-[#8E9B94]">
+                {activeView === 'workers'
+                  ? `${globalDateStats.activeCount} active staff${siteScope === 'active' ? ` at ${activeSite.name}` : ' across all sites'} · Logged for ${formatDateDDMMYYYY(globalDate)}`
+                  : `${siteScope === 'active' ? activeSite.name : 'All-sites'} payroll ledger & settlement telemetry for ${formatMonthLabel(dashboardMonthKey)}`}
+              </p>
+
+              {/* Key-Value Telemetry Strip */}
+              <div className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+                {activeView === 'workers' ? (
+                  <>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Present Full Day</span>
+                      <span className="ron-kv-value font-mono text-[#0F6B48] dark:text-[#34D399]">
+                        {globalDateStats.present} / {globalDateStats.activeCount}
+                      </span>
+                    </div>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Half Day (0.5)</span>
+                      <span className="ron-kv-value font-mono text-[#0066CC] dark:text-[#64B5FF]">
+                        {globalDateStats.halfDay}
+                      </span>
+                    </div>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Overtime Active</span>
+                      <span className="ron-kv-value font-mono text-[#B25E00] dark:text-[#FBBF24]">
+                        {globalDateStats.otCount} staff
+                      </span>
+                    </div>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Absent / Unmarked</span>
+                      <span
+                        className={`ron-kv-value font-mono ${
+                          globalDateStats.absent > 0
+                            ? 'text-[#BE123C] dark:text-[#FB7185]'
+                            : ''
+                        }`}
+                      >
+                        {globalDateStats.absent}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Grand Gross Earned</span>
+                      <span className="ron-kv-value font-mono">
+                        ₹{formatRupeesCompact(dashboardMetrics.grandGrossEarned)}
+                      </span>
+                    </div>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Net Balance Payable</span>
+                      <span className="ron-kv-value font-mono text-[#0F6B48] dark:text-[#34D399]">
+                        ₹{formatRupeesCompact(dashboardMetrics.totalPayable)}
+                      </span>
+                    </div>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Disbursement Ratio</span>
+                      <span className="ron-kv-value font-mono">
+                        {dashboardMetrics.paidPercent}% paid · {dashboardMetrics.unpaidPercent}% open
+                      </span>
+                    </div>
+                    <div className="ron-kv-row">
+                      <span className="ron-kv-label">Prior Carry-Forward</span>
+                      <span
+                        className={`ron-kv-value font-mono ${
+                          dashboardMetrics.allTimePriorCarryForward > 0
+                            ? 'text-[#B25E00] dark:text-[#FBBF24]'
+                            : ''
+                        }`}
+                      >
+                        ₹{formatRupeesCompact(dashboardMetrics.allTimePriorCarryForward)}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
 
-            {/* Attendance Muster Roll PDF Button (Workers Attendance View) */}
-            {activeView === 'workers' && (
-              <button
-                type="button"
-                data-testid="download-attendance-pdf-btn"
-                onClick={handleDownloadAttendancePdf}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/80 px-3.5 text-xs font-semibold text-[#1D1D1F] backdrop-blur-xl transition-all hover:bg-white active:scale-[0.98] dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] whitespace-nowrap"
-              >
-                <Printer className="h-3.5 w-3.5 text-[#6E6E73] dark:text-[#86868B]" />
-                <span>Attendance Sheet PDF (A4 Landscape)</span>
-              </button>
-            )}
+            {/* Hero Action Controls */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {/* Sub-view Switcher (shown on small screens where top bar links collapse) */}
+              <div className="inline-flex items-center rounded-full border border-black/[0.08] bg-black/[0.04] p-0.5 text-xs font-semibold md:hidden dark:border-white/[0.1] dark:bg-white/[0.06]">
+                <button
+                  type="button"
+                  onClick={() => onSwitchView('workers')}
+                  className={`rounded-full px-3 py-1.5 transition-all whitespace-nowrap ${
+                    activeView === 'workers'
+                      ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-black'
+                      : 'text-[#5C6660] hover:text-[#121614] dark:text-[#8E9B94] dark:hover:text-[#F4F6F5]'
+                  }`}
+                >
+                  Daily Attendance
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onSwitchView('payroll_dashboard')}
+                  className={`rounded-full px-3 py-1.5 transition-all whitespace-nowrap ${
+                    activeView === 'payroll_dashboard'
+                      ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-black'
+                      : 'text-[#5C6660] hover:text-[#121614] dark:text-[#8E9B94] dark:hover:text-[#F4F6F5]'
+                  }`}
+                >
+                  Payment Dashboard
+                </button>
+              </div>
 
-            {/* Backup / Restore Workforce Data (JSON) */}
-            <div ref={backupMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setBackupMenuOpen((prev) => !prev)}
-                aria-expanded={backupMenuOpen}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/80 px-3.5 text-xs font-semibold text-[#1D1D1F] backdrop-blur-xl transition-all hover:bg-white active:scale-[0.98] dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] whitespace-nowrap"
-              >
-                <Database className="h-3.5 w-3.5 text-[#6E6E73] dark:text-[#86868B]" />
-                <span>Backup / Restore JSON</span>
-              </button>
-
-              {backupMenuOpen && (
-                <div className="apple-modal-enter absolute right-0 top-11 z-40 w-64 rounded-2xl border border-black/[0.08] bg-white/95 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#161618]/95 dark:shadow-[0_16px_48px_rgba(0,0,0,0.65)]">
-                  <button
-                    type="button"
-                    onClick={handleDownloadBackup}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.05] dark:text-[#F5F5F7] dark:hover:bg-white/[0.08]"
-                  >
-                    <Download className="h-3.5 w-3.5 text-[#146C2E] dark:text-[#30D158]" />
-                    Download Workforce Backup (.json)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.05] dark:text-[#F5F5F7] dark:hover:bg-white/[0.08]"
-                  >
-                    <Upload className="h-3.5 w-3.5 text-[#0066CC] dark:text-[#0A84FF]" />
-                    Restore from JSON Backup...
-                  </button>
-                </div>
+              {/* Attendance Muster Roll PDF Button (Workers Attendance View) */}
+              {activeView === 'workers' && (
+                <button
+                  type="button"
+                  data-testid="download-attendance-pdf-btn"
+                  onClick={handleDownloadAttendancePdf}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.09] bg-white/75 px-3.5 text-xs font-semibold text-[#121614] backdrop-blur-xl transition-all hover:bg-white active:scale-[0.98] dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-[#F4F6F5] dark:hover:bg-white/[0.13] whitespace-nowrap"
+                >
+                  <Printer className="h-3.5 w-3.5 text-[#5C6660] dark:text-[#8E9B94]" />
+                  <span>Attendance Sheet PDF (A4 Landscape)</span>
+                </button>
               )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/json,.json"
-                onChange={handleRestoreBackupFile}
-                className="hidden"
-              />
+
+              {/* Backup / Restore Workforce Data (JSON) */}
+              <div ref={backupMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setBackupMenuOpen((prev) => !prev)}
+                  aria-expanded={backupMenuOpen}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.09] bg-white/75 px-3.5 text-xs font-semibold text-[#121614] backdrop-blur-xl transition-all hover:bg-white active:scale-[0.98] dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-[#F4F6F5] dark:hover:bg-white/[0.13] whitespace-nowrap"
+                >
+                  <Database className="h-3.5 w-3.5 text-[#5C6660] dark:text-[#8E9B94]" />
+                  <span>Backup / Restore JSON</span>
+                </button>
+
+                {backupMenuOpen && (
+                  <div className="apple-modal-enter absolute left-0 top-11 z-40 w-64 rounded-2xl border border-black/[0.09] bg-white/95 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-2xl sm:left-auto sm:right-0 dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_16px_48px_rgba(0,0,0,0.7)]">
+                    <button
+                      type="button"
+                      onClick={handleDownloadBackup}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#121614] transition-colors hover:bg-black/[0.05] dark:text-[#F4F6F5] dark:hover:bg-white/[0.08]"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[#0F6B48] dark:text-[#34D399]" />
+                      Download Workforce Backup (.json)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#121614] transition-colors hover:bg-black/[0.05] dark:text-[#F4F6F5] dark:hover:bg-white/[0.08]"
+                    >
+                      <Upload className="h-3.5 w-3.5 text-[#0066CC] dark:text-[#64B5FF]" />
+                      Restore from JSON Backup...
+                    </button>
+                  </div>
+                )}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleRestoreBackupFile}
+                  className="hidden"
+                />
+              </div>
             </div>
           </div>
-        }
-      />
+
+          {/* Right Column: Live WorkforcePulseWireframe Telemetry Panel */}
+          <div className="flex flex-col justify-between rounded-[22px] border border-black/[0.07] bg-black/[0.025] p-4 lg:col-span-5 dark:border-white/[0.08] dark:bg-[#080C0A]/75">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-semibold tracking-[0.12em] uppercase text-[#5C6660] dark:text-[#8E9B94]">
+              <span>LIVE HEADCOUNT PULSE</span>
+              <span className="font-mono tabular-nums text-[#121614] dark:text-[#F4F6F5]">
+                {activeView === 'workers'
+                  ? formatDateDDMMYYYY(globalDate)
+                  : formatMonthLabel(dashboardMonthKey)}
+              </span>
+            </div>
+            <div className="my-2 flex flex-1 items-center justify-center">
+              <WorkforcePulseWireframe
+                presentCount={globalDateStats.present + globalDateStats.halfDay}
+                otCount={globalDateStats.otCount}
+                absentCount={globalDateStats.absent}
+                className="h-36 w-full max-w-[340px]"
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] pt-2.5 text-[10.5px] font-mono tabular-nums text-[#5C6660] dark:border-white/[0.07] dark:text-[#8E9B94]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#108258] dark:bg-[#34D399]" />
+                {globalDateStats.present + globalDateStats.halfDay} Active
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#D97706] dark:bg-[#FBBF24]" />
+                {globalDateStats.otCount} OT
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-[#E11D48] dark:bg-[#FB7185]" />
+                {globalDateStats.absent} Absent
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ==================================================================== */}
       {/* VIEW 1: WORKERS DAILY ATTENDANCE                                     */}
@@ -991,7 +1083,7 @@ export function WorkersModule({
       {activeView === 'workers' && (
         <div className="space-y-5">
           {/* Top Action Bar */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-black/[0.06] bg-white/90 px-4 py-3.5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+          <div className="ron-glass-card relative z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
             {/* Left: Global Date Bar + Today Button */}
             <div className="relative flex flex-wrap items-center gap-2">
               <div
@@ -1000,13 +1092,13 @@ export function WorkersModule({
                 onTouchMove={handleGlobalTouchMove}
                 onTouchEnd={handleGlobalTouchEnd}
                 title="Scroll mouse wheel or swipe to step date, or click to pick from calendar"
-                className="inline-flex h-9 items-center rounded-xl border border-black/[0.08] bg-black/[0.03] font-mono text-sm font-semibold tabular-nums text-[#1D1D1F] select-none touch-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7]"
+                className="inline-flex h-9 items-center rounded-full border border-black/[0.09] bg-black/[0.03] font-mono text-sm font-semibold tabular-nums text-[#121614] select-none touch-none dark:border-white/[0.12] dark:bg-[#080C0A] dark:text-[#F4F6F5]"
               >
                 <button
                   type="button"
                   aria-label="Previous day"
                   onClick={() => applyGlobalDate(shiftIsoDate(globalDate, -1))}
-                  className="inline-flex h-full items-center px-2.5 text-[#6E6E73] transition-colors hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]"
+                  className="inline-flex h-full items-center px-2.5 text-[#5C6660] transition-colors hover:text-[#121614] dark:text-[#8E9B94] dark:hover:text-[#F4F6F5]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -1215,7 +1307,7 @@ export function WorkersModule({
 
           {/* Worker Attendance Cards Grid */}
           {filteredWorkers.length === 0 ? (
-            <div className="rounded-3xl border border-black/[0.06] bg-white/90 px-6 py-14 text-center shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <div className="ron-glass-card px-6 py-14 text-center">
               <Users className="mx-auto h-9 w-9 text-[#6E6E73]/40 dark:text-[#86868B]/40" />
               <p className="mt-3 text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
                 {siteScope === 'active'
@@ -1361,17 +1453,17 @@ export function WorkersModule({
         >
           <form
             onSubmit={handleCreateWorker}
-            className="apple-modal-enter w-full max-w-lg overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+            className="apple-modal-enter w-full max-w-lg overflow-hidden rounded-[30px] border border-black/[0.09] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
-              <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h2 className="ron-heading text-lg font-normal tracking-[-0.02em] text-[#121614] dark:text-[#F4F6F5]">
                 Add New Worker
               </h2>
               <button
                 type="button"
                 aria-label="Close add worker modal"
                 onClick={() => setAddWorkerOpen(false)}
-                className="rounded-full p-1.5 text-[#6E6E73] transition-colors hover:bg-black/[0.06] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:bg-white/[0.08] dark:hover:text-[#F5F5F7]"
+                className="ron-icon-btn h-8 w-8"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1585,13 +1677,13 @@ export function WorkersModule({
           aria-modal="true"
           aria-label={`Give Advance to ${quickAdvWorker.name}`}
         >
-          <div className="apple-modal-enter w-full max-w-md overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+          <div className="apple-modal-enter w-full max-w-md overflow-hidden rounded-[30px] border border-black/[0.09] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
             <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <h2 className="ron-heading text-lg font-normal tracking-[-0.02em] text-[#121614] dark:text-[#F4F6F5]">
                   Give Advance · {quickAdvWorker.name}
                 </h2>
-                <p className="text-xs text-[#6E6E73] dark:text-[#86868B]">
+                <p className="text-xs text-[#5C6660] dark:text-[#8E9B94]">
                   {quickAdvWorker.designation}
                 </p>
               </div>
@@ -1599,7 +1691,7 @@ export function WorkersModule({
                 type="button"
                 aria-label="Close advance modal"
                 onClick={() => setQuickAdvTarget(null)}
-                className="rounded-full p-1.5 text-[#6E6E73] transition-colors hover:bg-black/[0.06] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:bg-white/[0.08] dark:hover:text-[#F5F5F7]"
+                className="ron-icon-btn h-8 w-8"
               >
                 <X className="h-4 w-4" />
               </button>

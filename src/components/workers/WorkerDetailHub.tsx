@@ -95,22 +95,22 @@ function WorkerPaymentPieChart({ summary }: { summary: WorkerMonthlySummary }) {
     {
       label: 'Net Payable',
       value: netPositive,
-      color: '#30D158',
-      darkTextClass: 'text-[#146C2E] dark:text-[#30D158]',
+      color: '#108258',
+      darkTextClass: 'text-[#0F6B48] dark:text-[#34D399]',
     },
     {
       label: 'Advance Paid',
       value: advanceVal,
-      color: '#FF9F0A',
-      darkTextClass: 'text-[#B25E00] dark:text-[#FF9F0A]',
+      color: '#F59E0B',
+      darkTextClass: 'text-[#B25E00] dark:text-[#FBBF24]',
     },
     ...(alreadyPaidVal > 0
       ? [
           {
             label: 'Already Paid',
             value: alreadyPaidVal,
-            color: '#8E8E93',
-            darkTextClass: 'text-[#1D1D1F] dark:text-[#D1D1D6]',
+            color: '#73827A',
+            darkTextClass: 'text-[#121614] dark:text-[#D5DCD8]',
           },
         ]
       : []),
@@ -271,7 +271,7 @@ export function WorkerDetailHub({
   };
 
   const inputCls =
-    'mt-1.5 h-9 w-full rounded-xl border border-black/[0.12] bg-white px-3 text-sm text-[#1D1D1F] transition-all focus:border-black/40 focus:ring-2 focus:ring-black/10 focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/50 dark:focus:ring-white/20';
+    'mt-1.5 h-9 w-full rounded-xl border border-black/[0.1] bg-white/80 px-3 text-sm text-[#121614] transition-all focus:border-[#121614]/45 focus:ring-2 focus:ring-black/10 focus:outline-none dark:border-white/[0.11] dark:bg-[#080C0A] dark:text-[#F4F6F5] dark:focus:border-white/45 dark:focus:ring-white/15';
 
   return (
     <div
@@ -280,21 +280,21 @@ export function WorkerDetailHub({
       aria-modal="true"
       aria-label={`${worker.name} — Worker Detail Hub`}
     >
-      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.10] dark:bg-[#121214]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[32px] border border-black/[0.09] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
         {/* Top Modal Header */}
         <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="truncate text-lg font-semibold tracking-[-0.02em] text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h2 className="ron-heading truncate text-xl font-normal tracking-[-0.02em] text-[#121614] dark:text-[#F4F6F5]">
                 {worker.name}
               </h2>
               {!worker.active && (
-                <span className="rounded-full bg-[#FF9F0A]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#B25E00] dark:text-[#FF9F0A]">
+                <span className="ron-pill-amber !py-0.5 !text-[10.5px]">
                   Archived
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#5C6660] dark:text-[#8E9B94]">
               {worker.designation} ·{' '}
               {worker.payType === 'MONTHLY_SALARY'
                 ? `Monthly Salary ₹${formatRupeesCompact(worker.monthlySalary)}/mo`
@@ -308,9 +308,9 @@ export function WorkerDetailHub({
               type="button"
               onClick={() => onDownloadWorkerExcel(worker, monthKey)}
               data-testid="hub-download-worker-excel-btn"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-black/[0.09] bg-black/[0.04] px-3.5 text-xs font-semibold text-[#1D1D1F] transition-all hover:bg-black/[0.08] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] whitespace-nowrap"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-black/[0.09] bg-black/[0.04] px-3.5 text-xs font-semibold text-[#121614] transition-all hover:bg-black/[0.08] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F4F6F5] dark:hover:bg-white/[0.14] whitespace-nowrap"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[#146C2E] dark:text-[#30D158]" />
+              <FileSpreadsheet className="h-3.5 w-3.5 text-[#0F6B48] dark:text-[#34D399]" />
               <span className="hidden sm:inline">Monthly Excel (.xlsx)</span>
               <span className="sm:hidden">Excel</span>
             </button>
@@ -318,7 +318,7 @@ export function WorkerDetailHub({
               type="button"
               onClick={() => onPrintWorkerMonthlyPdf(worker, monthKey)}
               data-testid="hub-download-worker-pdf-btn"
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-black/[0.09] bg-black/[0.04] px-3.5 text-xs font-semibold text-[#1D1D1F] transition-all hover:bg-black/[0.08] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] whitespace-nowrap"
+              className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-black/[0.09] bg-black/[0.04] px-3.5 text-xs font-semibold text-[#121614] transition-all hover:bg-black/[0.08] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F4F6F5] dark:hover:bg-white/[0.14] whitespace-nowrap"
             >
               <Printer className="h-3.5 w-3.5 opacity-80" />
               <span className="hidden sm:inline">Monthly PDF (A4)</span>
@@ -328,7 +328,7 @@ export function WorkerDetailHub({
               type="button"
               onClick={onClose}
               aria-label="Close worker detail hub"
-              className="inline-flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] transition-all hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+              className="ron-icon-btn h-8.5 w-8.5 shrink-0"
             >
               <X className="h-4 w-4" />
             </button>
@@ -407,12 +407,12 @@ export function WorkerDetailHub({
               })}
             </div>
 
-            <div className="flex flex-col justify-center rounded-2xl border border-black/[0.06] bg-black/[0.02] p-4 md:col-span-7 dark:border-white/[0.08] dark:bg-[#0A0A0C]">
+            <div className="flex flex-col justify-center rounded-[22px] border border-black/[0.07] bg-black/[0.025] p-4 md:col-span-7 dark:border-white/[0.08] dark:bg-[#080C0A]">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <h3 className="text-xs font-semibold text-[#121614] dark:text-[#F4F6F5]">
                   {formatMonthLabel(monthKey)} · Payment Breakdown
                 </h3>
-                <span className="font-mono text-[11px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
+                <span className="font-mono text-[11px] tabular-nums text-[#5C6660] dark:text-[#8E9B94]">
                   {summary.effectiveDays}d · {summary.totalOtHours}h OT
                 </span>
               </div>

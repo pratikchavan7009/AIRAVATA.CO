@@ -224,6 +224,8 @@ export function validateImportedExpensesJson(
       normalizeExpenseRecord({
         id: String(e.id),
         date: String(e.date),
+        siteId:
+          typeof e.siteId === 'string' && e.siteId.trim() ? e.siteId : undefined,
         siteName: String(e.siteName || 'Default Site'),
         category: String(e.category || 'Materials'),
         title: String(e.title || 'Site Expense'),
@@ -260,6 +262,8 @@ export function validateImportedExpensesJson(
         .map((p) => ({
           id: String(p.id),
           date: String(p.date),
+          siteId:
+            typeof p.siteId === 'string' && p.siteId.trim() ? p.siteId : undefined,
           siteName: String(p.siteName || 'Default Site'),
           type: p.type === 'CASH_RETURN' ? 'CASH_RETURN' : 'CASH_IN',
           amount: Math.max(0, Number(p.amount) || 0),

@@ -6,6 +6,7 @@ import type {
   VaultCategory,
   VaultItemMeta,
 } from '../types/siteVault.ts';
+import { saveBlobFile } from './fileDownload.ts';
 
 export const VAULT_DB_NAME = 'AiravataSiteVaultDB';
 export const VAULT_DB_VERSION = 1;
@@ -367,12 +368,5 @@ export async function deleteAllVaultItemsForSite(siteId: string): Promise<void> 
  * Trigger a reliable client-side file download directly from an IndexedDB Blob.
  */
 export function triggerBlobDownload(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  saveBlobFile(blob, fileName);
 }

@@ -158,30 +158,30 @@ export const SiteFormModal: React.FC<SiteFormModalProps> = ({
   };
 
   const inputClass =
-    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.1] bg-black/[0.025] px-3.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73]/70 focus:border-[#1D1D1F] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/50 dark:focus:bg-[#141416]';
+    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.09] bg-black/[0.03] px-3.5 text-xs text-[#121614] placeholder:text-[#5F6964]/70 focus:border-[#121614] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F3F5F4] dark:focus:border-white/40 dark:focus:bg-[#131816]';
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
       role="dialog"
       aria-modal="true"
       aria-label={editingSite ? `Edit Site ${editingSite.name}` : 'Add New Construction Site'}
     >
       <form
         onSubmit={handleSubmit}
-        className="apple-modal-enter flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+        className="apple-modal-enter flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#101412]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div className="flex items-center gap-3">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#1D1D1F] text-white dark:bg-white dark:text-black">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#121614] text-white dark:bg-white dark:text-[#050706]">
               <Building2 className="h-4.5 w-4.5" />
             </span>
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h2 className="ron-heading text-lg font-light tracking-tight text-[#121614] dark:text-[#F3F5F4]">
                 {editingSite ? 'Edit Site Profile' : 'Add New Construction Site'}
               </h2>
-              <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+              <p className="mt-0.5 text-xs text-[#5F6964] dark:text-[#8B9490]">
                 Creates a dedicated site ledger with independent RA bills, settings &amp; expense tracking
               </p>
             </div>
@@ -190,7 +190,7 @@ export const SiteFormModal: React.FC<SiteFormModalProps> = ({
             type="button"
             aria-label="Close site form modal"
             onClick={onClose}
-            className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+            className="ron-icon-btn h-8.5 w-8.5"
           >
             <X className="h-4 w-4" />
           </button>

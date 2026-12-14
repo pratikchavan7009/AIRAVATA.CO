@@ -50,6 +50,7 @@ import {
   downloadAllSitesExpensesExcel,
   downloadSiteExpensesExcel,
 } from '../../utils/expenseExcelExporter.ts';
+import { saveBlobFile } from '../../utils/fileDownload.ts';
 import {
   exportAllSitesExpensesPdf,
   exportSiteExpensesPdf,
@@ -65,7 +66,6 @@ import {
   parseMonthKey,
   shiftMonthKey,
 } from '../../utils/workerCalculator.ts';
-import { SitePhotoBackdrop } from '../common/SitePhotoBackdrop.tsx';
 import { AllSitesExpensesOverviewTab } from './AllSitesExpensesOverviewTab.tsx';
 import {
   CategoryBreakdownDonutChart,
@@ -117,7 +117,6 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
   settings,
   billingSummary,
   workforceData,
-  customPhotoUrl,
   onDataChange,
   onUpsertVendor,
   onDeleteVendor,
@@ -402,18 +401,17 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
 
   const handleDownloadBackup = () => {
     setBackupMenuOpen(false);
-    const blob = new Blob([JSON.stringify(data, null, 2)], {
-      type: 'application/json',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Airavata_Site_Expenses_Backup_${getTodayIsoDate()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    onNotify('Downloaded Site Expenses JSON backup');
+    try {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      saveBlobFile(blob, `Airavata_Site_Expenses_Backup_${getTodayIsoDate()}.json`, {
+        extension: '.json',
+      });
+      onNotify('Downloaded Site Expenses JSON backup');
+    } catch {
+      onNotify('Failed to download backup file', 'error');
+    }
   };
 
   const handleRestoreFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -596,27 +594,21 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
 
   return (
     <main
-      className="mx-auto max-w-[1680px] space-y-6 p-5 sm:p-6"
+      className="mx-auto max-w-[1680px] space-y-6 p-5 pb-24 sm:p-6 sm:pb-24"
       data-testid="site-expenses-module"
     >
-      {/* 1. APPLE MONOCHROME HERO STRIP */}
-      <section className="apple-fade-up relative z-20 rounded-3xl border border-black/[0.06] bg-white/90 px-6 py-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-        <SitePhotoBackdrop
-          variant="workforce"
-          customPhotoUrl={customPhotoUrl}
-          className="rounded-3xl"
-        />
-
+      {/* 1. ARCHITECTURAL TELEMETRY HERO STRIP */}
+      <section className="ron-glass-card apple-fade-up relative z-20 px-6 py-5">
         <div className="relative z-10 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           {/* Title & Active Site Subtitle */}
           <div className="min-w-0">
-            <div className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+            <div className="text-[11px] font-medium tracking-[0.08em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
               Construction Site Accounts · Vouchers &amp; Udhaar
             </div>
-            <h1 className="mt-1 text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-2xl">
+            <h1 className="ron-heading mt-1 text-xl text-[#121614] dark:text-[#E6ECE9] sm:text-2xl">
               Site Expenses
             </h1>
-            <p className="mt-0.5 truncate text-xs text-[#6E6E73] dark:text-[#86868B] sm:text-[13px]">
+            <p className="mt-0.5 truncate text-xs text-[#5F6A65] dark:text-[#8E9994] sm:text-[13px]">
               {activeSubTab === 'overview'
                 ? `All Construction Sites (${sites.length}) · ${periodLabel}`
                 : `${activeSiteSubtitle} · ${periodLabel} · ${kpis.expenseCount} ${
@@ -630,13 +622,13 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
             {activeSubTab !== 'overview' && (
               <>
                 {/* Month / Year Selector */}
-                <div className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-white/80 p-1 backdrop-blur-xl dark:border-white/[0.1] dark:bg-black/50">
+                <div className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-black/[0.03] p-1 dark:border-white/[0.1] dark:bg-[#080C0A]">
                   <button
                     type="button"
                     disabled={allMonths}
                     aria-label="Previous expense month"
                     onClick={() => setMonthKey((k) => shiftMonthKey(k, -1))}
-                    className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.07] disabled:opacity-35 dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+                    className="ron-icon-btn !h-7 !w-7 disabled:opacity-35"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                   </button>
@@ -645,7 +637,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                     disabled={allMonths}
                     value={month}
                     onChange={(e) => setMonthKey(formatMonthKey(year, Number(e.target.value)))}
-                    className="h-7.5 rounded-xl bg-transparent px-1.5 text-xs font-semibold text-[#1D1D1F] focus:outline-none disabled:opacity-45 dark:bg-[#121214] dark:text-[#F5F5F7]"
+                    className="h-7 rounded-xl bg-transparent px-1.5 text-xs font-semibold text-[#121614] focus:outline-none disabled:opacity-45 dark:bg-[#080C0A] dark:text-[#E6ECE9]"
                   >
                     {MONTH_NAMES.map((m, idx) => (
                       <option key={m} value={idx + 1}>
@@ -658,7 +650,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                     disabled={allMonths}
                     value={year}
                     onChange={(e) => setMonthKey(formatMonthKey(Number(e.target.value), month))}
-                    className="h-7.5 rounded-xl bg-transparent px-1.5 font-mono text-xs font-semibold tabular-nums text-[#1D1D1F] focus:outline-none disabled:opacity-45 dark:bg-[#121214] dark:text-[#F5F5F7]"
+                    className="h-7 rounded-xl bg-transparent px-1.5 font-mono text-xs font-semibold tabular-nums text-[#121614] focus:outline-none disabled:opacity-45 dark:bg-[#080C0A] dark:text-[#E6ECE9]"
                   >
                     {yearOptions.map((y) => (
                       <option key={y} value={y}>
@@ -671,7 +663,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                     disabled={allMonths}
                     aria-label="Next expense month"
                     onClick={() => setMonthKey((k) => shiftMonthKey(k, 1))}
-                    className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.07] disabled:opacity-35 dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+                    className="ron-icon-btn !h-7 !w-7 disabled:opacity-35"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
                   </button>
@@ -787,21 +779,21 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
               </button>
 
               {backupMenuOpen && (
-                <div className="apple-modal-enter absolute right-0 top-11 z-40 w-64 rounded-2xl border border-black/[0.08] bg-white/95 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#161618]/95 dark:shadow-[0_16px_48px_rgba(0,0,0,0.7)]">
+                <div className="apple-modal-enter absolute right-0 top-11 z-40 w-64 rounded-[22px] border border-black/[0.08] bg-white/95 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_16px_48px_rgba(0,0,0,0.75)]">
                   <button
                     type="button"
                     onClick={handleDownloadBackup}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.05] dark:text-[#F5F5F7] dark:hover:bg-white/[0.08]"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#121614] transition-colors hover:bg-black/[0.05] dark:text-[#E6ECE9] dark:hover:bg-white/[0.08]"
                   >
-                    <Download className="h-3.5 w-3.5 text-[#146C2E] dark:text-[#30D158]" />
+                    <Download className="h-3.5 w-3.5 text-[#108258] dark:text-[#34D399]" />
                     Download Expenses Backup (.json)
                   </button>
                   <button
                     type="button"
                     onClick={() => restoreInputRef.current?.click()}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.05] dark:text-[#F5F5F7] dark:hover:bg-white/[0.08]"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium text-[#121614] transition-colors hover:bg-black/[0.05] dark:text-[#E6ECE9] dark:hover:bg-white/[0.08]"
                   >
-                    <Upload className="h-3.5 w-3.5 text-[#0066CC] dark:text-[#0A84FF]" />
+                    <Upload className="h-3.5 w-3.5 text-[#5F6A65] dark:text-[#9CA7A2]" />
                     Restore from JSON Backup...
                   </button>
                 </div>
@@ -977,37 +969,41 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             {/* KPI 1: Total Site Expenses */}
-            <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <div className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-                1. Total Site Expenses
+            <div className="ron-glass-card flex flex-col justify-between p-5">
+              <div>
+                <div className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
+                  1. Total Site Expenses
+                </div>
+                <div
+                  data-testid="kpi-total-expenses"
+                  className="ron-heading mt-2.5 font-mono text-2xl tabular-nums text-[#121614] dark:text-[#E6ECE9]"
+                >
+                  ₹{formatIndianMoney(kpis.totalExpenses)}
+                </div>
               </div>
-              <div
-                data-testid="kpi-total-expenses"
-                className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]"
-              >
-                ₹{formatIndianMoney(kpis.totalExpenses)}
-              </div>
-              <div className="mt-1.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+              <div className="mt-3 border-t border-black/[0.06] pt-2.5 text-[11.5px] text-[#5F6A65] dark:border-white/[0.07] dark:text-[#8E9994]">
                 {periodLabel} · {kpis.expenseCount}{' '}
                 {kpis.expenseCount === 1 ? 'expense recorded' : 'expenses recorded'}
               </div>
             </div>
 
             {/* KPI 2: Paid Out */}
-            <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-                  2. Paid Out
-                </span>
-                <span className="h-2 w-2 rounded-full bg-[#30D158]" />
+            <div className="ron-glass-card flex flex-col justify-between p-5">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
+                    2. Paid Out
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-[#108258] dark:bg-[#34D399]" />
+                </div>
+                <div
+                  data-testid="kpi-paid-out"
+                  className="ron-heading mt-2.5 font-mono text-2xl tabular-nums text-[#108258] dark:text-[#34D399]"
+                >
+                  ₹{formatIndianMoney(kpis.paidOutTotal)}
+                </div>
               </div>
-              <div
-                data-testid="kpi-paid-out"
-                className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#146C2E] dark:text-[#30D158]"
-              >
-                ₹{formatIndianMoney(kpis.paidOutTotal)}
-              </div>
-              <div className="mt-1.5 truncate font-mono text-[11px] text-[#6E6E73] dark:text-[#86868B] tabular-nums">
+              <div className="mt-3 truncate border-t border-black/[0.06] pt-2.5 font-mono text-[11px] text-[#5F6A65] dark:border-white/[0.07] dark:text-[#8E9994] tabular-nums">
                 Cash ₹{formatIndianMoney(kpis.paidCash)} · UPI ₹{formatIndianMoney(kpis.paidUpi)} · Bank ₹
                 {formatIndianMoney(kpis.paidBank)}
               </div>
@@ -1015,53 +1011,59 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
 
             {/* KPI 3: Pending Udhaar / Credit */}
             <div
-              className={`rounded-3xl border p-5 backdrop-blur-2xl ${
+              className={`ron-glass-card flex flex-col justify-between p-5 ${
                 kpis.pendingUdhaarTotal > 0
-                  ? 'border-[#FF9F0A]/25 bg-[#FF9F0A]/[0.05] dark:border-[#FF9F0A]/25 dark:bg-[#FF9F0A]/[0.07]'
-                  : 'border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                  ? '!border-[#F59E0B]/30 dark:!border-[#FBBF24]/25'
+                  : ''
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#B25E00] dark:text-[#FF9F0A]">
-                  3. Pending Udhaar / Credit
-                </span>
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    kpis.pendingUdhaarTotal > 0 ? 'bg-[#FF9F0A]' : 'bg-[#6E6E73]/40'
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#B25E00] dark:text-[#FBBF24]">
+                    3. Pending Udhaar / Credit
+                  </span>
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      kpis.pendingUdhaarTotal > 0
+                        ? 'bg-[#F59E0B] shadow-[0_0_8px_rgba(251,191,36,0.65)]'
+                        : 'bg-[#73827A]/40'
+                    }`}
+                  />
+                </div>
+                <div
+                  data-testid="kpi-pending-udhaar"
+                  className={`ron-heading mt-2.5 font-mono text-2xl tabular-nums ${
+                    kpis.pendingUdhaarTotal > 0
+                      ? 'text-[#B25E00] dark:text-[#FBBF24]'
+                      : 'text-[#121614] dark:text-[#E6ECE9]'
                   }`}
-                />
+                >
+                  ₹{formatIndianMoney(kpis.pendingUdhaarTotal)}
+                </div>
               </div>
-              <div
-                data-testid="kpi-pending-udhaar"
-                className={`mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums ${
-                  kpis.pendingUdhaarTotal > 0
-                    ? 'text-[#B25E00] dark:text-[#FF9F0A]'
-                    : 'text-[#1D1D1F] dark:text-[#F5F5F7]'
-                }`}
-              >
-                ₹{formatIndianMoney(kpis.pendingUdhaarTotal)}
-              </div>
-              <div className="mt-1.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+              <div className="mt-3 border-t border-black/[0.06] pt-2.5 text-[11.5px] text-[#5F6A65] dark:border-white/[0.07] dark:text-[#8E9994]">
                 {kpis.pendingCount} unpaid {kpis.pendingCount === 1 ? 'bill' : 'bills'}
                 {kpis.partialCount > 0 ? ` (${kpis.partialCount} partial)` : ''}
               </div>
             </div>
 
             {/* KPI 4: GST Input Credit (ITC) Tracked */}
-            <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-                  4. GST Input Credit (ITC)
-                </span>
-                <span className="h-2 w-2 rounded-full bg-[#0A84FF]" />
+            <div className="ron-glass-card flex flex-col justify-between p-5">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
+                    4. GST Input Credit (ITC)
+                  </span>
+                  <span className="h-2 w-2 rounded-full bg-[#108258] dark:bg-[#34D399]" />
+                </div>
+                <div
+                  data-testid="kpi-gst-itc"
+                  className="ron-heading mt-2.5 font-mono text-2xl tabular-nums text-[#121614] dark:text-[#E6ECE9]"
+                >
+                  ₹{formatIndianMoney(kpis.gstItcTotal)}
+                </div>
               </div>
-              <div
-                data-testid="kpi-gst-itc"
-                className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#0066CC] dark:text-[#0A84FF]"
-              >
-                ₹{formatIndianMoney(kpis.gstItcTotal)}
-              </div>
-              <div className="mt-1.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+              <div className="mt-3 border-t border-black/[0.06] pt-2.5 text-[11.5px] text-[#5F6A65] dark:border-white/[0.07] dark:text-[#8E9994]">
                 Tracked across {kpis.gstBillsCount} GST{' '}
                 {kpis.gstBillsCount === 1 ? 'tax invoice' : 'tax invoices'} for CA filing
               </div>
@@ -1093,8 +1095,8 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
             </div>
           </div>
 
-          {/* Searchable High-Density Register Card */}
-          <section className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+          {/* Searchable High-Density Register Card (Tier-2 Table Surface) */}
+          <section className="ron-table-surface overflow-hidden">
             {/* Filter Toolbar */}
             <div className="space-y-3 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08]">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1189,7 +1191,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
             {/* Scrollable High-Density Table with Sticky Footer */}
             <div className="max-h-[700px] overflow-auto">
               <table className="w-full min-w-[960px] text-left text-xs">
-                <thead className="sticky top-0 z-10 border-b border-black/[0.06] bg-[#F5F5F7] text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#6E6E73] dark:border-white/[0.08] dark:bg-[#161618] dark:text-[#86868B]">
+                <thead className="sticky top-0 z-10 border-b border-black/[0.06] bg-[#F5F5F3] text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#5F6A65] dark:border-white/[0.08] dark:bg-[#0D1310] dark:text-[#8E9994]">
                   <tr>
                     <th className="px-5 py-3.5">Date</th>
                     <th className="px-3.5 py-3.5">Item &amp; Category</th>
@@ -1325,29 +1327,23 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                           {/* Status */}
                           <td className="px-3.5 py-3.5 align-top text-center">
                             {displayStatus === 'PAID' && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#30D158]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#146C2E] dark:text-[#30D158]">
-                                Paid
-                              </span>
+                              <span className="ron-pill-emerald">Paid</span>
                             )}
                             {displayStatus === 'PARTIAL' && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#FF9F0A]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#B25E00] dark:text-[#FF9F0A]">
-                                Partial
-                              </span>
+                              <span className="ron-pill-amber">Partial</span>
                             )}
                             {displayStatus === 'PENDING' && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#FF453A]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#D70015] dark:text-[#FF453A]">
-                                Pending
-                              </span>
+                              <span className="ron-pill-crimson">Pending</span>
                             )}
                           </td>
 
                           {/* Amount */}
                           <td className="px-3.5 py-3.5 align-top text-right font-mono tabular-nums whitespace-nowrap">
-                            <div className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                            <div className="text-sm font-semibold text-[#121614] dark:text-[#E6ECE9]">
                               ₹{formatIndianMoney(exp.amount)}
                             </div>
                             {pendingAmt > 0 && (
-                              <div className="mt-0.5 text-[10.5px] font-medium text-[#B25E00] dark:text-[#FF9F0A]">
+                              <div className="mt-0.5 text-[10.5px] font-medium text-[#B25E00] dark:text-[#FBBF24]">
                                 {paidAmt > 0
                                   ? `Paid ₹${formatIndianMoney(paidAmt)} · Due ₹${formatIndianMoney(pendingAmt)}`
                                   : `Due ₹${formatIndianMoney(pendingAmt)}`}
@@ -1357,14 +1353,14 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
 
                           {/* Row Actions */}
                           <td className="px-5 py-3.5 align-top text-right whitespace-nowrap">
-                            <div className="inline-flex items-center justify-end gap-1">
+                            <div className="inline-flex items-center justify-end gap-1.5">
                               {pendingAmt > 0 && (
                                 <button
                                   type="button"
                                   data-testid={`mark-paid-btn-${exp.id}`}
                                   onClick={() => handleMarkPaid(exp)}
                                   title="Mark full amount as Paid"
-                                  className="inline-flex items-center gap-1 rounded-full bg-[#30D158]/15 px-2.5 py-1 text-[11px] font-semibold text-[#146C2E] transition-colors hover:bg-[#30D158]/25 dark:text-[#30D158]"
+                                  className="ron-pill-emerald cursor-pointer transition-opacity hover:opacity-85"
                                 >
                                   <CheckCircle2 className="h-3 w-3" />
                                   Mark Paid
@@ -1379,7 +1375,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                                   setEditingExpense(exp);
                                   setQuickAddOpen(true);
                                 }}
-                                className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full text-[#6E6E73] transition-colors hover:bg-black/[0.06] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:bg-white/[0.1] dark:hover:text-[#F5F5F7]"
+                                className="ron-icon-btn !h-7.5 !w-7.5"
                               >
                                 <Edit3 className="h-3.5 w-3.5" />
                               </button>
@@ -1389,7 +1385,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                                 aria-label={`Duplicate ${exp.title}`}
                                 title="Duplicate for today"
                                 onClick={() => handleDuplicate(exp)}
-                                className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full text-[#6E6E73] transition-colors hover:bg-black/[0.06] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:bg-white/[0.1] dark:hover:text-[#F5F5F7]"
+                                className="ron-icon-btn !h-7.5 !w-7.5"
                               >
                                 <Copy className="h-3.5 w-3.5" />
                               </button>
@@ -1399,7 +1395,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                                 aria-label={`Delete ${exp.title}`}
                                 title="Delete expense"
                                 onClick={() => handleDelete(exp)}
-                                className="inline-flex h-7.5 w-7.5 items-center justify-center rounded-full text-[#6E6E73] transition-colors hover:bg-[#FF453A]/15 hover:text-[#D70015] dark:text-[#86868B] dark:hover:text-[#FF453A]"
+                                className="ron-icon-btn !h-7.5 !w-7.5 hover:!border-[#FB7185]/40 hover:!bg-[#FB7185]/15 hover:!text-[#D70015] dark:hover:!text-[#FB7185]"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -1412,7 +1408,7 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
                 </tbody>
 
                 {/* Sticky Footer Row */}
-                <tfoot className="sticky bottom-0 z-10 border-t border-black/[0.1] bg-[#F5F5F7] font-semibold text-[#1D1D1F] dark:border-white/[0.12] dark:bg-[#161618] dark:text-[#F5F5F7]">
+                <tfoot className="sticky bottom-0 z-10 border-t border-black/[0.1] bg-[#F5F5F3] font-semibold text-[#121614] dark:border-white/[0.12] dark:bg-[#0D1310] dark:text-[#E6ECE9]">
                   <tr>
                     <td colSpan={3} className="px-5 py-3.5 text-xs tracking-wide uppercase whitespace-nowrap">
                       Filtered Total ({filteredExpenses.length}{' '}
@@ -1502,21 +1498,21 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
           onClick={() => setZoomedReceipt(null)}
         >
           <div
-            className="apple-modal-enter relative max-h-[90vh] max-w-xl overflow-hidden rounded-3xl border border-white/[0.14] bg-[#141416] p-4 shadow-2xl"
+            className="apple-modal-enter relative max-h-[90vh] max-w-xl overflow-hidden rounded-[30px] border border-white/[0.14] bg-[#111714]/95 p-5 shadow-2xl backdrop-blur-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold text-[#F5F5F7]">
+                <h3 className="ron-heading text-sm text-[#E6ECE9]">
                   {zoomedReceipt.title}
                 </h3>
-                <p className="text-xs text-[#86868B]">{zoomedReceipt.vendor}</p>
+                <p className="text-xs text-[#8E9994]">{zoomedReceipt.vendor}</p>
               </div>
               <button
                 type="button"
                 aria-label="Close receipt preview"
                 onClick={() => setZoomedReceipt(null)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.1] text-[#F5F5F7] hover:bg-white/[0.2]"
+                className="ron-icon-btn !h-8 !w-8 !text-[#E6ECE9]"
               >
                 <X className="h-4 w-4" />
               </button>

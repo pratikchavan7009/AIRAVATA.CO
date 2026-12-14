@@ -19,14 +19,14 @@ interface Props {
 }
 
 const TONE_CLASS: Record<NonNullable<HeroKpiItem['tone']>, string> = {
-  default: 'text-[#1D1D1F] dark:text-[#F5F5F7]',
-  green: 'text-[#15803D] dark:text-[#30D158]',
-  amber: 'text-[#B45309] dark:text-[#FF9F0A]',
-  red: 'text-[#DC2626] dark:text-[#FF453A]',
+  default: 'text-[#121614] dark:text-[#F3F5F4]',
+  green: 'text-[#0F6B48] dark:text-[#6EE7B7]',
+  amber: 'text-[#9A4A0A] dark:text-[#FCD34D]',
+  red: 'text-[#B42324] dark:text-[#FDA4AF]',
 };
 
 /**
- * Compact Apple-inspired monochrome hero banner strip (~115px) for top of each workspace.
+ * Compact Architectural Telemetry & Smoky Glass hero banner strip for top of each workspace.
  */
 export const ModuleHeroBanner: React.FC<Props> = ({
   variant,
@@ -38,22 +38,22 @@ export const ModuleHeroBanner: React.FC<Props> = ({
   rightSlot,
 }) => {
   return (
-    <section className="apple-fade-up relative z-20 rounded-3xl border border-black/[0.06] bg-white/90 px-6 py-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+    <section className="apple-fade-up ron-glass-card relative z-20 overflow-hidden px-6 py-5">
       <SitePhotoBackdrop
         variant={variant}
         customPhotoUrl={customPhotoUrl}
-        className="rounded-3xl"
+        className="rounded-[28px] opacity-80"
       />
 
       <div className="relative z-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <div className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+          <div className="font-mono text-[10.5px] font-medium tracking-[0.08em] uppercase text-[#5F6964] dark:text-[#8B9490]">
             {eyebrow}
           </div>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-2xl">
+          <h2 className="ron-heading mt-1 text-[22px] font-light tracking-[-0.02em] text-[#121614] dark:text-[#F3F5F4] sm:text-[26px]">
             {title}
           </h2>
-          <p className="mt-0.5 truncate text-xs text-[#6E6E73] dark:text-[#86868B] sm:text-[13px]">
+          <p className="mt-0.5 truncate text-xs font-light text-[#5F6964] dark:text-[#8B9490] sm:text-[13px]">
             {subtitle}
           </p>
         </div>
@@ -63,20 +63,20 @@ export const ModuleHeroBanner: React.FC<Props> = ({
             {kpis.map((kpi) => (
               <div
                 key={kpi.label}
-                className="rounded-2xl border border-black/[0.06] bg-white/80 px-4 py-2.5 backdrop-blur-xl dark:border-white/[0.09] dark:bg-black/55"
+                className="rounded-[20px] border border-black/[0.08] bg-white/75 px-4 py-2.5 backdrop-blur-xl dark:border-white/[0.12] dark:bg-black/45"
               >
-                <div className="text-[10px] font-medium tracking-[0.06em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+                <div className="font-mono text-[10px] font-medium tracking-[0.07em] uppercase text-[#5F6964] dark:text-[#8B9490]">
                   {kpi.label}
                 </div>
                 <div
-                  className={`mt-0.5 text-base font-semibold tracking-tight tabular-nums sm:text-lg ${
+                  className={`mt-0.5 text-base font-normal tracking-tight tabular-nums sm:text-lg ${
                     TONE_CLASS[kpi.tone ?? 'default']
                   }`}
                 >
                   {kpi.value}
                 </div>
                 {kpi.sub && (
-                  <div className="text-[10.5px] text-[#6E6E73] dark:text-[#86868B] tabular-nums">
+                  <div className="text-[10.5px] font-light text-[#5F6964] tabular-nums dark:text-[#8B9490]">
                     {kpi.sub}
                   </div>
                 )}

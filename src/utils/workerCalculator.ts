@@ -13,17 +13,18 @@ import type {
   WorkforceData,
 } from '../types/workers.ts';
 import { numberToIndianWords } from './indianWords.ts';
+import { getTodayLocalDate, toLocalIsoDate } from './dateUtils.ts';
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
 }
 
 export function toIsoDate(date: Date): string {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  return toLocalIsoDate(date);
 }
 
 export function getTodayIsoDate(now: Date = new Date()): string {
-  return toIsoDate(now);
+  return getTodayLocalDate(now);
 }
 
 export function parseIsoDate(isoDate: string): { year: number; month: number; day: number } {

@@ -1,4 +1,11 @@
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
+import {
+  createWorkbook,
+  safeAddWorksheet,
+  safeFilename,
+  workbookToUint8Array,
+} from './excelClient.ts';
+import { notifyDownloadError, saveExcelWorkbook } from './fileDownload.ts';
 import type { ProjectSettings } from '../types/billing.ts';
 import {
   STANDARD_EXPENSE_CATEGORIES,
@@ -99,24 +106,24 @@ export async function buildSiteExpensesWorkbook(
   const siteLabel = siteFilter === 'ALL' ? settings.projectName || 'All Sites' : siteFilter;
   const contractor = settings.contractorName || 'SS Construction';
   const periodTag = getPeriodTag(monthKey, allMonths);
-  const filename = `Airavata_Site_Expenses_${periodTag}.xlsx`;
+  const filename = safeFilename(`Airavata_Site_Expenses_${periodTag}`, '.xlsx');
 
-  const wb = new ExcelJS.Workbook();
+  const wb = createWorkbook();
   wb.creator = contractor;
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
 
   // Create tabs in exact requested order:
   // 1. EXPENSE SUMMARY, 2. EXPENSE REGISTER, 3. PETTY CASH BOOK
-  const wsSummary = wb.addWorksheet('EXPENSE SUMMARY', {
+  const wsSummary = safeAddWorksheet(wb, 'EXPENSE SUMMARY', {
     properties: { tabColor: { argb: 'FF1E293B' } },
     views: [{ state: 'frozen', ySplit: 4, showGridLines: false }],
   });
-  const wsRegister = wb.addWorksheet('EXPENSE REGISTER', {
+  const wsRegister = safeAddWorksheet(wb, 'EXPENSE REGISTER', {
     properties: { tabColor: { argb: 'FF0F766E' } },
     views: [{ state: 'frozen', ySplit: 4, showGridLines: false }],
   });
-  const wsPetty = wb.addWorksheet('PETTY CASH BOOK', {
+  const wsPetty = safeAddWorksheet(wb, 'PETTY CASH BOOK', {
     properties: { tabColor: { argb: 'FFB45309' } },
     views: [{ state: 'frozen', ySplit: 4, showGridLines: false }],
   });
@@ -876,29 +883,23 @@ export async function buildSiteExpensesWorkbook(
 
 export async function buildSiteExpensesWorkbookBuffer(
   params: ExpenseExcelExportParams
-): Promise<{ buffer: Buffer; filename: string; workbook: ExcelJS.Workbook }> {
+): Promise<{ buffer: Uint8Array; filename: string; workbook: ExcelJS.Workbook }> {
   const { workbook, filename } = await buildSiteExpensesWorkbook(params);
-  const arrayBuffer = await workbook.xlsx.writeBuffer();
-  return { buffer: Buffer.from(arrayBuffer), filename, workbook };
+  const buffer = await workbookToUint8Array(workbook);
+  return { buffer, filename, workbook };
 }
 
 export async function downloadSiteExpensesExcel(
   params: ExpenseExcelExportParams
 ): Promise<string> {
-  const { workbook, filename } = await buildSiteExpensesWorkbook(params);
-  const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-  return filename;
+  try {
+    const { workbook, filename } = await buildSiteExpensesWorkbook(params);
+    const res = await saveExcelWorkbook(workbook, filename);
+    return res.filename;
+  } catch (err) {
+    notifyDownloadError(err, 'Site Expenses Excel');
+    throw err;
+  }
 }
 
 // ===========================================================================
@@ -925,7 +926,7 @@ export async function buildAllSitesExpensesWorkbook(
   const periodLabel = allMonths ? 'All Time' : formatMonthLabel(monthKey);
   const periodTag = allMonths ? 'All_Time' : monthKey;
   const contractor = settings.contractorName || 'SS Construction';
-  const filename = `Airavata_AllSites_Expenses_${periodTag}.xlsx`;
+  const filename = safeFilename(`Airavata_AllSites_Expenses_${periodTag}`, '.xlsx');
 
   // Dynamically import computeAllSitesExpenseSummary helper from already-loaded module
   const { computeAllSitesExpenseSummary } = await import('./expenseCalculator.ts');
@@ -936,26 +937,26 @@ export async function buildAllSitesExpensesWorkbook(
     allMonths,
   });
 
-  const wb = new ExcelJS.Workbook();
+  const wb = createWorkbook();
   wb.creator = contractor;
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
 
   // Create 4 tabs in exact order:
   // 1. ALL SITES OVERVIEW, 2. CATEGORY & VENDOR SUMMARY, 3. EXPENSE REGISTER, 4. PETTY CASH BOOK
-  const wsOverview = wb.addWorksheet('ALL SITES OVERVIEW', {
+  const wsOverview = safeAddWorksheet(wb, 'ALL SITES OVERVIEW', {
     properties: { tabColor: { argb: 'FF111827' } },
     views: [{ state: 'frozen', ySplit: 5, showGridLines: false }],
   });
-  const wsCatVen = wb.addWorksheet('CATEGORY & VENDOR SUMMARY', {
+  const wsCatVen = safeAddWorksheet(wb, 'CATEGORY & VENDOR SUMMARY', {
     properties: { tabColor: { argb: 'FF1E3A8A' } },
     views: [{ state: 'frozen', ySplit: 5, showGridLines: false }],
   });
-  const wsRegister = wb.addWorksheet('EXPENSE REGISTER', {
+  const wsRegister = safeAddWorksheet(wb, 'EXPENSE REGISTER', {
     properties: { tabColor: { argb: 'FF0F766E' } },
     views: [{ state: 'frozen', ySplit: 5, showGridLines: false }],
   });
-  const wsPetty = wb.addWorksheet('PETTY CASH BOOK', {
+  const wsPetty = safeAddWorksheet(wb, 'PETTY CASH BOOK', {
     properties: { tabColor: { argb: 'FFB45309' } },
     views: [{ state: 'frozen', ySplit: 5, showGridLines: false }],
   });
@@ -1760,28 +1761,22 @@ export async function buildAllSitesExpensesWorkbook(
 
 export async function buildAllSitesExpensesWorkbookBuffer(
   params: AllSitesExcelExportParams
-): Promise<{ buffer: Buffer; filename: string; workbook: ExcelJS.Workbook }> {
+): Promise<{ buffer: Uint8Array; filename: string; workbook: ExcelJS.Workbook }> {
   const { workbook, filename } = await buildAllSitesExpensesWorkbook(params);
-  const arrayBuffer = await workbook.xlsx.writeBuffer();
-  return { buffer: Buffer.from(arrayBuffer), filename, workbook };
+  const buffer = await workbookToUint8Array(workbook);
+  return { buffer, filename, workbook };
 }
 
 export async function downloadAllSitesExpensesExcel(
   params: AllSitesExcelExportParams
 ): Promise<string> {
-  const { workbook, filename } = await buildAllSitesExpensesWorkbook(params);
-  const buffer = await workbook.xlsx.writeBuffer();
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-  return filename;
+  try {
+    const { workbook, filename } = await buildAllSitesExpensesWorkbook(params);
+    const res = await saveExcelWorkbook(workbook, filename);
+    return res.filename;
+  } catch (err) {
+    notifyDownloadError(err, 'All-Sites Expenses Excel');
+    throw err;
+  }
 }
 

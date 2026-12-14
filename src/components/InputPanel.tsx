@@ -39,7 +39,7 @@ function toNullableNumber(val: string): number | null {
 }
 
 const INPUT_BASE =
-  'w-full rounded-xl border border-black/[0.12] bg-white px-2.5 py-1.5 text-xs text-[#1D1D1F] transition-colors focus:border-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]/10 dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/60 dark:focus:ring-white/15';
+  'w-full rounded-xl border border-black/[0.09] bg-white/80 px-2.5 py-1.5 text-xs text-[#121614] transition-colors focus:border-[#121614] focus:outline-none focus:ring-2 focus:ring-[#121614]/10 dark:border-white/[0.10] dark:bg-white/[0.04] dark:text-[#F4F6F5] dark:focus:border-white/50 dark:focus:ring-white/15';
 
 export const InputPanel: React.FC<Props> = ({
   settings,
@@ -183,13 +183,13 @@ export const InputPanel: React.FC<Props> = ({
   return (
     <div className="space-y-5">
       {/* Smart AI Measurement Input */}
-      <section className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08]">
+      <section className="ron-glass-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.07]">
           <div>
-            <h2 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h2 className="text-sm font-medium text-[#121614] dark:text-[#F4F6F5]">
               Smart Measurement &amp; BOQ Input
             </h2>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#66706A] dark:text-white/50">
               Paste rough site measurements, BOQ rates, or upload a handwritten sheet photo
             </p>
           </div>
@@ -278,13 +278,13 @@ export const InputPanel: React.FC<Props> = ({
       </section>
 
       {/* Editable BOQ & Measurement Table */}
-      <section className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08]">
+      <section className="ron-glass-card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.07]">
           <div>
-            <h2 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h2 className="text-sm font-medium text-[#121614] dark:text-[#F4F6F5]">
               Editable BOQ &amp; Measurements
             </h2>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#66706A] dark:text-white/50">
               {items.length} BOQ {items.length === 1 ? 'item' : 'items'} · Edits update all 4 sheets and Excel formulas live
             </p>
           </div>
@@ -591,15 +591,15 @@ export const InputPanel: React.FC<Props> = ({
                   {/* Measurement Breakdown Sub-table OR BBS Link Summary */}
                   {isExpanded &&
                     (isBbsLinked ? (
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0A84FF]/20 bg-[#0A84FF]/[0.06] px-5 py-3.5 text-xs">
-                        <div className="space-y-0.5 text-[#1D1D1F] dark:text-[#F5F5F7]">
-                          <div className="font-semibold text-[#0066CC] dark:text-[#0A84FF]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#108258]/20 bg-[#108258]/[0.06] px-5 py-3.5 text-xs dark:border-[#34D399]/20 dark:bg-[#34D399]/[0.07]">
+                        <div className="space-y-0.5 text-[#121614] dark:text-[#F4F6F5]">
+                          <div className="font-semibold text-[#0F6B48] dark:text-[#6EE7B7]">
                             Diameter-wise quantities are auto-linked from the BBS Sheet
                           </div>
-                          <div className="font-mono text-[11px] text-[#6E6E73] dark:text-[#86868B] tabular-nums">
+                          <div className="font-mono text-[11px] text-[#66706A] dark:text-white/55 tabular-nums">
                             BBS Executed: {totalExec.toFixed(3)} {item.unit} − Prev:{' '}
                             {item.previousQty.toFixed(3)} ={' '}
-                            <strong className="text-[#1D1D1F] dark:text-[#F5F5F7]">
+                            <strong className="text-[#121614] dark:text-[#F4F6F5]">
                               {netCurr.toFixed(3)} {item.unit}
                             </strong>
                           </div>
@@ -608,7 +608,7 @@ export const InputPanel: React.FC<Props> = ({
                           <button
                             type="button"
                             onClick={onJumpToBbs}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0A84FF] px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:opacity-90 active:scale-[0.97] whitespace-nowrap shrink-0"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#121614] px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:opacity-90 active:scale-[0.97] dark:bg-white dark:text-black whitespace-nowrap shrink-0"
                           >
                             <span>Open BBS Sheet</span>
                             <ArrowUpRight className="h-3.5 w-3.5" />

@@ -29,7 +29,7 @@ function getFormula(cell: ExcelJS.Cell): string | undefined {
   return undefined;
 }
 
-async function loadWorkbook(buffer: Buffer): Promise<ExcelJS.Workbook> {
+async function loadWorkbook(buffer: Uint8Array): Promise<ExcelJS.Workbook> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(buffer as unknown as Parameters<ExcelJS.Xlsx['load']>[0]);
   return wb;

@@ -34,7 +34,7 @@ export const SiteCashflowCard: React.FC<SiteCashflowCardProps> = ({ snapshot }) 
   return (
     <section
       data-testid="site-cashflow-card"
-      className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="ron-glass-card overflow-hidden"
     >
       {/* Compact Collapsible Summary Bar */}
       <button
@@ -45,15 +45,15 @@ export const SiteCashflowCard: React.FC<SiteCashflowCardProps> = ({ snapshot }) 
         className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-left transition-colors hover:bg-black/[0.02] dark:hover:bg-white/[0.025]"
       >
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl border border-black/[0.07] bg-black/[0.03] text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-[#F5F5F7]">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl border border-black/[0.07] bg-black/[0.03] text-[#121614] dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-[#E6ECE9]">
             <Activity className="h-4 w-4" />
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-sm">
+              <span className="ron-heading text-xs text-[#121614] dark:text-[#E6ECE9] sm:text-sm">
                 Site Cashflow &amp; Profit Snapshot
               </span>
-              <span className="rounded-full border border-black/[0.07] bg-black/[0.035] px-2 py-0.5 text-[10px] font-medium text-[#6E6E73] dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-[#86868B]">
+              <span className="ron-pill-neutral !text-[10px]">
                 Live Read-Only Sync · {snapshot.periodLabel}
               </span>
             </div>
@@ -85,24 +85,22 @@ export const SiteCashflowCard: React.FC<SiteCashflowCardProps> = ({ snapshot }) 
             <span
               className={`font-semibold ${
                 isPositiveMargin
-                  ? 'text-[#146C2E] dark:text-[#30D158]'
-                  : 'text-[#D70015] dark:text-[#FF453A]'
+                  ? 'text-[#108258] dark:text-[#34D399]'
+                  : 'text-[#D70015] dark:text-[#FB7185]'
               }`}
             >
               {isPositiveMargin ? '' : '-'}₹
               {formatIndianMoney(Math.abs(snapshot.estimatedNetMargin))}
             </span>
             <span
-              className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                isPositiveMargin
-                  ? 'bg-[#30D158]/15 text-[#146C2E] dark:text-[#30D158]'
-                  : 'bg-[#FF453A]/15 text-[#D70015] dark:text-[#FF453A]'
+              className={`ml-1 ${
+                isPositiveMargin ? 'ron-pill-emerald !text-[10px]' : 'ron-pill-crimson !text-[10px]'
               }`}
             >
               {snapshot.marginPercent}%
             </span>
           </div>
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.03] text-[#6E6E73] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#86868B]">
+          <span className="ron-icon-btn !h-7 !w-7">
             {expanded ? (
               <ChevronUp className="h-3.5 w-3.5" />
             ) : (
@@ -120,47 +118,47 @@ export const SiteCashflowCard: React.FC<SiteCashflowCardProps> = ({ snapshot }) 
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {/* 1. RA Bill Receivable */}
-            <div className="rounded-2xl border border-black/[0.06] bg-black/[0.02] p-4 dark:border-white/[0.08] dark:bg-[#0A0A0C]">
-              <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+            <div className="rounded-[20px] border border-black/[0.06] bg-black/[0.02] p-4 dark:border-white/[0.08] dark:bg-[#080C0A]">
+              <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
                 <span>RA Bill Receivable</span>
                 <Receipt className="h-3.5 w-3.5" />
               </div>
-              <div className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <div className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#121614] dark:text-[#E6ECE9]">
                 ₹{formatIndianMoney(referenceRevenue)}
               </div>
-              <div className="mt-1 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
+              <div className="mt-1 text-[11px] text-[#5F6A65] dark:text-[#8E9994]">
                 {snapshot.raBillNo || 'Current Bill'} · Gross ₹
                 {formatIndianMoney(snapshot.raBillGross)}
               </div>
             </div>
 
             {/* 2. Workers Payroll Outflow */}
-            <div className="rounded-2xl border border-black/[0.06] bg-black/[0.02] p-4 dark:border-white/[0.08] dark:bg-[#0A0A0C]">
-              <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+            <div className="rounded-[20px] border border-black/[0.06] bg-black/[0.02] p-4 dark:border-white/[0.08] dark:bg-[#080C0A]">
+              <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
                 <span>Workers Wages &amp; Advances</span>
                 <HardHat className="h-3.5 w-3.5" />
               </div>
-              <div className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <div className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#121614] dark:text-[#E6ECE9]">
                 ₹{formatIndianMoney(snapshot.workersOutflowTotal)}
               </div>
-              <div className="mt-1 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
+              <div className="mt-1 text-[11px] text-[#5F6A65] dark:text-[#8E9994]">
                 Earned ₹{formatIndianMoney(snapshot.workersEarnedTotal)} · Adv ₹
                 {formatIndianMoney(snapshot.workersAdvancesTotal)}
               </div>
             </div>
 
             {/* 3. Site Expenses */}
-            <div className="rounded-2xl border border-black/[0.06] bg-black/[0.02] p-4 dark:border-white/[0.08] dark:bg-[#0A0A0C]">
-              <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+            <div className="rounded-[20px] border border-black/[0.06] bg-black/[0.02] p-4 dark:border-white/[0.08] dark:bg-[#080C0A]">
+              <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
                 <span>Site Expenses</span>
-                <span className="font-mono text-[10px] text-[#6E6E73] dark:text-[#86868B]">
+                <span className="font-mono text-[10px] text-[#5F6A65] dark:text-[#8E9994]">
                   {snapshot.periodLabel}
                 </span>
               </div>
-              <div className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <div className="mt-2 font-mono text-lg font-semibold tabular-nums text-[#121614] dark:text-[#E6ECE9]">
                 ₹{formatIndianMoney(snapshot.siteExpensesTotal)}
               </div>
-              <div className="mt-1 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
+              <div className="mt-1 text-[11px] text-[#5F6A65] dark:text-[#8E9994]">
                 Paid ₹{formatIndianMoney(snapshot.siteExpensesPaid)} · Udhaar ₹
                 {formatIndianMoney(snapshot.siteExpensesPending)}
               </div>
@@ -168,10 +166,10 @@ export const SiteCashflowCard: React.FC<SiteCashflowCardProps> = ({ snapshot }) 
 
             {/* 4. Estimated Net Site Margin */}
             <div
-              className={`rounded-2xl border p-4 ${
+              className={`rounded-[20px] border p-4 ${
                 isPositiveMargin
-                  ? 'border-[#30D158]/25 bg-[#30D158]/[0.05] dark:border-[#30D158]/25 dark:bg-[#30D158]/[0.06]'
-                  : 'border-[#FF453A]/25 bg-[#FF453A]/[0.05] dark:border-[#FF453A]/25 dark:bg-[#FF453A]/[0.06]'
+                  ? 'border-[#108258]/25 bg-[#108258]/[0.05] dark:border-[#34D399]/25 dark:bg-[#34D399]/[0.06]'
+                  : 'border-[#E11D48]/25 bg-[#E11D48]/[0.05] dark:border-[#FB7185]/25 dark:bg-[#FB7185]/[0.06]'
               }`}
             >
               <div className="flex items-center justify-between text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#6E6E73] dark:text-[#86868B]">
@@ -229,21 +227,21 @@ export const SiteCashflowCard: React.FC<SiteCashflowCardProps> = ({ snapshot }) 
               {workersPct > 0 && (
                 <div
                   style={{ width: `${workersPct}%` }}
-                  className="h-full bg-[#1D1D1F] transition-all duration-300 dark:bg-white"
+                  className="h-full bg-[#121614] transition-all duration-300 dark:bg-[#E6ECE9]"
                   title={`Workers Payroll: ₹${formatIndianMoney(snapshot.workersOutflowTotal)}`}
                 />
               )}
               {expensesPct > 0 && (
                 <div
                   style={{ width: `${expensesPct}%` }}
-                  className="h-full bg-[#86868B] transition-all duration-300 dark:bg-[#6E6E73]"
+                  className="h-full bg-[#73827A] transition-all duration-300 dark:bg-[#64726C]"
                   title={`Site Expenses: ₹${formatIndianMoney(snapshot.siteExpensesTotal)}`}
                 />
               )}
               {isPositiveMargin && marginPctBar > 0 && (
                 <div
                   style={{ width: `${marginPctBar}%` }}
-                  className="h-full bg-[#30D158] transition-all duration-300"
+                  className="h-full bg-[#108258] transition-all duration-300 dark:bg-[#34D399]"
                   title={`Estimated Net Margin: ₹${formatIndianMoney(snapshot.estimatedNetMargin)}`}
                 />
               )}

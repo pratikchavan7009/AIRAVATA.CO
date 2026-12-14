@@ -419,13 +419,13 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
       {/* ================================================================== */}
       {/* PANEL A: VENDOR PAYABLES (UDHAAR LEDGER)                           */}
       {/* ================================================================== */}
-      <section className="flex flex-col rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl sm:p-6 xl:col-span-7 dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <section className="ron-glass-card flex flex-col p-5 sm:p-6 xl:col-span-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h2 className="ron-heading text-base text-[#121614] dark:text-[#E6ECE9]">
               Vendor Payables (Udhaar Ledger)
             </h2>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#5F6A65] dark:text-[#8E9994]">
               {vendorScope === 'all_time_pending'
                 ? 'Showing all-time unpaid supplier bills across every month'
                 : `Supplier dues & settlements for ${periodLabel}`}
@@ -526,10 +526,10 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                 <div
                   key={vKey}
                   data-testid={`vendor-card-${vSlug}`}
-                  className={`overflow-hidden rounded-2xl border transition-all ${
+                  className={`overflow-hidden rounded-[22px] border transition-all ${
                     vendor.pendingBalance > 0
-                      ? 'border-[#FF9F0A]/25 bg-[#FF9F0A]/[0.03] dark:border-[#FF9F0A]/25 dark:bg-[#FF9F0A]/[0.04]'
-                      : 'border-black/[0.06] bg-black/[0.015] dark:border-white/[0.08] dark:bg-white/[0.02]'
+                      ? 'border-[#F59E0B]/28 bg-[#F59E0B]/[0.03] dark:border-[#FBBF24]/25 dark:bg-[#FBBF24]/[0.04]'
+                      : 'border-black/[0.06] bg-black/[0.015] dark:border-white/[0.08] dark:bg-[#080C0A]/75'
                   }`}
                 >
                   {/* Vendor Summary Row */}
@@ -539,7 +539,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                       onClick={() => setExpandedVendorKey(isExpanded ? null : vKey)}
                       className="flex min-w-[200px] flex-1 items-center gap-2.5 text-left"
                     >
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#6E6E73] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#86868B]">
+                      <span className="ron-icon-btn !h-7 !w-7 shrink-0">
                         {isExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
@@ -548,54 +548,52 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                       </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="truncate text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                          <span className="ron-heading truncate text-sm text-[#121614] dark:text-[#E6ECE9]">
                             {vendor.vendorName}
                           </span>
                           {vendor.tradeCategory && (
-                            <span className="rounded-full border border-black/[0.08] bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[#1D1D1F]/80 dark:border-white/[0.1] dark:bg-white/[0.07] dark:text-[#E5E5EA]">
+                            <span className="ron-pill-neutral !text-[10px]">
                               {vendor.tradeCategory}
                             </span>
                           )}
-                          <span className="rounded-full border border-black/[0.07] bg-black/[0.04] px-2 py-0.5 text-[10px] font-medium text-[#6E6E73] dark:border-white/[0.08] dark:bg-white/[0.06] dark:text-[#86868B]">
+                          <span className="ron-pill-neutral font-mono !text-[10px]">
                             {vendor.totalBillsCount}{' '}
                             {vendor.totalBillsCount === 1 ? 'bill' : 'bills'}
                           </span>
                         </div>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono text-[11px] tabular-nums text-[#5F6A65] dark:text-[#8E9994]">
                           {vendor.openingUdhaar > 0 && (
-                            <span className="text-[#B25E00] dark:text-[#FF9F0A]">
+                            <span className="text-[#B25E00] dark:text-[#FBBF24]">
                               Opening ₹{formatIndianMoney(vendor.openingUdhaar)}
                             </span>
                           )}
                           <span>Billed ₹{formatIndianMoney(vendor.totalBilled)}</span>
-                          <span className="text-[#146C2E] dark:text-[#30D158]">
+                          <span className="text-[#108258] dark:text-[#34D399]">
                             Paid ₹{formatIndianMoney(vendor.totalPaid)}
                           </span>
                         </div>
                       </div>
                     </button>
 
-                    {/* Right: Pending Balance + Actions */}
+                    {/* Right: Pending Balance + Floating Glass Action Controls */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       <div className="mr-1 text-right font-mono tabular-nums">
                         {vendor.pendingBalance > 0 ? (
                           <>
                             <div
                               data-testid={`vendor-pending-${vSlug}`}
-                              className="text-sm font-semibold text-[#B25E00] dark:text-[#FF9F0A]"
+                              className="text-sm font-semibold text-[#B25E00] dark:text-[#FBBF24]"
                             >
                               ₹{formatIndianMoney(vendor.pendingBalance)}
                             </div>
-                            <div className="text-[10px] font-medium text-[#D70015] dark:text-[#FF453A]">
+                            <div className="text-[10px] font-medium text-[#D70015] dark:text-[#FB7185]">
                               {vendor.pendingBillsCount > 0
                                 ? `${vendor.pendingBillsCount} pending Udhaar`
                                 : 'Opening Udhaar'}
                             </div>
                           </>
                         ) : (
-                          <span className="inline-flex rounded-full bg-[#30D158]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#146C2E] dark:text-[#30D158]">
-                            Settled
-                          </span>
+                          <span className="ron-pill-emerald">Settled</span>
                         )}
                       </div>
 
@@ -603,7 +601,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                         <button
                           type="button"
                           onClick={() => openSettleModal(vendor.vendorName)}
-                          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#1D1D1F] px-3 text-[11px] font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap"
+                          className="inline-flex h-8 items-center gap-1 rounded-full bg-[#121614] px-3 text-[11px] font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-[#E6ECE9] dark:text-[#050706] dark:hover:bg-white whitespace-nowrap"
                         >
                           <IndianRupee className="h-3 w-3" />
                           <span>Settle / Pay</span>
@@ -624,7 +622,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                                 : periodLabel,
                           })
                         }
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-black/[0.08] bg-white px-2.5 text-[11px] font-medium text-[#1D1D1F] transition-colors hover:bg-black/[0.05] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12] whitespace-nowrap"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-black/[0.08] bg-white/85 px-2.5 text-[11px] font-medium text-[#121614] transition-colors hover:bg-black/[0.05] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#E6ECE9] dark:hover:bg-white/[0.12] whitespace-nowrap"
                       >
                         <FileText className="h-3 w-3" />
                         <span>PDF</span>
@@ -635,7 +633,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                         title="Copy WhatsApp Ledger summary"
                         aria-label={`Copy WhatsApp ledger for ${vendor.vendorName}`}
                         onClick={() => handleCopyWhatsApp(vendor.vendorName)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#6E6E73] transition-colors hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:bg-white/[0.12] dark:hover:text-[#F5F5F7]"
+                        className="ron-icon-btn !h-8 !w-8"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
@@ -646,7 +644,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                         title={`Edit ${vendor.vendorName}`}
                         aria-label={`Edit vendor ${vendor.vendorName}`}
                         onClick={() => openEditVendorModal(vendor)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#6E6E73] transition-colors hover:bg-black/[0.05] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:bg-white/[0.12] dark:hover:text-[#F5F5F7]"
+                        className="ron-icon-btn !h-8 !w-8"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -657,7 +655,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                         title={`Delete ${vendor.vendorName}`}
                         aria-label={`Delete vendor ${vendor.vendorName}`}
                         onClick={() => openDeleteVendorDialog(vendor)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-white text-[#6E6E73] transition-colors hover:border-[#FF453A]/35 hover:bg-[#FF453A]/15 hover:text-[#D70015] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:border-[#FF453A]/40 dark:hover:bg-[#FF453A]/20 dark:hover:text-[#FF453A]"
+                        className="ron-icon-btn !h-8 !w-8 hover:!border-[#FB7185]/40 hover:!bg-[#FB7185]/15 hover:!text-[#D70015] dark:hover:!text-[#FB7185]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -805,13 +803,13 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
       {/* ================================================================== */}
       {/* PANEL B: SITE PETTY CASH / CASH-IN-HAND BOOK                       */}
       {/* ================================================================== */}
-      <section className="flex flex-col rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl sm:p-6 xl:col-span-5 dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <section className="ron-glass-card flex flex-col p-5 sm:p-6 xl:col-span-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h2 className="ron-heading text-base text-[#121614] dark:text-[#E6ECE9]">
               Site Petty Cash Book
             </h2>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#5F6A65] dark:text-[#8E9994]">
               Cash-in-hand imprest &amp; running balance ({periodLabel})
             </p>
           </div>
@@ -825,7 +823,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
               setPcSiteName(siteFilter === 'ALL' ? defaultSiteName : siteFilter);
               setPettyModalOpen(true);
             }}
-            className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap"
+            className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[#121614] px-3.5 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-[#E6ECE9] dark:text-[#050706] dark:hover:bg-white whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Site Cash / Imprest</span>
@@ -833,42 +831,42 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
         </div>
 
         {/* Live Cash-in-Hand KPI Strip */}
-        <div className="mt-4 rounded-2xl border border-black/[0.07] bg-black/[0.025] p-4 dark:border-white/[0.09] dark:bg-[#0A0A0C]">
+        <div className="mt-4 rounded-[22px] border border-black/[0.07] bg-black/[0.025] p-4 dark:border-white/[0.09] dark:bg-[#080C0A]">
           <div className="flex items-baseline justify-between gap-2">
             <div>
-              <div className="text-[10.5px] font-semibold tracking-[0.05em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+              <div className="text-[10.5px] font-semibold tracking-[0.06em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
                 Current Cash-in-Hand Balance
               </div>
               <div
                 data-testid="petty-cash-balance"
-                className={`mt-1 font-mono text-2xl font-semibold tracking-tight tabular-nums ${
+                className={`ron-heading mt-1 font-mono text-2xl tabular-nums ${
                   pettyCashLedger.balanceInHand >= 0
-                    ? 'text-[#146C2E] dark:text-[#30D158]'
-                    : 'text-[#D70015] dark:text-[#FF453A]'
+                    ? 'text-[#108258] dark:text-[#34D399]'
+                    : 'text-[#D70015] dark:text-[#FB7185]'
                 }`}
               >
                 {pettyCashLedger.balanceInHand < 0 ? '-' : ''}₹
                 {formatIndianMoney(Math.abs(pettyCashLedger.balanceInHand))}
               </div>
             </div>
-            <Wallet className="h-5 w-5 text-[#6E6E73] dark:text-[#86868B]" />
+            <Wallet className="h-5 w-5 text-[#5F6A65] dark:text-[#8E9994]" />
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-3 border-t border-black/[0.06] pt-3 font-mono text-xs tabular-nums dark:border-white/[0.08]">
             <div>
-              <span className="block text-[10px] font-sans uppercase text-[#6E6E73] dark:text-[#86868B]">
+              <span className="block text-[10px] font-sans uppercase text-[#5F6A65] dark:text-[#8E9994]">
                 Cash Given In (Inflow)
               </span>
-              <span className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[#146C2E] dark:text-[#30D158]">
+              <span className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[#108258] dark:text-[#34D399]">
                 <ArrowDownLeft className="h-3 w-3" />+₹
                 {formatIndianMoney(pettyCashLedger.totalCashIn)}
               </span>
             </div>
             <div>
-              <span className="block text-[10px] font-sans uppercase text-[#6E6E73] dark:text-[#86868B]">
+              <span className="block text-[10px] font-sans uppercase text-[#5F6A65] dark:text-[#8E9994]">
                 Cash Spent &amp; Settled
               </span>
-              <span className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[#D70015] dark:text-[#FF453A]">
+              <span className="mt-0.5 inline-flex items-center gap-1 font-semibold text-[#D70015] dark:text-[#FB7185]">
                 <ArrowUpRight className="h-3 w-3" />-₹
                 {formatIndianMoney(pettyCashLedger.totalCashOut)}
               </span>
@@ -877,10 +875,10 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
         </div>
 
         {/* Chronological Running-Balance Table */}
-        <div className="mt-4 overflow-hidden rounded-2xl border border-black/[0.06] dark:border-white/[0.08]">
+        <div className="ron-table-surface mt-4 overflow-hidden !rounded-[22px]">
           <div className="max-h-[460px] overflow-auto">
             <table className="w-full min-w-[460px] text-left text-xs">
-              <thead className="sticky top-0 z-10 border-b border-black/[0.06] bg-[#F5F5F7] text-[10px] font-semibold tracking-[0.04em] uppercase text-[#6E6E73] dark:border-white/[0.08] dark:bg-[#161618] dark:text-[#86868B]">
+              <thead className="sticky top-0 z-10 border-b border-black/[0.06] bg-[#F5F5F3] text-[10px] font-semibold tracking-[0.04em] uppercase text-[#5F6A65] dark:border-white/[0.08] dark:bg-[#0D1310] dark:text-[#8E9994]">
                 <tr>
                   <th className="px-3 py-2.5">Date</th>
                   <th className="px-2.5 py-2.5">Particulars</th>
@@ -978,17 +976,17 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
         >
           <form
             onSubmit={handleConfirmVendorSettlement}
-            className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+            className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div>
-                <h3 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <h3 className="ron-heading text-base text-[#121614] dark:text-[#E6ECE9]">
                   Settle / Pay Vendor
                 </h3>
-                <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+                <p className="mt-0.5 text-xs text-[#5F6A65] dark:text-[#8E9994]">
                   {settlingVendorName} · Pending Udhaar{' '}
-                  <span className="font-mono font-semibold text-[#B25E00] dark:text-[#FF9F0A]">
+                  <span className="font-mono font-semibold text-[#B25E00] dark:text-[#FBBF24]">
                     ₹{formatIndianMoney(settlingVendorMaxDue)}
                   </span>
                 </p>
@@ -997,7 +995,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                 type="button"
                 aria-label="Close settle vendor modal"
                 onClick={() => setSettlingVendorName(null)}
-                className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+                className="ron-icon-btn !h-8.5 !w-8.5"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1220,14 +1218,14 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
         >
           <form
             onSubmit={handleAddPettyCash}
-            className="apple-modal-enter flex w-full max-w-md flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+            className="apple-modal-enter flex w-full max-w-md flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div>
-                <h3 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <h3 className="ron-heading text-base text-[#121614] dark:text-[#E6ECE9]">
                   Add Site Cash / Imprest
                 </h3>
-                <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+                <p className="mt-0.5 text-xs text-[#5F6A65] dark:text-[#8E9994]">
                   Record cash float handed to supervisor or returned to office
                 </p>
               </div>
@@ -1235,7 +1233,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                 type="button"
                 aria-label="Close petty cash modal"
                 onClick={() => setPettyModalOpen(false)}
-                className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+                className="ron-icon-btn !h-8.5 !w-8.5"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1405,17 +1403,17 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
           aria-modal="true"
           aria-label={`Delete vendor ${deleteTarget.vendorName}`}
         >
-          <div className="apple-modal-enter w-full max-w-md overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+          <div className="apple-modal-enter w-full max-w-md overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
             <div className="flex items-start justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#FF453A]/15 text-[#D70015] dark:text-[#FF453A]">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#E11D48]/15 text-[#D70015] dark:bg-[#FB7185]/15 dark:text-[#FB7185]">
                   <AlertTriangle className="h-4.5 w-4.5" />
                 </span>
                 <div>
-                  <h3 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                  <h3 className="ron-heading text-base text-[#121614] dark:text-[#E6ECE9]">
                     Delete Vendor
                   </h3>
-                  <p className="text-xs text-[#6E6E73] dark:text-[#86868B]">
+                  <p className="text-xs text-[#5F6A65] dark:text-[#8E9994]">
                     {deleteTarget.vendorName}
                   </p>
                 </div>
@@ -1424,7 +1422,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
                 type="button"
                 aria-label="Close delete vendor confirmation"
                 onClick={() => setDeleteTarget(null)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+                className="ron-icon-btn !h-8 !w-8"
               >
                 <X className="h-4 w-4" />
               </button>

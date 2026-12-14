@@ -72,6 +72,8 @@ export interface SiteContextValue {
 
   /** Register RA Billing workspace bridge so switching sites/bills loads state cleanly */
   registerBillingBridge: (bridge: BillingLoaderBridge | null) => void;
+  /** Atomically replace multi-site store from a validated full backup */
+  replaceMultiSiteStore: (nextStore: MultiSiteStore) => void;
   /** Whether Attendance / Payment Dashboard / Expenses overview is showing All Sites vs Active Site */
   viewAllSitesOverview: boolean;
   setViewAllSitesOverview: (v: boolean) => void;
@@ -260,9 +262,14 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
     [flushCurrentBillIfNeeded]
   );
 
-  const updateSite = useCallback((siteId: string, patch: Partial<SiteProfile>) => {
-    setStore((prev) => {
-      const nextSites = prev.sites.map((s) =>
+  const updateSite = useCallback(
+    (siteId: string, patch: Partial<SiteProfile>) => {
+      const currentStore =
+        siteId === storeRef.current.activeSiteId
+          ? flushCurrentBillIfNeeded(storeRef.current)
+          : storeRef.current;
+
+      const nextSites = currentStore.sites.map((s) =>
         s.id === siteId
           ? {
               ...s,
@@ -278,7 +285,7 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
       const updatedSite = nextSites.find((s) => s.id === siteId);
       // Sync updated site metadata into saved bill snapshots of this site
       const nextBills = updatedSite
-        ? prev.siteBills.map((b) =>
+        ? currentStore.siteBills.map((b) =>
             b.siteId === siteId
               ? {
                   ...b,
@@ -292,22 +299,27 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
                 }
               : b
           )
-        : prev.siteBills;
+        : currentStore.siteBills;
 
-      const nextStore = { ...prev, sites: nextSites, siteBills: nextBills };
+      const nextStore: MultiSiteStore = {
+        ...currentStore,
+        sites: nextSites,
+        siteBills: nextBills,
+      };
       storeRef.current = nextStore;
+      setStore(nextStore);
+      saveMultiSiteStore(nextStore);
 
-      // If editing active site, refresh RA Billing Project Settings immediately
-      if (updatedSite && siteId === prev.activeSiteId && activeBillIdRef.current) {
+      // Refresh RA Billing workspace cleanly outside setState updater
+      if (updatedSite && siteId === currentStore.activeSiteId && activeBillIdRef.current) {
         const activeUpdatedBill = nextBills.find((b) => b.id === activeBillIdRef.current);
         if (activeUpdatedBill) {
           billingBridgeRef.current?.applyBillSnapshot(activeUpdatedBill, updatedSite);
         }
       }
-
-      return nextStore;
-    });
-  }, []);
+    },
+    [flushCurrentBillIfNeeded]
+  );
 
   const deleteSite = useCallback(
     (siteId: string): { ok: boolean; reason?: string } => {
@@ -319,9 +331,26 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
         };
       }
       const nextSites = currentStore.sites.filter((s) => s.id !== siteId);
-      const nextBills = currentStore.siteBills.filter((b) => b.siteId !== siteId);
+      let nextBills = currentStore.siteBills.filter((b) => b.siteId !== siteId);
       const nextActiveSiteId =
         currentStore.activeSiteId === siteId ? nextSites[0].id : currentStore.activeSiteId;
+
+      let billToLoad: SavedRaBill | null = null;
+      const nextSite = nextSites[0];
+      if (currentStore.activeSiteId === siteId && nextSite) {
+        const nextSiteBills = nextBills.filter((b) => b.siteId === nextSite.id);
+        billToLoad =
+          nextSiteBills.length > 0 ? nextSiteBills[nextSiteBills.length - 1] : null;
+        if (!billToLoad) {
+          billToLoad = buildNextRaBillFromPrevious({
+            site: nextSite,
+            existingBillsForSite: [],
+            previousBill: null,
+            billType: 'RA',
+          });
+          nextBills = [...nextBills, billToLoad];
+        }
+      }
 
       const nextStore: MultiSiteStore = {
         ...currentStore,
@@ -333,16 +362,10 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
       setStore(nextStore);
       saveMultiSiteStore(nextStore);
 
-      if (currentStore.activeSiteId === siteId) {
-        const nextSite = nextSites[0];
-        const nextSiteBills = nextBills.filter((b) => b.siteId === nextSite.id);
-        const billToLoad =
-          nextSiteBills.length > 0 ? nextSiteBills[nextSiteBills.length - 1] : null;
-        if (billToLoad) {
-          setActiveBillId(billToLoad.id);
-          activeBillIdRef.current = billToLoad.id;
-          billingBridgeRef.current?.applyBillSnapshot(billToLoad, nextSite);
-        }
+      if (currentStore.activeSiteId === siteId && billToLoad && nextSite) {
+        setActiveBillId(billToLoad.id);
+        activeBillIdRef.current = billToLoad.id;
+        billingBridgeRef.current?.applyBillSnapshot(billToLoad, nextSite);
       }
 
       return { ok: true };
@@ -562,6 +585,38 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
     []
   );
 
+  const replaceMultiSiteStore = useCallback((incoming: MultiSiteStore) => {
+    if (!incoming.sites || incoming.sites.length === 0) return;
+    const validActive =
+      incoming.sites.find((s) => s.id === incoming.activeSiteId) || incoming.sites[0];
+    let nextBills = [...incoming.siteBills];
+    const billsForActive = nextBills.filter((b) => b.siteId === validActive.id);
+    let billToLoad =
+      billsForActive.length > 0 ? billsForActive[billsForActive.length - 1] : null;
+    if (!billToLoad) {
+      billToLoad = buildNextRaBillFromPrevious({
+        site: validActive,
+        existingBillsForSite: [],
+        previousBill: null,
+        billType: 'RA',
+      });
+      nextBills = [...nextBills, billToLoad];
+    }
+
+    const sanitizedStore: MultiSiteStore = {
+      version: incoming.version || 1,
+      sites: incoming.sites,
+      activeSiteId: validActive.id,
+      siteBills: nextBills,
+    };
+    storeRef.current = sanitizedStore;
+    setStore(sanitizedStore);
+    saveMultiSiteStore(sanitizedStore);
+    setActiveBillId(billToLoad.id);
+    activeBillIdRef.current = billToLoad.id;
+    billingBridgeRef.current?.applyBillSnapshot(billToLoad, validActive);
+  }, []);
+
   const value = useMemo<SiteContextValue>(
     () => ({
       sites: store.sites,
@@ -581,6 +636,7 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
       deleteBill,
       updateBillMeta,
       registerBillingBridge,
+      replaceMultiSiteStore,
       viewAllSitesOverview,
       setViewAllSitesOverview,
     }),
@@ -600,6 +656,7 @@ export const SiteProvider: React.FC<SiteProviderProps> = ({
       deleteBill,
       updateBillMeta,
       registerBillingBridge,
+      replaceMultiSiteStore,
       viewAllSitesOverview,
     ]
   );

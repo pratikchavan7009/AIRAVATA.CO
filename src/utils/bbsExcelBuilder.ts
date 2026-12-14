@@ -1,4 +1,9 @@
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
+import {
+  createWorkbook,
+  safeAddWorksheet,
+  workbookToUint8Array,
+} from './excelClient.ts';
 import {
   BBS_DIAMETERS,
   type BbsDiameter,
@@ -118,7 +123,7 @@ export function appendBbsSheetsToWorkbook(
   const computed = computeBbsDocument(bbs, syncedFlatRate);
 
   // Build BBS SHEET first in memory (we add BBS ABSTRACT then BBS SHEET in workbook order)
-  const absWs = wb.addWorksheet('BBS ABSTRACT', {
+  const absWs = safeAddWorksheet(wb, 'BBS ABSTRACT', {
     pageSetup: {
       orientation: 'landscape',
       fitToPage: true,
@@ -127,7 +132,7 @@ export function appendBbsSheetsToWorkbook(
     },
   });
 
-  const sheetWs = wb.addWorksheet('BBS SHEET', {
+  const sheetWs = safeAddWorksheet(wb, 'BBS SHEET', {
     pageSetup: {
       orientation: 'landscape',
       fitToPage: true,
@@ -670,14 +675,13 @@ export async function buildStandaloneBbsWorkbookBuffer(
   settings: ProjectSettings,
   bbs: BbsDocument,
   syncedFlatRate?: number
-): Promise<Buffer> {
-  const wb = new ExcelJS.Workbook();
+): Promise<Uint8Array> {
+  const wb = createWorkbook();
   wb.creator = 'Airavata Billing Agent';
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
 
   appendBbsSheetsToWorkbook(wb, settings, bbs, syncedFlatRate);
 
-  const arrayBuffer = await wb.xlsx.writeBuffer();
-  return Buffer.from(arrayBuffer);
+  return workbookToUint8Array(wb);
 }

@@ -15,6 +15,7 @@ import {
   formatRupeesCompact,
   getDaysInMonth,
   getMonthCalendarGrid,
+  getTodayIsoDate,
   makeAttendanceKey,
   parseMonthKey,
 } from '../../utils/workerCalculator.ts';
@@ -91,7 +92,7 @@ function CompanyLetterhead({
           </div>
           <div className="mt-1 text-[11px] font-semibold text-slate-800">{docSubtitle}</div>
           <div className="text-[9.5px] text-slate-600">
-            Printed: {formatDateDDMMYYYY(new Date().toISOString().slice(0, 10))}
+            Printed: {formatDateDDMMYYYY(getTodayIsoDate())}
           </div>
         </div>
       </div>

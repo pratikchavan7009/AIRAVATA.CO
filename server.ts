@@ -849,7 +849,7 @@ Rules:
         'Content-Disposition',
         `attachment; filename="${filename}"`
       );
-      return res.send(buffer);
+      return res.send(Buffer.from(buffer));
     } catch (err) {
       console.error('ExcelJS export error:', err);
       return res.status(500).json({
@@ -901,7 +901,7 @@ Rules:
         'Content-Disposition',
         `attachment; filename="${filename}"`
       );
-      return res.send(buffer);
+      return res.send(Buffer.from(buffer));
     } catch (err) {
       console.error('BBS Excel export error:', err);
       return res.status(500).json({
@@ -936,7 +936,7 @@ Rules:
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      return res.send(buffer);
+      return res.send(Buffer.from(buffer));
     } catch (err) {
       console.error('Master payroll Excel export error:', err);
       return res.status(500).json({
@@ -970,7 +970,7 @@ Rules:
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      return res.send(buffer);
+      return res.send(Buffer.from(buffer));
     } catch (err) {
       console.error('Worker monthly Excel export error:', err);
       return res.status(500).json({
@@ -1036,7 +1036,7 @@ Rules:
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
       );
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      return res.send(buffer);
+      return res.send(Buffer.from(buffer));
     } catch (err) {
       console.error('Worker salary slip Excel export error:', err);
       return res.status(500).json({
@@ -1051,7 +1051,10 @@ Rules:
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: false,
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);

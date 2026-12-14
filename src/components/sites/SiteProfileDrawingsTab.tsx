@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Box,
+  Check,
+  Copy,
   Download,
   ExternalLink,
   Eye,
@@ -48,11 +50,11 @@ interface SiteProfileDrawingsTabProps {
 function getApprovalStyle(status: DrawingApprovalStatus): string {
   switch (status) {
     case 'GFC':
-      return 'border-[#30D158]/30 bg-[#30D158]/10 text-[#146C2E] dark:text-[#30D158]';
+      return 'border-[#108258]/30 bg-[#108258]/10 text-[#0F6B48] dark:border-[#34D399]/30 dark:bg-[#34D399]/14 dark:text-[#6EE7B7]';
     case 'FOR_REVIEW':
-      return 'border-[#0A84FF]/30 bg-[#0A84FF]/10 text-[#0066CC] dark:text-[#0A84FF]';
+      return 'border-[#B45309]/30 bg-[#B45309]/10 text-[#9A4A0A] dark:border-[#FBBF24]/30 dark:bg-[#FBBF24]/14 dark:text-[#FCD34D]';
     case 'SUPERSEDED':
-      return 'border-black/[0.1] bg-black/[0.04] text-[#6E6E73] line-through dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#86868B]';
+      return 'border-black/[0.1] bg-black/[0.04] text-[#5F6964] line-through dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#8B9490]';
   }
 }
 
@@ -95,6 +97,30 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
   const [previewLoading, setPreviewLoading] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [copiedDwgId, setCopiedDwgId] = useState<string | null>(null);
+
+  const handleCopyDrawingNo = async (id: string, dwgNo: string) => {
+    try {
+      await navigator.clipboard.writeText(dwgNo);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = dwgNo;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // ignore
+      }
+      document.body.removeChild(ta);
+    }
+    setCopiedDwgId(id);
+    window.setTimeout(() => {
+      setCopiedDwgId((prev) => (prev === id ? null : prev));
+    }, 1500);
+  };
 
   // Load Blob URL on demand & revoke on close/unmount
   useEffect(() => {
@@ -320,18 +346,18 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
   };
 
   const inputClass =
-    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.1] bg-black/[0.025] px-3.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73]/70 focus:border-[#1D1D1F] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/50 dark:focus:bg-[#141416]';
+    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.09] bg-black/[0.03] px-3.5 text-xs text-[#121614] placeholder:text-[#5F6964]/70 focus:border-[#121614] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F3F5F4] dark:focus:border-white/40 dark:focus:bg-[#131816]';
 
   return (
     <div className="space-y-5" data-testid="site-drawings-tab">
       {/* Header & Filter Bar */}
-      <section className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80">
+      <section className="ron-glass-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
               GFC Blueprints, Images &amp; AutoCAD CAD Archive · {site.code}
             </p>
-            <h3 className="mt-0.5 text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h3 className="ron-heading mt-0.5 text-lg font-light tracking-tight text-[#121614] dark:text-[#F3F5F4]">
               Engineering Drawings Vault ({drawings.length})
             </h3>
           </div>
@@ -340,7 +366,7 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
             type="button"
             data-testid="upload-drawing-btn"
             onClick={openFreshUpload}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#121614] px-4 text-xs font-medium text-white shadow-sm transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-[#050706] dark:hover:bg-[#E6ECE9]"
           >
             <Upload className="h-3.5 w-3.5" />
             <span>Upload Drawing</span>
@@ -448,10 +474,8 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
               <article
                 key={dwg.id}
                 data-testid={`drawing-card-${dwg.drawingNo}-${dwg.revision}`}
-                className={`flex flex-col overflow-hidden rounded-3xl border bg-white/90 shadow-[0_2px_16px_rgba(0,0,0,0.03)] backdrop-blur-2xl transition-all dark:bg-[#121214]/85 ${
-                  isSuperseded
-                    ? 'border-black/[0.05] opacity-75 dark:border-white/[0.06]'
-                    : 'border-black/[0.07] hover:border-black/[0.16] dark:border-white/[0.1] dark:hover:border-white/[0.2]'
+                className={`ron-glass-card flex flex-col overflow-hidden ${
+                  isSuperseded ? 'opacity-72' : ''
                 }`}
               >
                 {/* Visual Top Strip: Thumbnail for Image, Blueprint CAD Card for DWG/DXF, Crisp PDF Banner for PDF */}
@@ -542,10 +566,24 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
                 <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-mono text-[11px] font-semibold text-[#6E6E73] dark:text-[#86868B]">
-                        {dwg.drawingNo} · {dwg.discipline}
+                      <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#5F6964] dark:text-[#8B9490]">
+                        <span>{dwg.drawingNo}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyDrawingNo(dwg.id, dwg.drawingNo)}
+                          aria-label={`Copy ${dwg.drawingNo}`}
+                          title={copiedDwgId === dwg.id ? 'Copied' : `Copy ${dwg.drawingNo}`}
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#5F6964] transition-colors hover:bg-black/[0.06] hover:text-[#121614] dark:text-[#8B9490] dark:hover:bg-white/[0.1] dark:hover:text-white"
+                        >
+                          {copiedDwgId === dwg.id ? (
+                            <Check className="h-3 w-3 text-[#0F6B48] dark:text-[#34D399]" />
+                          ) : (
+                            <Copy className="h-3 w-3" />
+                          )}
+                        </button>
+                        <span>· {dwg.discipline}</span>
                       </div>
-                      <h4 className="mt-0.5 text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+                      <h4 className="mt-0.5 text-sm font-medium tracking-tight text-[#121614] dark:text-[#F3F5F4]">
                         {dwg.title}
                       </h4>
                     </div>
@@ -591,7 +629,7 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
                           type="button"
                           data-testid={`download-cad-${dwg.drawingNo}`}
                           onClick={() => handleDownloadDrawing(dwg)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3 text-[11px] font-semibold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA]"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#121614] px-3 text-[11px] font-medium text-white hover:bg-black dark:bg-white dark:text-[#050706] dark:hover:bg-[#E6ECE9]"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>Download .{ext}</span>
@@ -601,16 +639,18 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
                           <button
                             type="button"
                             onClick={() => setPreviewDrawing(dwg)}
-                            className="inline-flex h-8 items-center gap-1 rounded-full bg-[#1D1D1F] px-3 text-[11px] font-semibold text-white hover:bg-black dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA]"
+                            aria-label={`Preview ${dwg.drawingNo}`}
+                            title={dwg.fileKind === 'PDF' ? 'Preview PDF' : 'Zoom View'}
+                            className="ron-icon-btn h-8 w-8"
                           >
                             <Eye className="h-3.5 w-3.5" />
-                            <span>{dwg.fileKind === 'PDF' ? 'Preview PDF' : 'Zoom View'}</span>
                           </button>
                           <button
                             type="button"
                             aria-label={`Download ${dwg.drawingNo}`}
+                            title="Download"
                             onClick={() => handleDownloadDrawing(dwg)}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.03] text-[#1D1D1F] hover:bg-black/[0.08] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#F5F5F7]"
+                            className="ron-icon-btn h-8 w-8"
                           >
                             <Download className="h-3.5 w-3.5" />
                           </button>
@@ -622,7 +662,7 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
                         data-testid={`new-revision-${dwg.drawingNo}-${dwg.revision}`}
                         onClick={() => openNewRevisionUpload(dwg)}
                         title={`Upload ${bumpRevisionLabel(dwg.revision)} superseding ${dwg.revision}`}
-                        className="inline-flex h-8 items-center gap-1 rounded-full border border-black/[0.09] bg-black/[0.03] px-2.5 text-[11px] font-semibold text-[#1D1D1F] hover:bg-black/[0.07] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+                        className="inline-flex h-8 items-center gap-1 rounded-full border border-black/[0.09] bg-black/[0.03] px-2.5 text-[11px] font-medium text-[#121614] hover:bg-black/[0.07] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#F3F5F4] dark:hover:bg-white/[0.12]"
                       >
                         <GitBranch className="h-3 w-3" />
                         <span>New Rev</span>
@@ -630,18 +670,18 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
                     </div>
 
                     {confirmDeleteId === dwg.id ? (
-                      <div className="inline-flex items-center gap-1 rounded-full border border-[#FF453A]/40 bg-[#FF453A]/10 px-2 py-0.5">
+                      <div className="inline-flex items-center gap-1 rounded-full border border-[#C82829]/40 bg-[#C82829]/10 px-2 py-0.5 dark:border-[#FB7185]/40 dark:bg-[#FB7185]/12">
                         <button
                           type="button"
                           onClick={() => handleDeleteDrawing(dwg)}
-                          className="text-[10.5px] font-semibold text-[#C62828] dark:text-[#FF453A]"
+                          className="text-[10.5px] font-medium text-[#B42324] dark:text-[#FDA4AF]"
                         >
                           Delete
                         </button>
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="text-[10.5px] text-[#6E6E73] dark:text-[#86868B]"
+                          className="text-[10.5px] text-[#5F6964] dark:text-[#8B9490]"
                         >
                           No
                         </button>
@@ -650,8 +690,9 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
                       <button
                         type="button"
                         aria-label={`Delete drawing ${dwg.drawingNo} ${dwg.revision}`}
+                        title="Delete drawing"
                         onClick={() => setConfirmDeleteId(dwg.id)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#6E6E73] hover:bg-[#FF453A]/10 hover:text-[#FF453A] dark:text-[#86868B]"
+                        className="ron-icon-btn h-8 w-8 hover:border-[#C82829]/40 hover:bg-[#C82829]/10 hover:text-[#B42324] dark:hover:border-[#FB7185]/40 dark:hover:bg-[#FB7185]/14 dark:hover:text-[#FDA4AF]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -667,7 +708,7 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
       {/* UPLOAD / NEW REVISION DRAWING MODAL */}
       {uploadOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
           role="dialog"
           aria-modal="true"
           aria-label={
@@ -678,7 +719,7 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
         >
           <form
             onSubmit={handleSaveDrawing}
-            className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95"
+            className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#101412]/95"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div className="flex items-center gap-3">

@@ -105,40 +105,52 @@ export async function downloadLinkedExcelWorkbook(params: {
   includeBbs?: boolean;
   bbs?: BbsDocument;
   designMode?: 'classic' | 'pro';
-}): Promise<void> {
-  const res = await fetch('/api/export-excel', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
+}): Promise<string> {
+  const { notifyDownloadError, saveExcelBuffer } = await import(
+    '../utils/fileDownload.ts'
+  );
+  const { safeFilename } = await import('../utils/excelClient.ts');
 
-  if (!res.ok) {
-    const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(
-      errPayload.error || 'Failed to generate linked Excel workbook.'
+  try {
+    const isPro = params.designMode === 'pro';
+    const buffer = isPro
+      ? await (
+          await import('../utils/excelProExporter.ts')
+        ).buildProLinkedBillingWorkbookBuffer(params.items, params.settings, {
+          includeProforma: Boolean(params.includeProforma),
+          showZeroQtyItems: Boolean(params.showZeroQtyItems),
+          includeBbs: Boolean(params.includeBbs),
+          bbs: params.bbs,
+        })
+      : await (
+          await import('../server/excelExporter.ts')
+        ).buildLinkedBillingWorkbookBuffer(params.items, params.settings, {
+          includeProforma: Boolean(params.includeProforma),
+          showZeroQtyItems: Boolean(params.showZeroQtyItems),
+          includeBbs: Boolean(params.includeBbs),
+          bbs: params.bbs,
+        });
+
+    const safeBillNo = (params.settings.raBillNo || 'RA-01').replace(
+      /[^a-zA-Z0-9_-]/g,
+      '_'
     );
+    const safeInvNo = (params.settings.invoiceNo || 'INV').replace(
+      /[^a-zA-Z0-9_-]/g,
+      '_'
+    );
+    const filename = safeFilename(
+      isPro
+        ? `${safeInvNo}_${safeBillNo}_Pro_RA_Bill`
+        : `${safeInvNo}_${safeBillNo}_Linked_RA_Bill`,
+      '.xlsx'
+    );
+    const res = saveExcelBuffer(buffer, filename);
+    return res.filename;
+  } catch (err) {
+    notifyDownloadError(err, 'RA Billing Excel');
+    throw err;
   }
-
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  const safeBillNo = (params.settings.raBillNo || 'RA-01').replace(
-    /[^a-zA-Z0-9_-]/g,
-    '_'
-  );
-  const safeInvNo = (params.settings.invoiceNo || 'INV').replace(
-    /[^a-zA-Z0-9_-]/g,
-    '_'
-  );
-  anchor.href = url;
-  anchor.download =
-    params.designMode === 'pro'
-      ? `${safeInvNo}_${safeBillNo}_Pro_RA_Bill.xlsx`
-      : `${safeInvNo}_${safeBillNo}_Linked_RA_Bill.xlsx`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
 }
 
 export async function downloadStandaloneBbsExcel(params: {
@@ -146,51 +158,50 @@ export async function downloadStandaloneBbsExcel(params: {
   bbs: BbsDocument;
   syncedFlatRate?: number;
   designMode?: 'classic' | 'pro';
-}): Promise<void> {
-  const res = await fetch('/api/export-bbs-excel', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
+}): Promise<string> {
+  const { notifyDownloadError, saveExcelBuffer } = await import(
+    '../utils/fileDownload.ts'
+  );
+  const { safeFilename } = await import('../utils/excelClient.ts');
 
-  if (!res.ok) {
-    const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(
-      errPayload.error || 'Failed to generate standalone BBS workbook.'
+  try {
+    const isPro = params.designMode === 'pro';
+    const buffer = isPro
+      ? await (
+          await import('../utils/excelProExporter.ts')
+        ).buildProStandaloneBbsWorkbookBuffer(
+          params.settings,
+          params.bbs,
+          params.syncedFlatRate
+        )
+      : await (
+          await import('../utils/bbsExcelBuilder.ts')
+        ).buildStandaloneBbsWorkbookBuffer(
+          params.settings,
+          params.bbs,
+          params.syncedFlatRate
+        );
+
+    const safeBillNo = (params.settings.raBillNo || 'RA-01').replace(
+      /[^a-zA-Z0-9_-]/g,
+      '_'
     );
+    const safeProject = (params.settings.projectName || 'Project').replace(
+      /[^a-zA-Z0-9_-]/g,
+      '_'
+    );
+    const filename = safeFilename(
+      isPro
+        ? `${safeProject}_${safeBillNo}_Pro_BBS`
+        : `${safeProject}_${safeBillNo}_BBS_Only`,
+      '.xlsx'
+    );
+    const res = saveExcelBuffer(buffer, filename);
+    return res.filename;
+  } catch (err) {
+    notifyDownloadError(err, 'BBS Excel');
+    throw err;
   }
-
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  const safeBillNo = (params.settings.raBillNo || 'RA-01').replace(
-    /[^a-zA-Z0-9_-]/g,
-    '_'
-  );
-  const safeProject = (params.settings.projectName || 'Project').replace(
-    /[^a-zA-Z0-9_-]/g,
-    '_'
-  );
-  anchor.href = url;
-  anchor.download =
-    params.designMode === 'pro'
-      ? `${safeProject}_${safeBillNo}_Pro_BBS.xlsx`
-      : `${safeProject}_${safeBillNo}_BBS_Only.xlsx`;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
-}
-
-function triggerBlobDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
 }
 
 export async function downloadMasterPayrollExcel(params: {
@@ -198,19 +209,30 @@ export async function downloadMasterPayrollExcel(params: {
   monthKey: string;
   settings: ProjectSettings;
   includeArchived?: boolean;
-}): Promise<void> {
-  const res = await fetch('/api/export-workers-master-excel', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
-  if (!res.ok) {
-    const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errPayload.error || 'Failed to generate master payroll Excel workbook.');
+}): Promise<string> {
+  const { notifyDownloadError, saveExcelBuffer } = await import(
+    '../utils/fileDownload.ts'
+  );
+  const { safeFilename } = await import('../utils/excelClient.ts');
+
+  try {
+    const { buildMasterPayrollWorkbookBuffer } = await import(
+      '../utils/workerExcelExporter.ts'
+    );
+    const buffer = await buildMasterPayrollWorkbookBuffer(
+      params.data,
+      params.monthKey,
+      params.settings,
+      { includeArchived: Boolean(params.includeArchived) }
+    );
+    const safeMonth = params.monthKey.replace(/[^0-9-]/g, '');
+    const filename = safeFilename(`Airavata_Payroll_${safeMonth}`, '.xlsx');
+    const res = saveExcelBuffer(buffer, filename);
+    return res.filename;
+  } catch (err) {
+    notifyDownloadError(err, 'Master Payroll Excel');
+    throw err;
   }
-  const blob = await res.blob();
-  const safeMonth = params.monthKey.replace(/[^0-9-]/g, '');
-  triggerBlobDownload(blob, `Airavata_Payroll_${safeMonth}.xlsx`);
 }
 
 export async function downloadWorkerMonthlyExcel(params: {
@@ -218,20 +240,34 @@ export async function downloadWorkerMonthlyExcel(params: {
   data: WorkforceData;
   monthKey: string;
   settings: ProjectSettings;
-}): Promise<void> {
-  const res = await fetch('/api/export-worker-monthly-excel', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
-  if (!res.ok) {
-    const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errPayload.error || 'Failed to generate worker monthly Excel workbook.');
+}): Promise<string> {
+  const { notifyDownloadError, saveExcelBuffer } = await import(
+    '../utils/fileDownload.ts'
+  );
+  const { safeFilename } = await import('../utils/excelClient.ts');
+
+  try {
+    const { buildWorkerMonthlyWorkbookBuffer } = await import(
+      '../utils/workerExcelExporter.ts'
+    );
+    const buffer = await buildWorkerMonthlyWorkbookBuffer(
+      params.worker,
+      params.data,
+      params.monthKey,
+      params.settings
+    );
+    const safeWorker = (params.worker.name || 'Worker').replace(
+      /[^a-zA-Z0-9_-]/g,
+      '_'
+    );
+    const safeMonth = params.monthKey.replace(/[^0-9-]/g, '');
+    const filename = safeFilename(`${safeWorker}_Payroll_${safeMonth}`, '.xlsx');
+    const res = saveExcelBuffer(buffer, filename);
+    return res.filename;
+  } catch (err) {
+    notifyDownloadError(err, 'Worker Monthly Excel');
+    throw err;
   }
-  const blob = await res.blob();
-  const safeWorker = (params.worker.name || 'Worker').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const safeMonth = params.monthKey.replace(/[^0-9-]/g, '');
-  triggerBlobDownload(blob, `${safeWorker}_Payroll_${safeMonth}.xlsx`);
 }
 
 export async function downloadWorkerSalarySlipExcel(params: {
@@ -246,19 +282,28 @@ export async function downloadWorkerSalarySlipExcel(params: {
   remainingBalanceAfterSlip: number;
   settings: ProjectSettings;
   allowAlreadyPaid?: boolean;
-}): Promise<void> {
-  const res = await fetch('/api/export-worker-slip-excel', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params),
-  });
-  if (!res.ok) {
-    const errPayload = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errPayload.error || 'Failed to generate salary slip Excel workbook.');
+}): Promise<string> {
+  const { notifyDownloadError, saveExcelBuffer } = await import(
+    '../utils/fileDownload.ts'
+  );
+  const { safeFilename } = await import('../utils/excelClient.ts');
+
+  try {
+    const { buildSalarySlipWorkbookBuffer } = await import(
+      '../utils/workerExcelExporter.ts'
+    );
+    const buffer = await buildSalarySlipWorkbookBuffer(params);
+    const safeWorker = (params.worker.name || 'Worker').replace(
+      /[^a-zA-Z0-9_-]/g,
+      '_'
+    );
+    const safeMonth = params.monthKey.replace(/[^0-9-]/g, '');
+    const suffix = params.isDraft ? 'Draft_Slip' : 'Salary_Slip';
+    const filename = safeFilename(`${safeWorker}_${suffix}_${safeMonth}`, '.xlsx');
+    const res = saveExcelBuffer(buffer, filename);
+    return res.filename;
+  } catch (err) {
+    notifyDownloadError(err, 'Salary Slip Excel');
+    throw err;
   }
-  const blob = await res.blob();
-  const safeWorker = (params.worker.name || 'Worker').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const safeMonth = params.monthKey.replace(/[^0-9-]/g, '');
-  const suffix = params.isDraft ? 'Draft_Slip' : 'Salary_Slip';
-  triggerBlobDownload(blob, `${safeWorker}_${suffix}_${safeMonth}.xlsx`);
 }

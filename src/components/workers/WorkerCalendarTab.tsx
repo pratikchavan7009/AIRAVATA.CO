@@ -160,7 +160,7 @@ export function WorkerCalendarTab({
               onMonthKeyChange(shiftMonthKey(monthKey, -1));
               setSelectedDate(null);
             }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.09] bg-black/[0.03] text-[#6E6E73] transition-colors hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:border-white/[0.11] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:bg-white/[0.12] dark:hover:text-[#F5F5F7]"
+            className="ron-icon-btn h-8 w-8"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -172,7 +172,7 @@ export function WorkerCalendarTab({
               onMonthKeyChange(formatMonthKey(year, Number(e.target.value)));
               setSelectedDate(null);
             }}
-            className="h-8 rounded-xl border border-black/[0.10] bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7]"
+            className="h-8 rounded-xl border border-black/[0.10] bg-white/80 px-2.5 text-xs font-semibold text-[#121614] dark:border-white/[0.11] dark:bg-[#080C0A] dark:text-[#F4F6F5]"
           >
             {MONTH_NAMES.map((mName, idx) => (
               <option key={mName} value={idx + 1}>
@@ -188,7 +188,7 @@ export function WorkerCalendarTab({
               onMonthKeyChange(formatMonthKey(Number(e.target.value), month));
               setSelectedDate(null);
             }}
-            className="h-8 rounded-xl border border-black/[0.10] bg-white px-2.5 font-mono text-xs font-semibold tabular-nums text-[#1D1D1F] dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7]"
+            className="h-8 rounded-xl border border-black/[0.10] bg-white/80 px-2.5 font-mono text-xs font-semibold tabular-nums text-[#121614] dark:border-white/[0.11] dark:bg-[#080C0A] dark:text-[#F4F6F5]"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>
@@ -204,7 +204,7 @@ export function WorkerCalendarTab({
               onMonthKeyChange(shiftMonthKey(monthKey, 1));
               setSelectedDate(null);
             }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.09] bg-black/[0.03] text-[#6E6E73] transition-colors hover:bg-black/[0.08] hover:text-[#1D1D1F] dark:border-white/[0.11] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:bg-white/[0.12] dark:hover:text-[#F5F5F7]"
+            className="ron-icon-btn h-8 w-8"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -230,7 +230,7 @@ export function WorkerCalendarTab({
       </div>
 
       {/* 6-Metric Summary KPI Strip */}
-      <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] overflow-hidden rounded-2xl border border-black/[0.07] bg-black/[0.02] sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0 dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-[#0A0A0C]">
+      <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] overflow-hidden rounded-[22px] border border-black/[0.07] bg-black/[0.025] sm:grid-cols-3 lg:grid-cols-6 lg:divide-y-0 dark:divide-white/[0.07] dark:border-white/[0.08] dark:bg-[#080C0A]">
         <button
           type="button"
           onClick={handleHighlightCalendar}
@@ -293,11 +293,11 @@ export function WorkerCalendarTab({
       {/* Full-Month Visual Calendar */}
       <div
         ref={calendarSectionRef}
-        className={`rounded-2xl border p-3.5 transition-shadow ${
+        className={`rounded-[22px] border p-4 transition-shadow ${
           calendarHighlighted
             ? 'border-[#0A84FF] ring-2 ring-[#0A84FF]/35'
             : 'border-black/[0.07] dark:border-white/[0.08]'
-        } bg-white dark:bg-[#0A0A0C]`}
+        } bg-white/80 dark:bg-[#080C0A]`}
       >
         <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-[#6E6E73] dark:text-[#86868B]">
           {WEEKDAY_LABELS.map((day) => (
@@ -321,16 +321,16 @@ export function WorkerCalendarTab({
             const isSelected = selectedDate === cell.isoDate;
 
             let cellStyle =
-              'border-black/[0.07] bg-white text-[#1D1D1F] hover:border-black/25 dark:border-white/[0.07] dark:bg-[#121214] dark:text-[#F5F5F7] dark:hover:border-white/25';
+              'border-black/[0.07] bg-white/75 text-[#121614] hover:border-black/25 dark:border-white/[0.07] dark:bg-[#111714] dark:text-[#F4F6F5] dark:hover:border-white/25';
             let statusLabel = '';
 
             if (st === 'P' && ot > 0) {
               cellStyle =
-                'border-[#FF9F0A]/45 bg-[#FF9F0A]/12 text-[#8C4700] hover:border-[#FF9F0A] dark:border-[#FF9F0A]/50 dark:bg-[#FF9F0A]/15 dark:text-[#FFD166]';
+                'border-[#F59E0B]/45 bg-[#F59E0B]/12 text-[#8C4700] hover:border-[#F59E0B] dark:border-[#FBBF24]/50 dark:bg-[#FBBF24]/15 dark:text-[#FDE68A]';
               statusLabel = `P +${ot}h`;
             } else if (st === 'P') {
               cellStyle =
-                'border-[#30D158]/40 bg-[#30D158]/10 text-[#146C2E] hover:border-[#30D158] dark:border-[#30D158]/45 dark:bg-[#30D158]/14 dark:text-[#30D158]';
+                'border-[#108258]/40 bg-[#108258]/10 text-[#0F6B48] hover:border-[#108258] dark:border-[#34D399]/45 dark:bg-[#34D399]/14 dark:text-[#6EE7B7]';
               statusLabel = 'P';
             } else if (st === 'HD') {
               cellStyle =
@@ -338,7 +338,7 @@ export function WorkerCalendarTab({
               statusLabel = ot > 0 ? `HD +${ot}h` : 'HD';
             } else if (st === 'A') {
               cellStyle =
-                'border-[#FF453A]/35 bg-[#FF453A]/10 text-[#B31919] hover:border-[#FF453A] dark:border-[#FF453A]/45 dark:bg-[#FF453A]/15 dark:text-[#FF6961]';
+                'border-[#E11D48]/35 bg-[#E11D48]/10 text-[#BE123C] hover:border-[#E11D48] dark:border-[#FB7185]/45 dark:bg-[#FB7185]/15 dark:text-[#FDA4AF]';
               statusLabel = 'A';
             }
 
@@ -352,10 +352,10 @@ export function WorkerCalendarTab({
                   setShowDayAdvanceForm(false);
                 }}
                 className={`relative flex h-14 flex-col justify-between rounded-xl border p-1.5 text-left transition-all ${cellStyle} ${
-                  isPaid ? 'ring-2 ring-[#30D158]/70' : ''
+                  isPaid ? 'ring-2 ring-[#108258]/75 dark:ring-[#34D399]/75' : ''
                 } ${
                   isSelected
-                    ? 'ring-2 ring-[#1D1D1F] dark:ring-white shadow-sm'
+                    ? 'ring-2 ring-[#121614] dark:ring-white shadow-sm'
                     : ''
                 }`}
               >
@@ -591,7 +591,7 @@ export function WorkerCalendarTab({
       </div>
 
       {/* Advance History List for Selected Month */}
-      <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white dark:border-white/[0.08] dark:bg-[#0A0A0C]">
+      <div className="overflow-hidden rounded-[22px] border border-black/[0.07] bg-white/80 dark:border-white/[0.08] dark:bg-[#080C0A]">
         <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-3 dark:border-white/[0.08]">
           <div>
             <h4 className="text-sm font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">

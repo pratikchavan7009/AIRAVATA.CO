@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
   Building2,
   Check,
   ChevronDown,
+  Copy,
   FileText,
   Globe,
   Plus,
@@ -19,9 +21,9 @@ interface GlobalSiteBarProps {
 }
 
 function getStatusDotClass(status: SiteStatus): string {
-  if (status === 'ACTIVE') return 'bg-[#30D158]';
-  if (status === 'ON_HOLD') return 'bg-[#FF9F0A]';
-  return 'bg-[#86868B]';
+  if (status === 'ACTIVE') return 'bg-[#17805A] dark:bg-[#34D399]';
+  if (status === 'ON_HOLD') return 'bg-[#B45309] dark:bg-[#FBBF24]';
+  return 'bg-[#6E7873] dark:bg-[#8B9490]';
 }
 
 function getStatusLabel(status: SiteStatus): string {
@@ -47,6 +49,7 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
   } = useSiteContext();
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [copiedWo, setCopiedWo] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -82,16 +85,28 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
     }
   };
 
+  const handleCopyWo = () => {
+    const woText = activeSite.workOrderNo?.trim();
+    if (!woText) return;
+    setCopiedWo(true);
+    window.setTimeout(() => setCopiedWo(false), 1600);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(woText).catch(() => {
+        // Fallback silently if clipboard permission is restricted
+      });
+    }
+  };
+
   return (
     <div
       data-testid="global-site-bar"
-      className="no-print relative z-25 border-b border-black/[0.06] bg-white/75 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0D0D0F]/80"
+      className="no-print relative z-25 border-b border-black/[0.06] bg-white/58 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0B0F0D]/72"
     >
       <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-2.5 px-5 py-2">
-        {/* Left Side: Active Site Switcher + Site Profile + Add New Site */}
+        {/* Left Side: Floating Smoky-Glass Site Selector Pill + Quick Actions */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-[10px] font-semibold tracking-[0.06em] uppercase text-[#6E6E73] dark:text-[#86868B] lg:inline">
-            Active Site
+          <span className="hidden font-mono text-[10px] font-medium tracking-[0.09em] uppercase text-[#5F6964] dark:text-[#8B9490] lg:inline">
+            Site
           </span>
 
           {/* Active Site Dropdown */}
@@ -102,7 +117,7 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
               aria-haspopup="listbox"
               aria-expanded={dropdownOpen}
               onClick={() => setDropdownOpen((prev) => !prev)}
-              className="inline-flex h-8.5 items-center gap-2 rounded-full border border-black/[0.09] bg-white px-3.5 text-xs font-semibold text-[#1D1D1F] shadow-2xs transition-all hover:border-black/[0.18] active:scale-[0.98] dark:border-white/[0.12] dark:bg-[#161618] dark:text-[#F5F5F7] dark:hover:border-white/[0.24]"
+              className="inline-flex h-8.5 items-center gap-2 rounded-full border border-black/[0.09] bg-white/80 px-3.5 text-xs font-medium text-[#121614] shadow-[0_2px_10px_rgba(15,23,20,0.05)] backdrop-blur-xl transition-all hover:border-black/[0.18] hover:bg-white active:scale-[0.98] dark:border-white/[0.13] dark:bg-[#151B18]/85 dark:text-[#F3F5F4] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:border-white/[0.24]"
             >
               <span
                 className={`h-2 w-2 shrink-0 rounded-full ${getStatusDotClass(activeSite.status)}`}
@@ -111,11 +126,11 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
               <span className="max-w-[180px] truncate sm:max-w-[240px]">
                 {activeSite.name}
               </span>
-              <span className="rounded-full bg-black/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#86868B]">
+              <span className="rounded-full bg-black/[0.05] px-2 py-0.5 font-mono text-[10px] font-medium text-[#5F6964] dark:bg-white/[0.09] dark:text-[#98A29D]">
                 {activeSite.code}
               </span>
               <ChevronDown
-                className={`h-3.5 w-3.5 text-[#6E6E73] transition-transform dark:text-[#86868B] ${
+                className={`h-3.5 w-3.5 text-[#5F6964] transition-transform dark:text-[#8B9490] ${
                   dropdownOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -125,9 +140,9 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
               <div
                 role="listbox"
                 aria-label="Select active construction site"
-                className="apple-modal-enter absolute left-0 top-10 z-50 w-80 max-w-[92vw] overflow-hidden rounded-2xl border border-black/[0.09] bg-white/95 p-1.5 shadow-[0_16px_48px_rgba(0,0,0,0.18)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#161618]/95 dark:shadow-[0_20px_60px_rgba(0,0,0,0.85)]"
+                className="apple-modal-enter absolute left-0 top-10 z-50 w-80 max-w-[92vw] overflow-hidden rounded-[22px] border border-black/[0.09] bg-white/95 p-1.5 shadow-[0_18px_48px_rgba(15,23,20,0.18)] backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#111614]/95 dark:shadow-[0_24px_64px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)]"
               >
-                <div className="px-3 py-1.5 text-[10px] font-semibold tracking-[0.06em] uppercase text-[#6E6E73] dark:text-[#86868B]">
+                <div className="px-3 py-1.5 font-mono text-[10px] font-medium tracking-[0.08em] uppercase text-[#5F6964] dark:text-[#8B9490]">
                   Switch Active Site ({sites.length})
                 </div>
                 <div className="max-h-64 space-y-1 overflow-y-auto">
@@ -142,10 +157,10 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
                         aria-selected={isSelected}
                         data-testid={`site-option-${site.id}`}
                         onClick={() => handleSelectSite(site.id)}
-                        className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                        className={`flex w-full items-center justify-between gap-2.5 rounded-2xl px-3 py-2.5 text-left transition-colors ${
                           isSelected
-                            ? 'bg-[#1D1D1F] text-white dark:bg-white dark:text-black'
-                            : 'text-[#1D1D1F] hover:bg-black/[0.05] dark:text-[#F5F5F7] dark:hover:bg-white/[0.08]'
+                            ? 'bg-[#121614] text-white dark:bg-white dark:text-[#050706]'
+                            : 'text-[#121614] hover:bg-black/[0.05] dark:text-[#F3F5F4] dark:hover:bg-white/[0.08]'
                         }`}
                       >
                         <div className="min-w-0 flex-1">
@@ -155,22 +170,22 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
                                 site.status
                               )}`}
                             />
-                            <span className="truncate text-xs font-semibold">{site.name}</span>
+                            <span className="truncate text-xs font-medium">{site.name}</span>
                             <span
                               className={`rounded-full px-1.5 py-0.5 font-mono text-[9.5px] ${
                                 isSelected
-                                  ? 'bg-white/15 text-white dark:bg-black/15 dark:text-black'
-                                  : 'bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#86868B]'
+                                  ? 'bg-white/15 text-white dark:bg-black/15 dark:text-[#050706]'
+                                  : 'bg-black/[0.06] text-[#5F6964] dark:bg-white/[0.09] dark:text-[#8B9490]'
                               }`}
                             >
                               {site.code}
                             </span>
                           </div>
                           <div
-                            className={`mt-0.5 truncate pl-4 text-[10.5px] ${
+                            className={`mt-0.5 truncate pl-4 text-[10.5px] tabular-nums ${
                               isSelected
                                 ? 'text-white/75 dark:text-black/65'
-                                : 'text-[#6E6E73] dark:text-[#86868B]'
+                                : 'text-[#5F6964] dark:text-[#8B9490]'
                             }`}
                           >
                             WO {site.workOrderNo || '-'} · {countBills}{' '}
@@ -189,7 +204,7 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
                       setDropdownOpen(false);
                       onOpenAddSite();
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-black/[0.05] dark:text-[#F5F5F7] dark:hover:bg-white/[0.08]"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#121614] transition-colors hover:bg-black/[0.05] dark:text-[#F3F5F4] dark:hover:bg-white/[0.08]"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>Add New Construction Site...</span>
@@ -199,34 +214,35 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
             )}
           </div>
 
-          {/* Site Profile Glass Pill */}
+          {/* Site Profile ↗ Glass Pill */}
           <button
             type="button"
             data-testid="global-site-profile-btn"
             onClick={onOpenSiteProfile}
-            className={`inline-flex h-8.5 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap ${
+            className={`inline-flex h-8.5 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all active:scale-[0.98] whitespace-nowrap ${
               activeModule === 'site_profile'
-                ? 'bg-[#1D1D1F] text-white dark:bg-white dark:text-black'
-                : 'border border-black/[0.08] bg-black/[0.035] text-[#1D1D1F] hover:bg-black/[0.07] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]'
+                ? 'bg-[#121614] text-white dark:bg-white dark:text-[#050706]'
+                : 'border border-black/[0.09] bg-black/[0.035] text-[#121614] hover:bg-black/[0.07] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#F3F5F4] dark:hover:bg-white/[0.12]'
             }`}
           >
             <Building2 className="h-3.5 w-3.5" />
             <span>Site Profile</span>
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-75" />
           </button>
 
-          {/* + Add New Site Solid/Accent Pill */}
+          {/* + New Site Crisp Action Pill */}
           <button
             type="button"
             data-testid="global-add-site-btn"
             onClick={onOpenAddSite}
-            className="inline-flex h-8.5 items-center gap-1 rounded-full bg-[#1D1D1F] px-3 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap"
+            className="inline-flex h-8.5 items-center gap-1 rounded-full bg-[#121614] px-3.5 text-xs font-medium text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-[#050706] dark:hover:bg-[#E7ECE9] whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add New Site</span>
+            <span>New Site</span>
           </button>
         </div>
 
-        {/* Right Side: Live Site WO & Bill Count Badge + Optional Overview Scope Toggle */}
+        {/* Right Side: Live Telemetry Pills (WO No. w/ Copy + Bills Count + Scope Toggle) */}
         <div className="flex flex-wrap items-center gap-2">
           {supportsOverviewScope && (
             <button
@@ -234,30 +250,57 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
               data-testid="global-scope-toggle"
               onClick={() => setViewAllSitesOverview(!viewAllSitesOverview)}
               title="Toggle between viewing only the Active Site or All Sites across overview tables"
-              className={`inline-flex h-7.5 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold transition-all whitespace-nowrap ${
+              className={`inline-flex h-7.5 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium transition-all whitespace-nowrap ${
                 viewAllSitesOverview
-                  ? 'border-[#0A84FF]/35 bg-[#0A84FF]/12 text-[#0066CC] dark:text-[#0A84FF]'
-                  : 'border-black/[0.08] bg-black/[0.03] text-[#6E6E73] hover:text-[#1D1D1F] dark:border-white/[0.09] dark:bg-white/[0.05] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                  ? 'ron-pill-emerald'
+                  : 'ron-pill-neutral hover:border-black/[0.20] dark:hover:border-white/[0.24]'
               }`}
             >
               <Globe className="h-3 w-3" />
               <span>
-                {viewAllSitesOverview ? 'Viewing: All Sites' : `Viewing: ${activeSite.code}`}
+                {viewAllSitesOverview ? 'Scope: All Sites' : `Scope: ${activeSite.code}`}
               </span>
             </button>
           )}
 
+          {/* WO No. Telemetry Pill with 1-click Copy */}
           <div
-            data-testid="global-site-meta-badge"
-            className="inline-flex h-7.5 items-center gap-2 rounded-full border border-black/[0.07] bg-black/[0.03] px-3 font-mono text-[11px] tabular-nums text-[#6E6E73] dark:border-white/[0.08] dark:bg-white/[0.05] dark:text-[#86868B] whitespace-nowrap"
+            data-testid="global-site-wo-pill"
+            className="ron-pill-neutral inline-flex h-7.5 items-center gap-1.5 font-mono text-[11px] tabular-nums"
           >
             <span className="max-w-[140px] truncate">
-              WO: <strong className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">{activeSite.workOrderNo || '—'}</strong>
+              WO <strong className="font-medium text-[#121614] dark:text-[#F3F5F4]">{activeSite.workOrderNo || '—'}</strong>
             </span>
-            <span className="text-black/15 dark:text-white/15">·</span>
-            <span className="inline-flex items-center gap-1">
-              <FileText className="h-3 w-3" />
-              <strong className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+            {activeSite.workOrderNo && (
+              <button
+                type="button"
+                onClick={handleCopyWo}
+                aria-label="Copy Work Order number"
+                title={copiedWo ? 'Copied' : 'Copy Work Order number'}
+                className="inline-flex items-center gap-1 rounded-full p-0.5 text-[#5F6964] transition-colors hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-white"
+              >
+                {copiedWo ? (
+                  <>
+                    <Check className="h-3 w-3 text-[#0F6B48] dark:text-[#34D399]" />
+                    <span className="font-sans text-[10px] font-medium text-[#0F6B48] dark:text-[#6EE7B7]">
+                      Copied
+                    </span>
+                  </>
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
+              </button>
+            )}
+          </div>
+
+          {/* Bills Count Telemetry Pill */}
+          <div
+            data-testid="global-site-meta-badge"
+            className="ron-pill-neutral inline-flex h-7.5 items-center gap-1.5 font-mono text-[11px] tabular-nums"
+          >
+            <FileText className="h-3 w-3 opacity-75" />
+            <span>
+              <strong className="font-medium text-[#121614] dark:text-[#F3F5F4]">
                 {activeSiteBills.length}
               </strong>{' '}
               {activeSiteBills.length === 1 ? 'Bill' : 'Bills'}

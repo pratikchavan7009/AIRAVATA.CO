@@ -46,6 +46,7 @@ import {
 import { ShapeSchematicSvg } from './ShapeSchematicSvg.tsx';
 import { ShapeMasterModal } from './ShapeMasterModal.tsx';
 import { downloadBbsA4LandscapePdf } from '../utils/bbsPdfBuilder.ts';
+import { saveBlobFile } from '../utils/fileDownload.ts';
 
 interface Props {
   projectSettings: ProjectSettings;
@@ -360,16 +361,10 @@ export const BbsSheetTab: React.FC<Props> = ({
       ra_bill_id: projectSettings.raBillNo || bbs.ra_bill_id,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
+      type: 'application/json;charset=utf-8',
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${(projectSettings.projectName || 'BBS').replace(/[^a-zA-Z0-9_-]/g, '_')}_${(projectSettings.raBillNo || 'RA01').replace(/[^a-zA-Z0-9_-]/g, '_')}_BBS.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    const filename = `${(projectSettings.projectName || 'BBS').replace(/[^a-zA-Z0-9_-]/g, '_')}_${(projectSettings.raBillNo || 'RA01').replace(/[^a-zA-Z0-9_-]/g, '_')}_BBS.json`;
+    saveBlobFile(blob, filename, { extension: '.json' });
     onNotify('BBS JSON exported');
   };
 
@@ -492,7 +487,7 @@ export const BbsSheetTab: React.FC<Props> = ({
       {/* Screen UI (hidden when printing A4 PDF) */}
       <div className="no-print space-y-4">
         {/* 1. Link BBS to Measurement Sheet BOQ Item Bar */}
-        <div className="rounded-2xl border border-black/[0.08] bg-black/[0.02] p-4 dark:border-white/[0.09] dark:bg-white/[0.03]">
+        <div className="ron-glass-card !rounded-[22px] p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -698,7 +693,7 @@ export const BbsSheetTab: React.FC<Props> = ({
 
         {/* 3. Collapsible "Parse BBS with Gemini AI" Panel */}
         {aiPanelOpen && (
-          <div className="border border-slate-200 bg-slate-50 p-4 dark:border-[#2A2A2A] dark:bg-[#121212]">
+          <div className="ron-glass-card !rounded-[22px] p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs font-semibold text-slate-900 dark:text-[#F8FAFC]">
                 Parse BBS Notes or Handwritten Sketch Photo with Gemini AI
@@ -805,7 +800,7 @@ export const BbsSheetTab: React.FC<Props> = ({
 
         {/* 4. Collapsible BBS Billing Settings Panel */}
         {settingsOpen && (
-          <div className="border border-slate-200 bg-slate-50/70 p-4 text-xs dark:border-[#2A2A2A] dark:bg-[#121212]">
+          <div className="ron-glass-card !rounded-[22px] p-4 text-xs">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-6">
               {/* Unit Weight Constant */}
               <div>
@@ -1048,19 +1043,19 @@ export const BbsSheetTab: React.FC<Props> = ({
                 key={type}
                 type="button"
                 onClick={() => addElementGroup(type)}
-                className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-[#2A2A2A] dark:bg-[#121212] dark:text-[#F8FAFC] dark:hover:bg-[#1C1C1C]"
+                className="rounded-full border border-black/[0.10] bg-white/80 px-3 py-1 text-xs font-medium text-[#121614] transition-all hover:bg-black/[0.05] active:scale-[0.97] dark:border-white/[0.10] dark:bg-white/[0.06] dark:text-[#F4F6F5] dark:hover:bg-white/[0.12]"
               >
                 {label}
               </button>
             ))}
           </div>
-          <span className="text-[11px] text-slate-500 dark:text-[#94A3B8]">
+          <span className="text-[11px] text-[#66706A] dark:text-white/45">
             Use Tab / Enter / ↑ ↓ keys to navigate inputs · Click any bar SVG to enlarge
           </span>
         </div>
 
         {/* 6. Interactive Spreadsheet-Like BBS Data Grid */}
-        <div className="max-h-[600px] overflow-auto border border-slate-300 dark:border-[#2A2A2A]">
+        <div className="max-h-[600px] overflow-auto rounded-[20px] border border-black/[0.08] dark:border-white/[0.08]">
           <table className="w-full min-w-[1680px] border-collapse text-[11px]">
             <thead className="sticky top-0 z-20">
               <tr className="bg-slate-900 text-white dark:bg-[#121212] dark:text-[#F8FAFC]">
@@ -1611,12 +1606,12 @@ export const BbsSheetTab: React.FC<Props> = ({
         </div>
 
         {/* 7. Bottom Summary Table ("Steel Summary & RA Bill Abstract") */}
-        <div className="border border-slate-300 dark:border-[#2A2A2A]">
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900 px-4 py-2 text-white dark:border-b dark:border-[#2A2A2A] dark:bg-[#121212] dark:text-[#F8FAFC]">
-            <h3 className="font-display text-xs font-bold tracking-wide">
+        <div className="overflow-hidden rounded-[20px] border border-black/[0.08] dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#121614] px-4 py-2.5 text-white dark:border-b dark:border-white/[0.08] dark:bg-white/[0.06] dark:text-[#F4F6F5]">
+            <h3 className="font-mono text-[11px] font-semibold tracking-[0.08em] uppercase">
               STEEL SUMMARY &amp; RA BILL ABSTRACT (BBS ABSTRACT — ROWS 8 TO 15)
             </h3>
-            <span className="font-mono text-[11px] text-slate-300 dark:text-[#94A3B8]">
+            <span className="font-mono text-[11px] text-white/70">
               Divisor: d²/{bbs.settings.unitWeightDivisor} · Wastage:{' '}
               {bbs.settings.wastagePercent}%
             </span>
@@ -1725,21 +1720,21 @@ export const BbsSheetTab: React.FC<Props> = ({
       {/* Enlarged Shape Schematic Modal */}
       {zoomedRow && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           onClick={() => setZoomedRow(null)}
         >
           <div
-            className="w-full max-w-lg border border-slate-300 bg-white p-5 text-slate-900 shadow-xl dark:border-[#2A2A2A] dark:bg-[#0A0A0A] dark:text-[#F8FAFC]"
+            className="apple-modal-enter w-full max-w-lg rounded-[30px] border border-black/[0.08] bg-white/95 p-6 text-[#121614] shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:text-[#F4F6F5]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-3 dark:border-[#222222]">
+            <div className="flex items-start justify-between gap-4 border-b border-black/[0.06] pb-3.5 dark:border-white/[0.08]">
               <div>
-                <h3 className="font-display text-sm font-bold">
+                <h3 className="ron-heading text-base font-medium">
                   {zoomedRow.barMark} — {zoomedRow.description}
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-500 dark:text-[#94A3B8]">
+                <p className="mt-0.5 text-xs text-[#66706A] dark:text-white/50">
                   Shape {zoomedRow.shape.shapeNo}: {zoomedRow.shape.name} · Dia{' '}
                   {zoomedRow.dia} mm · {zoomedRow.groupTitle}
                 </p>
@@ -1747,13 +1742,14 @@ export const BbsSheetTab: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => setZoomedRow(null)}
-                className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-[#1C1C1C]"
+                aria-label="Close shape preview"
+                className="ron-icon-btn h-8 w-8"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="my-4 flex items-center justify-center border border-slate-200 bg-slate-50 p-6 dark:border-[#222222] dark:bg-[#000000]">
+            <div className="my-4 flex items-center justify-center rounded-[20px] border border-black/[0.07] bg-black/[0.02] p-6 dark:border-white/[0.07] dark:bg-white/[0.03]">
               <ShapeSchematicSvg
                 shape={zoomedRow.shape}
                 dims={zoomedRow.dims}

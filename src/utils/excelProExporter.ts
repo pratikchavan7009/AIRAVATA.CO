@@ -1,4 +1,9 @@
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
+import {
+  createWorkbook,
+  safeAddWorksheet,
+  workbookToUint8Array,
+} from './excelClient.ts';
 import type {
   BOQItem,
   BillingSummary,
@@ -314,7 +319,7 @@ function buildProMeasurementSheet(
   summary: BillingSummary,
   tracking: ProSheetTracking
 ) {
-  const ws = wb.addWorksheet('MEASUREMENT SHEET', {
+  const ws = safeAddWorksheet(wb, 'MEASUREMENT SHEET', {
     properties: { tabColor: { argb: TAB_COLORS.measurement } },
     views: [{ showGridLines: false, state: 'frozen', ySplit: 7 }],
     pageSetup: {
@@ -607,7 +612,7 @@ function buildProCumulativeSheet(
   summary: BillingSummary,
   tracking: ProSheetTracking
 ) {
-  const ws = wb.addWorksheet('CUMULATIVE', {
+  const ws = safeAddWorksheet(wb, 'CUMULATIVE', {
     properties: { tabColor: { argb: TAB_COLORS.cumulative } },
     views: [{ showGridLines: false, state: 'frozen', ySplit: 8 }],
     pageSetup: {
@@ -975,7 +980,7 @@ function buildProAbstractSheet(
   summary: BillingSummary,
   tracking: ProSheetTracking
 ) {
-  const ws = wb.addWorksheet('Abstract', {
+  const ws = safeAddWorksheet(wb, 'Abstract', {
     properties: { tabColor: { argb: TAB_COLORS.abstract } },
     views: [{ showGridLines: false, state: 'frozen', ySplit: 7 }],
     pageSetup: {
@@ -1254,7 +1259,7 @@ function buildProTaxInvoiceSheet(
   tracking: ProSheetTracking,
   showZeroQtyItems: boolean
 ) {
-  const ws = wb.addWorksheet(sheetName, {
+  const ws = safeAddWorksheet(wb, sheetName, {
     properties: {
       tabColor: {
         argb:
@@ -1707,7 +1712,7 @@ function appendProBbsSheetsToWorkbook(
 ): void {
   const computed = computeBbsDocument(bbs, syncedFlatRate);
 
-  const absWs = wb.addWorksheet('BBS ABSTRACT', {
+  const absWs = safeAddWorksheet(wb, 'BBS ABSTRACT', {
     properties: { tabColor: { argb: TAB_COLORS.bbs } },
     views: [{ showGridLines: false, state: 'frozen', ySplit: 7 }],
     pageSetup: {
@@ -1728,7 +1733,7 @@ function appendProBbsSheetsToWorkbook(
     },
   });
 
-  const sheetWs = wb.addWorksheet('BBS SHEET', {
+  const sheetWs = safeAddWorksheet(wb, 'BBS SHEET', {
     properties: { tabColor: { argb: TAB_COLORS.bbs } },
     views: [{ showGridLines: false, state: 'frozen', ySplit: 7 }],
     pageSetup: {
@@ -2209,7 +2214,7 @@ export async function buildProLinkedBillingWorkbookBuffer(
     includeBbs?: boolean;
     bbs?: BbsDocument;
   }
-): Promise<Buffer> {
+): Promise<Uint8Array> {
   const bbsEnabled = Boolean(options.includeBbs && options.bbs);
   const linkedItem =
     bbsEnabled && options.bbs?.linkedBoqItemId
@@ -2229,7 +2234,7 @@ export async function buildProLinkedBillingWorkbookBuffer(
       : undefined
   );
 
-  const wb = new ExcelJS.Workbook();
+  const wb = createWorkbook();
   wb.creator = 'Airavata Billing Agent';
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
@@ -2268,22 +2273,20 @@ export async function buildProLinkedBillingWorkbookBuffer(
     appendProBbsSheetsToWorkbook(wb, settings, options.bbs, linkedItem?.rate);
   }
 
-  const arrayBuffer = await wb.xlsx.writeBuffer();
-  return Buffer.from(arrayBuffer);
+  return workbookToUint8Array(wb);
 }
 
 export async function buildProStandaloneBbsWorkbookBuffer(
   settings: ProjectSettings,
   bbs: BbsDocument,
   syncedFlatRate?: number
-): Promise<Buffer> {
-  const wb = new ExcelJS.Workbook();
+): Promise<Uint8Array> {
+  const wb = createWorkbook();
   wb.creator = 'Airavata Billing Agent';
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
 
   appendProBbsSheetsToWorkbook(wb, settings, bbs, syncedFlatRate);
 
-  const arrayBuffer = await wb.xlsx.writeBuffer();
-  return Buffer.from(arrayBuffer);
+  return workbookToUint8Array(wb);
 }

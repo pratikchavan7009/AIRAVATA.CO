@@ -4,7 +4,9 @@ import {
   BarChart3,
   Building2,
   Camera,
+  Check,
   CheckCircle2,
+  Copy,
   Edit3,
   FileCheck2,
   FileSpreadsheet,
@@ -65,6 +67,11 @@ import { exportSiteProfileExecutivePdf } from '../../utils/siteProfilePdfExporte
 import { SitePhotoBackdrop } from '../common/SitePhotoBackdrop.tsx';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
 import { ExpenseQuickAddModal } from '../expenses/ExpenseQuickAddModal.tsx';
+import {
+  SiteFootprintGrid,
+  TowerElevationWireframe,
+} from '../ui/ArchitecturalWireframes.tsx';
+import { TelemetryStatusDot } from '../ui/TelemetryPrimitives.tsx';
 import { SiteProfilePhotosTab } from './SiteProfilePhotosTab.tsx';
 import { SiteProfileItrTab } from './SiteProfileItrTab.tsx';
 import { SiteProfileDrawingsTab } from './SiteProfileDrawingsTab.tsx';
@@ -102,42 +109,43 @@ interface SiteProfilePageProps {
 function getSiteStatusBadge(status: SiteStatus): {
   label: string;
   dot: string;
-  classes: string;
+  pillClass: string;
+  tone: 'emerald' | 'amber' | 'neutral';
 } {
   if (status === 'ACTIVE') {
     return {
-      label: 'Active',
-      dot: 'bg-[#30D158]',
-      classes:
-        'border-[#30D158]/30 bg-[#30D158]/10 text-[#146C2E] dark:text-[#30D158]',
+      label: 'ACTIVE',
+      dot: 'bg-[#17805A] dark:bg-[#34D399]',
+      pillClass: 'ron-pill-emerald',
+      tone: 'emerald',
     };
   }
   if (status === 'ON_HOLD') {
     return {
-      label: 'On Hold',
-      dot: 'bg-[#FF9F0A]',
-      classes:
-        'border-[#FF9F0A]/30 bg-[#FF9F0A]/10 text-[#B25E00] dark:text-[#FF9F0A]',
+      label: 'ON HOLD',
+      dot: 'bg-[#B45309] dark:bg-[#FBBF24]',
+      pillClass: 'ron-pill-amber',
+      tone: 'amber',
     };
   }
   return {
-    label: 'Completed',
-    dot: 'bg-[#86868B]',
-    classes:
-      'border-black/[0.1] bg-black/[0.04] text-[#6E6E73] dark:border-white/[0.14] dark:bg-white/[0.08] dark:text-[#86868B]',
+    label: 'COMPLETED',
+    dot: 'bg-[#5F6964] dark:bg-[#8B9490]',
+    pillClass: 'ron-pill-neutral',
+    tone: 'neutral',
   };
 }
 
 function getBillStatusClasses(status: RaBillStatus): string {
   switch (status) {
     case 'PAID':
-      return 'border-[#30D158]/30 bg-[#30D158]/10 text-[#146C2E] dark:text-[#30D158]';
+      return 'border-[#108258]/30 bg-[#108258]/10 text-[#0F6B48] dark:border-[#34D399]/30 dark:bg-[#34D399]/14 dark:text-[#6EE7B7]';
     case 'CERTIFIED':
-      return 'border-[#0A84FF]/30 bg-[#0A84FF]/10 text-[#0066CC] dark:text-[#0A84FF]';
+      return 'border-black/[0.12] bg-black/[0.05] text-[#121614] dark:border-white/[0.18] dark:bg-white/[0.1] dark:text-[#F3F5F4]';
     case 'SUBMITTED':
-      return 'border-[#FF9F0A]/30 bg-[#FF9F0A]/10 text-[#B25E00] dark:text-[#FF9F0A]';
+      return 'border-[#B45309]/30 bg-[#B45309]/10 text-[#9A4A0A] dark:border-[#FBBF24]/30 dark:bg-[#FBBF24]/14 dark:text-[#FCD34D]';
     default:
-      return 'border-black/[0.1] bg-black/[0.04] text-[#6E6E73] dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-[#A1A1A6]';
+      return 'border-black/[0.1] bg-black/[0.04] text-[#5F6964] dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-[#A1AAA5]';
   }
 }
 
@@ -178,8 +186,33 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
   const [confirmDeleteBillId, setConfirmDeleteBillId] = useState<string | null>(null);
   const [quickAddExpenseOpen, setQuickAddExpenseOpen] = useState<boolean>(false);
   const [manpowerScope, setManpowerScope] = useState<'MONTH' | 'ALL_TIME'>('ALL_TIME');
+  const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
   const coverFileRef = useRef<HTMLInputElement | null>(null);
+
+  const handleCopyText = async (key: string, text: string) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // ignore
+      }
+      document.body.removeChild(ta);
+    }
+    setCopiedToken(key);
+    window.setTimeout(() => {
+      setCopiedToken((prev) => (prev === key ? null : prev));
+    }, 1500);
+  };
 
   // Inline editable Site Info form state (synced whenever activeSite changes)
   const [infoForm, setInfoForm] = useState({
@@ -605,7 +638,26 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
   }, [vendors, siteExpensesData.expenses]);
 
   const inputClass =
-    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.1] bg-black/[0.025] px-3.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73]/70 focus:border-[#1D1D1F] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/50 dark:focus:bg-[#141416]';
+    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.09] bg-black/[0.03] px-3.5 text-xs text-[#121614] placeholder:text-[#5F6964]/70 focus:border-[#121614] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F3F5F4] dark:focus:border-white/40 dark:focus:bg-[#131816]';
+
+  // Wireframe telemetry ratios
+  const woProgressPct =
+    activeSite.workOrderValue > 0
+      ? Math.min(100, Math.max(0, (raBillTotals.netPayable / activeSite.workOrderValue) * 100))
+      : raBillTotals.netPayable > 0
+      ? 62
+      : 0;
+  const udhaarRatioPct =
+    expenseTotals.total > 0
+      ? Math.min(100, (expenseTotals.pending / expenseTotals.total) * 100)
+      : 0;
+  const hasHighUdhaar = expenseTotals.pending > 25000 || udhaarRatioPct >= 45;
+  const footprintStatus: 'active' | 'pending' | 'alert' =
+    siteCashflow.netMargin < 0
+      ? 'alert'
+      : hasHighUdhaar || activeSite.status === 'ON_HOLD'
+      ? 'pending'
+      : 'active';
 
   const tabs: Array<{
     id: SiteProfileTabId;
@@ -624,14 +676,14 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
 
   return (
     <main
-      className="mx-auto max-w-[1680px] space-y-6 p-5 sm:p-6"
+      className="mx-auto max-w-[1680px] space-y-6 px-4 pt-5 pb-24 sm:px-6"
       data-testid="site-profile-page"
     >
       {/* 1. COMPACT MULTI-SITE PORTFOLIO STRIP */}
-      <section className="rounded-3xl border border-black/[0.06] bg-white/90 px-5 py-3.5 shadow-[0_2px_16px_rgba(0,0,0,0.03)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80">
+      <section className="ron-glass-card px-5 py-3.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+            <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
               Sites ({sites.length})
             </span>
             {sites.map((site) => {
@@ -649,19 +701,19 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
                       onNotify(`Switched active site to ${site.name} (${site.code})`);
                     }
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] ${
                     isSelected
-                      ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-white dark:text-black'
-                      : 'border border-black/[0.08] bg-black/[0.03] text-[#1D1D1F] hover:bg-black/[0.07] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#F5F5F7] dark:hover:bg-white/[0.11]'
+                      ? 'bg-[#121614] text-white shadow-[0_6px_18px_rgba(18,22,20,0.22)] dark:bg-white dark:text-[#050706] dark:shadow-[0_6px_18px_rgba(255,255,255,0.14)]'
+                      : 'border border-black/[0.08] bg-black/[0.03] text-[#121614] hover:bg-black/[0.07] dark:border-white/[0.11] dark:bg-white/[0.05] dark:text-[#E6ECE9] dark:hover:bg-white/[0.11]'
                   }`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${badge.dot}`} />
                   <span>{site.name}</span>
                   <span
-                    className={`font-mono text-[10px] ${
+                    className={`font-mono text-[10px] tabular-nums ${
                       isSelected
-                        ? 'text-white/75 dark:text-black/65'
-                        : 'text-[#6E6E73] dark:text-[#86868B]'
+                        ? 'text-white/75 dark:text-[#050706]/65'
+                        : 'text-[#5F6964] dark:text-[#8B9490]'
                     }`}
                   >
                     {countBills}B
@@ -675,7 +727,7 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
             type="button"
             data-testid="hub-add-site-btn"
             onClick={onOpenAddSite}
-            className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#121614] px-4 text-xs font-medium text-white shadow-sm transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-[#050706] dark:hover:bg-[#E6ECE9] whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add New Site</span>
@@ -683,252 +735,376 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
         </div>
       </section>
 
-      {/* 2. APPLE MONOCHROME HERO BANNER (rounded-3xl) */}
-      <section className="relative overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 p-6 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-        <SitePhotoBackdrop
-          variant="billing"
-          customPhotoUrl={activeSite.coverPhotoDataUrl || customPhotoUrl}
-          className="rounded-3xl"
-        />
+      {/* 2. RONDESIGNLAB 2-COLUMN HERO TELEMETRY CARD */}
+      <section className="ron-glass-card relative overflow-hidden p-6 sm:p-7">
+        {(activeSite.coverPhotoDataUrl || customPhotoUrl) && (
+          <SitePhotoBackdrop
+            variant="billing"
+            customPhotoUrl={activeSite.coverPhotoDataUrl || customPhotoUrl}
+            className="rounded-[28px] opacity-35 dark:opacity-25"
+          />
+        )}
 
-        <div className="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${activeStatus.classes}`}
-              >
-                <span className={`h-1.5 w-1.5 rounded-full ${activeStatus.dot}`} />
-                {activeStatus.label}
-              </span>
-              <span className="rounded-full border border-black/[0.08] bg-black/[0.05] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1D1D1F] dark:border-white/[0.12] dark:bg-white/[0.09] dark:text-[#F5F5F7]">
-                {activeSite.code}
-              </span>
-              <span className="rounded-full border border-black/[0.08] bg-white/80 px-2.5 py-0.5 font-mono text-[11px] text-[#6E6E73] dark:border-white/[0.1] dark:bg-black/45 dark:text-[#A1A1A6]">
-                WO {activeSite.workOrderNo}
-              </span>
-              <span
-                data-testid="vault-storage-indicator"
-                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/80 px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-[#1D1D1F] dark:border-white/[0.12] dark:bg-black/50 dark:text-[#F5F5F7]"
-              >
-                <HardDrive className="h-3 w-3 text-[#6E6E73] dark:text-[#86868B]" />
-                <span>
-                  Vault Storage:{' '}
-                  <strong>
-                    {vaultLoading ? '...' : formatBytesHuman(vaultSummary.totalBytes)}
-                  </strong>{' '}
-                  offline
-                  {vaultSummary.totalFiles > 0 ? ` · ${vaultSummary.totalFiles} files` : ''}
+        <div className="relative z-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+          {/* Left Column: Site Identity, Copyable Codes, Status Pill & Telemetry KV Rows */}
+          <div className="flex flex-col justify-between lg:col-span-7">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={activeStatus.pillClass}>
+                  <span className={`h-1.5 w-1.5 rounded-full ${activeStatus.dot}`} />
+                  <span>{activeStatus.label}</span>
                 </span>
-              </span>
+                <TelemetryStatusDot
+                  label={`WO ${woProgressPct.toFixed(0)}% CERTIFIED`}
+                  tone={hasHighUdhaar ? 'amber' : 'emerald'}
+                  variant="signal"
+                />
+              </div>
+
+              <h1
+                data-testid="active-site-profile-name"
+                className="ron-heading mt-3 text-3xl font-light tracking-[-0.025em] text-[#121614] dark:text-[#F3F5F4] sm:text-[36px] sm:leading-[1.12]"
+              >
+                {activeSite.name}
+              </h1>
+
+              {/* Monospace Copyable Site Code & WO No. */}
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopyText('code', activeSite.code)}
+                  title={`Copy site code ${activeSite.code}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.04] px-2.5 py-1 font-mono text-[11px] text-[#121614] transition-colors hover:bg-black/[0.08] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#E6ECE9] dark:hover:bg-white/[0.12]"
+                >
+                  <span>{activeSite.code}</span>
+                  {copiedToken === 'code' ? (
+                    <Check className="h-3 w-3 text-[#0F6B48] dark:text-[#34D399]" />
+                  ) : (
+                    <Copy className="h-3 w-3 opacity-65" />
+                  )}
+                </button>
+
+                {activeSite.workOrderNo && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopyText('wo', activeSite.workOrderNo)}
+                    title={`Copy Work Order ${activeSite.workOrderNo}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.04] px-2.5 py-1 font-mono text-[11px] text-[#5F6964] transition-colors hover:bg-black/[0.08] hover:text-[#121614] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#A1AAA5] dark:hover:bg-white/[0.12] dark:hover:text-white"
+                  >
+                    <span>WO {activeSite.workOrderNo}</span>
+                    {copiedToken === 'wo' ? (
+                      <Check className="h-3 w-3 text-[#0F6B48] dark:text-[#34D399]" />
+                    ) : (
+                      <Copy className="h-3 w-3 opacity-65" />
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {/* Clean Key-Value Telemetry Rows */}
+              <div className="mt-5 border-t border-black/[0.06] pt-1 dark:border-white/[0.08]">
+                <div className="ron-kv-row">
+                  <span className="ron-kv-label inline-flex items-center gap-1.5">
+                    <Building2 className="h-3.5 w-3.5 opacity-70" />
+                    Client
+                  </span>
+                  <span className="ron-kv-value truncate max-w-[68%]">{activeSite.clientName}</span>
+                </div>
+                <div className="ron-kv-row">
+                  <span className="ron-kv-label">Work Order Value</span>
+                  <span className="ron-kv-value font-mono">
+                    ₹{formatIndianMoney(activeSite.workOrderValue)}
+                  </span>
+                </div>
+                <div className="ron-kv-row">
+                  <span className="ron-kv-label">Site Engineer</span>
+                  <span className="ron-kv-value">{activeSite.siteEngineer || 'Unassigned'}</span>
+                </div>
+                <div className="ron-kv-row" data-testid="vault-storage-indicator">
+                  <span className="ron-kv-label inline-flex items-center gap-1.5">
+                    <HardDrive className="h-3.5 w-3.5 opacity-70" />
+                    Offline Vault Storage
+                  </span>
+                  <span className="ron-kv-value font-mono text-[13px]">
+                    {vaultLoading ? '...' : formatBytesHuman(vaultSummary.totalBytes)} offline
+                    {vaultSummary.totalFiles > 0 ? ` · ${vaultSummary.totalFiles} files` : ''}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <h1
-              data-testid="active-site-profile-name"
-              className="text-2xl font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] sm:text-3xl"
-            >
-              {activeSite.name}
-            </h1>
+            {/* Cleanly Accessible Site Action Toolbar */}
+            <div className="mt-5 flex flex-wrap items-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => coverFileRef.current?.click()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-black/[0.04] px-3.5 text-xs font-medium text-[#121614] backdrop-blur-xl transition-all hover:bg-black/[0.08] active:scale-[0.97] dark:border-white/[0.14] dark:bg-white/[0.07] dark:text-[#F3F5F4] dark:hover:bg-white/[0.14]"
+              >
+                <Camera className="h-3.5 w-3.5" />
+                <span>Upload Cover Photo</span>
+              </button>
+              <input
+                ref={coverFileRef}
+                type="file"
+                accept="image/*"
+                onChange={handleCoverPhotoUpload}
+                className="hidden"
+              />
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6E6E73] dark:text-[#A1A1A6]">
-              <span className="inline-flex items-center gap-1.5 font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
-                <Building2 className="h-3.5 w-3.5 text-[#6E6E73] dark:text-[#86868B]" />
-                {activeSite.clientName}
-              </span>
-              {activeSite.address && (
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {activeSite.address}
-                </span>
+              <button
+                type="button"
+                data-testid="edit-active-site-btn"
+                onClick={() => onEditSite(activeSite)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-black/[0.04] px-3.5 text-xs font-medium text-[#121614] backdrop-blur-xl transition-all hover:bg-black/[0.08] active:scale-[0.97] dark:border-white/[0.14] dark:bg-white/[0.07] dark:text-[#F3F5F4] dark:hover:bg-white/[0.14]"
+              >
+                <Edit3 className="h-3.5 w-3.5" />
+                <span>Edit Site Info</span>
+              </button>
+
+              {confirmDeleteSiteId === activeSite.id ? (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#C82829]/35 bg-[#C82829]/12 px-2.5 py-1 dark:border-[#FB7185]/40 dark:bg-[#FB7185]/15">
+                  <button
+                    type="button"
+                    onClick={handleConfirmDeleteSite}
+                    className="rounded-full bg-[#C82829] px-2.5 py-1 text-[11px] font-medium text-white dark:bg-[#FB7185] dark:text-[#050706]"
+                  >
+                    Confirm Delete
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteSiteId(null)}
+                    className="px-2 py-1 text-[11px] font-medium text-[#121614] dark:text-[#F3F5F4]"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  disabled={sites.length <= 1}
+                  title={
+                    sites.length <= 1
+                      ? 'Cannot delete the last remaining site'
+                      : `Delete ${activeSite.name}`
+                  }
+                  onClick={() => setConfirmDeleteSiteId(activeSite.id)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#C82829]/25 bg-[#C82829]/[0.07] px-3.5 text-xs font-medium text-[#B42324] transition-all hover:bg-[#C82829]/[0.14] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#FB7185]/28 dark:bg-[#FB7185]/10 dark:text-[#FDA4AF]"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Delete Site</span>
+                </button>
               )}
             </div>
           </div>
 
-          {/* Right Hero Action Buttons */}
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              data-testid="download-site-profile-pdf-btn"
-              onClick={handleDownloadSiteProfilePdf}
-              title={`Download ${activeSite.name} Executive Site Profile Report (A4 Portrait PDF)`}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap"
-            >
-              <FileText className="h-3.5 w-3.5" />
-              <span>Download Site Profile PDF</span>
-            </button>
+          {/* Right Column: Embedded TowerElevationWireframe + SiteFootprintGrid + Download Site PDF Pill */}
+          <div className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-black/[0.07] bg-black/[0.025] p-4 dark:border-white/[0.09] dark:bg-black/35 lg:col-span-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.09em] text-[#5F6964] dark:text-[#8B9490]">
+                ELEVATION TELEMETRY · {activeSite.code}
+              </span>
+              <span
+                className={
+                  hasHighUdhaar ? 'ron-pill-amber' : 'ron-pill-emerald'
+                }
+              >
+                {woProgressPct.toFixed(0)}% Billed
+              </span>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => coverFileRef.current?.click()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-white/90 px-3.5 text-xs font-semibold text-[#1D1D1F] backdrop-blur-xl transition-all hover:bg-white active:scale-[0.98] dark:border-white/[0.14] dark:bg-white/[0.1] dark:text-[#F5F5F7] dark:hover:bg-white/[0.16]"
-            >
-              <Camera className="h-3.5 w-3.5" />
-              <span>Upload Cover Photo</span>
-            </button>
-            <input
-              ref={coverFileRef}
-              type="file"
-              accept="image/*"
-              onChange={handleCoverPhotoUpload}
-              className="hidden"
-            />
-
-            <button
-              type="button"
-              data-testid="edit-active-site-btn"
-              onClick={() => onEditSite(activeSite)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-white/90 px-3.5 text-xs font-semibold text-[#1D1D1F] backdrop-blur-xl transition-all hover:bg-white active:scale-[0.98] dark:border-white/[0.14] dark:bg-white/[0.1] dark:text-[#F5F5F7] dark:hover:bg-white/[0.16]"
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              <span>Edit Site Info</span>
-            </button>
-
-            {confirmDeleteSiteId === activeSite.id ? (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#FF453A]/40 bg-[#FF453A]/15 px-2.5 py-1">
-                <button
-                  type="button"
-                  onClick={handleConfirmDeleteSite}
-                  className="rounded-full bg-[#FF453A] px-2.5 py-1 text-[11px] font-semibold text-white"
-                >
-                  Confirm Delete
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteSiteId(null)}
-                  className="px-2 py-1 text-[11px] font-medium text-[#1D1D1F] dark:text-[#F5F5F7]"
-                >
-                  Cancel
-                </button>
+            <div className="my-2 grid grid-cols-1 items-center gap-3 sm:grid-cols-12">
+              <div className="sm:col-span-7">
+                <TowerElevationWireframe
+                  certifiedPercent={woProgressPct}
+                  pendingPercent={hasHighUdhaar ? Math.max(18, udhaarRatioPct) : 14}
+                  alertFlag={siteCashflow.netMargin < 0}
+                  className="max-h-[196px]"
+                />
               </div>
-            ) : (
+              <div className="rounded-[18px] border border-black/[0.06] bg-white/55 p-2.5 dark:border-white/[0.08] dark:bg-white/[0.03] sm:col-span-5">
+                <SiteFootprintGrid
+                  status={footprintStatus}
+                  label={activeSite.code}
+                  className="max-h-[118px]"
+                />
+                {activeSite.address && (
+                  <p className="mt-1.5 flex items-start gap-1 text-[10.5px] leading-snug text-[#5F6964] dark:text-[#98A29D]">
+                    <MapPin className="mt-0.5 h-3 w-3 shrink-0 opacity-75" />
+                    <span className="line-clamp-2">{activeSite.address}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Bottom-right Floating Glass Pill: Download Site PDF ↗ */}
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.07]">
+              <span className="font-mono text-[10.5px] tabular-nums text-[#5F6964] dark:text-[#8B9490]">
+                {raBillTotals.count} RA · {manpowerTotals.workerCount} Staff · {expenseTotals.count} Vch
+              </span>
               <button
                 type="button"
-                disabled={sites.length <= 1}
-                title={
-                  sites.length <= 1
-                    ? 'Cannot delete the last remaining site'
-                    : `Delete ${activeSite.name}`
-                }
-                onClick={() => setConfirmDeleteSiteId(activeSite.id)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#FF453A]/25 bg-[#FF453A]/[0.07] px-3.5 text-xs font-semibold text-[#C62828] transition-all hover:bg-[#FF453A]/[0.14] disabled:cursor-not-allowed disabled:opacity-40 dark:text-[#FF453A]"
+                data-testid="download-site-profile-pdf-btn"
+                onClick={handleDownloadSiteProfilePdf}
+                title={`Download ${activeSite.name} Executive Site Profile Report (A4 Portrait PDF)`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#121614] px-4 text-xs font-medium text-white shadow-[0_8px_22px_rgba(18,22,20,0.22)] transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-[#050706] dark:hover:bg-[#E6ECE9] whitespace-nowrap"
               >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Delete Site</span>
+                <FileText className="h-3.5 w-3.5" />
+                <span>Download Site PDF</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </button>
-            )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 3. TOP 4 CROSS-MODULE LIVE KPI CARDS */}
+      {/* 3. TOP 4 CROSS-MODULE FINANCIAL TELEMETRY CARDS */}
       <section
         data-testid="site-profile-kpi-grid"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {/* KPI 1: Total RA Billed */}
-        <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#6E6E73] dark:text-[#86868B]">
-              1. Total RA Billed ({raBillTotals.count}{' '}
-              {raBillTotals.count === 1 ? 'Bill' : 'Bills'})
-            </span>
-            <span className="h-2 w-2 rounded-full bg-[#0A84FF]" />
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#5F6964] dark:text-[#8B9490]">
+                Total RA Billed
+              </span>
+              <span className="ron-pill-emerald">
+                {raBillTotals.count} {raBillTotals.count === 1 ? 'Bill' : 'Bills'}
+              </span>
+            </div>
+            <div className="ron-heading mt-3 text-[26px] font-light tracking-[-0.02em] tabular-nums text-[#121614] dark:text-[#F3F5F4]">
+              ₹{formatIndianMoney(raBillTotals.netPayable)}
+            </div>
+            <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#5F6964] dark:text-[#8B9490]">
+              Recd ₹{formatIndianMoney(raBillTotals.received)} · Bal ₹
+              {formatIndianMoney(raBillTotals.balanceDue)}
+            </div>
           </div>
-          <div className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#0066CC] dark:text-[#0A84FF]">
-            ₹{formatIndianMoney(raBillTotals.netPayable)}
-          </div>
-          <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
-            Gross ₹{formatIndianMoney(raBillTotals.grossInclGst)} · Recd ₹
-            {formatIndianMoney(raBillTotals.received)} · Bal ₹
-            {formatIndianMoney(raBillTotals.balanceDue)}
-          </div>
-        </div>
-
-        {/* KPI 2: Manpower & Payroll Cost */}
-        <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#6E6E73] dark:text-[#86868B]">
-              2. Manpower &amp; Payroll Cost
-            </span>
-            <span className="h-2 w-2 rounded-full bg-[#1D1D1F] dark:bg-white" />
-          </div>
-          <div className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
-            ₹{formatIndianMoney(manpowerTotals.allTimeCost)}
-          </div>
-          <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
-            {manpowerTotals.workerCount}{' '}
-            {manpowerTotals.workerCount === 1 ? 'worker' : 'workers'} assigned · Advances ₹
-            {formatIndianMoney(manpowerTotals.allTimeAdvances)}
-          </div>
-        </div>
-
-        {/* KPI 3: Total Site Expenses */}
-        <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#6E6E73] dark:text-[#86868B]">
-              3. Total Site Expenses ({expenseTotals.count})
-            </span>
-            <span className="h-2 w-2 rounded-full bg-[#FF9F0A]" />
-          </div>
-          <div className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
-            ₹{formatIndianMoney(expenseTotals.total)}
-          </div>
-          <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
-            Paid ₹{formatIndianMoney(expenseTotals.paid)} · Udhaar ₹
-            {formatIndianMoney(expenseTotals.pending)}
-          </div>
-        </div>
-
-        {/* KPI 4: Site Net Cashflow / Margin */}
-        <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#6E6E73] dark:text-[#86868B]">
-              4. Site Net Cashflow / Margin
-            </span>
-            <span
-              className={`h-2 w-2 rounded-full ${
-                siteCashflow.netMargin >= 0 ? 'bg-[#30D158]' : 'bg-[#FF453A]'
-              }`}
+          <div className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+            <div
+              className="h-full rounded-full bg-[#17805A] dark:bg-[#34D399]"
+              style={{ width: `${Math.min(100, woProgressPct).toFixed(1)}%` }}
             />
           </div>
-          <div
-            className={`mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums ${
-              siteCashflow.netMargin >= 0
-                ? 'text-[#146C2E] dark:text-[#30D158]'
-                : 'text-[#C62828] dark:text-[#FF453A]'
-            }`}
-          >
-            {siteCashflow.netMargin < 0 ? '-' : ''}₹
-            {formatIndianMoney(Math.abs(siteCashflow.netMargin))}
+        </div>
+
+        {/* KPI 2: Manpower Cost */}
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#5F6964] dark:text-[#8B9490]">
+                Manpower Cost
+              </span>
+              <span className="ron-pill-neutral">
+                {manpowerTotals.workerCount}{' '}
+                {manpowerTotals.workerCount === 1 ? 'Worker' : 'Workers'}
+              </span>
+            </div>
+            <div className="ron-heading mt-3 text-[26px] font-light tracking-[-0.02em] tabular-nums text-[#121614] dark:text-[#F3F5F4]">
+              ₹{formatIndianMoney(manpowerTotals.allTimeCost)}
+            </div>
+            <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#5F6964] dark:text-[#8B9490]">
+              Advances ₹{formatIndianMoney(manpowerTotals.allTimeAdvances)} ·{' '}
+              {manpowerTotals.activeWorkerCount} active
+            </div>
           </div>
-          {/* Visual Proportion Bar: Manpower | Expenses | Net Margin */}
-          <div className="mt-2.5 flex h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+          <div className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+            <div
+              className="h-full rounded-full bg-[#121614]/70 dark:bg-white/65"
+              style={{ width: `${Math.min(100, siteCashflow.manpowerPct).toFixed(1)}%` }}
+            />
+          </div>
+        </div>
+
+        {/* KPI 3: Site Expenses */}
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#5F6964] dark:text-[#8B9490]">
+                Site Expenses
+              </span>
+              <span className={expenseTotals.pending > 0 ? 'ron-pill-amber' : 'ron-pill-emerald'}>
+                {expenseTotals.count} Vouchers
+              </span>
+            </div>
+            <div className="ron-heading mt-3 text-[26px] font-light tracking-[-0.02em] tabular-nums text-[#121614] dark:text-[#F3F5F4]">
+              ₹{formatIndianMoney(expenseTotals.total)}
+            </div>
+            <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#5F6964] dark:text-[#8B9490]">
+              Paid ₹{formatIndianMoney(expenseTotals.paid)} · Udhaar ₹
+              {formatIndianMoney(expenseTotals.pending)}
+            </div>
+          </div>
+          <div className="mt-4 h-[2px] w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+            <div
+              className="h-full rounded-full bg-[#B45309] dark:bg-[#FBBF24]"
+              style={{
+                width: `${
+                  expenseTotals.total > 0
+                    ? Math.min(100, (expenseTotals.paid / expenseTotals.total) * 100).toFixed(1)
+                    : '0'
+                }%`,
+              }}
+            />
+          </div>
+        </div>
+
+        {/* KPI 4: Net Site Margin */}
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#5F6964] dark:text-[#8B9490]">
+                Net Site Margin
+              </span>
+              <span
+                className={
+                  siteCashflow.netMargin >= 0 ? 'ron-pill-emerald' : 'ron-pill-crimson'
+                }
+              >
+                {siteCashflow.netMargin >= 0 ? 'Surplus' : 'Deficit'}
+              </span>
+            </div>
+            <div
+              className={`ron-heading mt-3 text-[26px] font-light tracking-[-0.02em] tabular-nums ${
+                siteCashflow.netMargin >= 0
+                  ? 'text-[#0F6B48] dark:text-[#6EE7B7]'
+                  : 'text-[#B42324] dark:text-[#FDA4AF]'
+              }`}
+            >
+              {siteCashflow.netMargin < 0 ? '-' : ''}₹
+              {formatIndianMoney(Math.abs(siteCashflow.netMargin))}
+            </div>
+            <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#5F6964] dark:text-[#8B9490]">
+              Billed − Payroll − Expenses
+            </div>
+          </div>
+          {/* Faint bottom proportion hairline */}
+          <div className="mt-4 flex h-[2px] w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
             <div
               title={`Manpower: ₹${formatIndianMoney(siteCashflow.manpowerCost)}`}
-              className="h-full bg-[#1D1D1F] dark:bg-white/80"
+              className="h-full bg-[#121614]/70 dark:bg-white/75"
               style={{ width: `${siteCashflow.manpowerPct.toFixed(1)}%` }}
             />
             <div
               title={`Expenses: ₹${formatIndianMoney(siteCashflow.expensesCost)}`}
-              className="h-full bg-[#FF9F0A]"
+              className="h-full bg-[#B45309] dark:bg-[#FBBF24]"
               style={{ width: `${siteCashflow.expensePct.toFixed(1)}%` }}
             />
             <div
               title={`Margin: ₹${formatIndianMoney(siteCashflow.netMargin)}`}
-              className="h-full bg-[#30D158]"
+              className="h-full bg-[#17805A] dark:bg-[#34D399]"
               style={{ width: `${siteCashflow.marginPct.toFixed(1)}%` }}
             />
-          </div>
-          <div className="mt-1.5 font-mono text-[10.5px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
-            Billed − Payroll − Expenses
           </div>
         </div>
       </section>
 
-      {/* 4. APPLE SEGMENTED 7-TAB NAVIGATION BAR */}
+      {/* 4. FROSTED-GLASS SEGMENTED 7-TAB CAPSULE */}
       <nav
         role="tablist"
         aria-label="Master Site Profile sections"
-        className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-black/[0.06] bg-white/80 p-1.5 shadow-[0_2px_14px_rgba(0,0,0,0.03)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80"
+        className="ron-glass-card flex flex-wrap items-center gap-1.5 rounded-[24px] p-1.5"
       >
         {tabs.map((tab) => {
           const Icon = tab.icon;
@@ -941,10 +1117,10 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
               aria-selected={isActive}
               data-testid={`site-tab-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all active:scale-[0.97] whitespace-nowrap ${
                 isActive
-                  ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-white dark:text-black'
-                  : 'text-[#6E6E73] hover:bg-black/[0.04] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:bg-white/[0.06] dark:hover:text-[#F5F5F7]'
+                  ? 'bg-[#121614] text-white shadow-[0_6px_18px_rgba(18,22,20,0.22)] dark:bg-white dark:text-[#050706] dark:shadow-[0_6px_18px_rgba(255,255,255,0.16)]'
+                  : 'text-[#5F6964] hover:bg-black/[0.05] hover:text-[#121614] dark:text-[#98A29D] dark:hover:bg-white/[0.08] dark:hover:text-white'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -953,8 +1129,8 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
                     isActive
-                      ? 'bg-white/20 text-white dark:bg-black/15 dark:text-black'
-                      : 'bg-black/[0.06] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#86868B]'
+                      ? 'bg-white/20 text-white dark:bg-[#050706]/12 dark:text-[#050706]'
+                      : 'bg-black/[0.06] text-[#5F6964] dark:bg-white/[0.08] dark:text-[#98A29D]'
                   }`}
                 >
                   {tab.badge}
@@ -973,7 +1149,7 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
           {/* Left 8 cols: Full Inline-Editable Site Profile Form */}
           <form
             onSubmit={handleSaveInlineInfo}
-            className="space-y-5 rounded-3xl border border-black/[0.06] bg-white/90 p-6 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 xl:col-span-8"
+            className="ron-glass-card space-y-5 p-6 xl:col-span-8"
           >
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
               <div>
@@ -1183,8 +1359,8 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
 
           {/* Right 4 cols: Site Activity Quick Cards */}
           <div className="space-y-4 xl:col-span-4">
-            <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80">
-              <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+            <div className="ron-glass-card p-5">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
                 Site Activity Quick Links
               </p>
               <div className="mt-3.5 space-y-2.5">
@@ -1261,12 +1437,12 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
             </div>
 
             {/* Offline IndexedDB Vault Quick Summary Card */}
-            <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80">
+            <div className="ron-glass-card p-5">
               <div className="flex items-center justify-between">
-                <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+                <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
                   Offline IndexedDB Document Vault
                 </p>
-                <span className="font-mono text-[11px] font-semibold tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <span className="font-mono text-[11px] font-semibold tabular-nums text-[#121614] dark:text-[#F3F5F4]">
                   {formatBytesHuman(vaultSummary.totalBytes)}
                 </span>
               </div>
@@ -1318,14 +1494,14 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
       {activeTab === 'ra_bills' && (
         <section
           data-testid="site-ra-bills-panel"
-          className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80"
+          className="ron-table-surface overflow-hidden"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.07]">
             <div>
-              <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
                 Linked Running Account Bills · {activeSite.name}
               </p>
-              <h3 className="mt-0.5 text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h3 className="ron-heading mt-0.5 text-lg font-light text-[#121614] dark:text-[#F3F5F4]">
                 RA Bills Ledger ({activeSiteBills.length})
               </h3>
             </div>
@@ -1561,14 +1737,14 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
       {activeTab === 'manpower' && (
         <section
           data-testid="site-manpower-panel"
-          className="space-y-4 overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80"
+          className="ron-table-surface space-y-4 overflow-hidden"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.07]">
             <div>
-              <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+              <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
                 Assigned Site Workforce · {activeSite.name}
               </p>
-              <h3 className="mt-0.5 text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h3 className="ron-heading mt-0.5 text-lg font-light text-[#121614] dark:text-[#F3F5F4]">
                 Manpower &amp; Payroll Summary ({manpowerRows.length} workers)
               </h3>
             </div>
@@ -1760,13 +1936,13 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
       {activeTab === 'expenses' && (
         <div className="space-y-5" data-testid="site-expenses-panel">
           {/* Category Breakdown Strip */}
-          <section className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80">
+          <section className="ron-glass-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+                <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
                   Linked Expense Summary · {activeSite.name}
                 </p>
-                <h3 className="mt-0.5 text-base font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <h3 className="ron-heading mt-0.5 text-lg font-light text-[#121614] dark:text-[#F3F5F4]">
                   Category Spend Breakdown ({expenseTotals.count} vouchers)
                 </h3>
               </div>
@@ -1824,10 +2000,10 @@ export const SiteProfilePage: React.FC<SiteProfilePageProps> = ({
           </section>
 
           {/* Recent Expenses Table */}
-          <section className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80">
+          <section className="ron-table-surface overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-left text-xs">
-                <thead className="border-b border-black/[0.06] bg-[#F5F5F7] text-[10.5px] font-semibold uppercase tracking-[0.04em] text-[#6E6E73] dark:border-white/[0.08] dark:bg-[#161618] dark:text-[#86868B]">
+                <thead className="border-b border-black/[0.06] bg-black/[0.025] text-[10.5px] font-medium uppercase tracking-[0.05em] text-[#5F6964] dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-[#8B9490]">
                   <tr>
                     <th className="px-5 py-3.5">Date</th>
                     <th className="px-3.5 py-3.5">Expense &amp; Category</th>

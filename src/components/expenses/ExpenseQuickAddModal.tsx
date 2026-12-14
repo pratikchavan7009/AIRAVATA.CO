@@ -294,15 +294,15 @@ export const ExpenseQuickAddModal: React.FC<ExpenseQuickAddModalProps> = ({
     >
       <form
         onSubmit={handleSubmit}
-        className="apple-modal-enter flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+        className="apple-modal-enter flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h2 className="ron-heading text-base text-[#121614] dark:text-[#E6ECE9]">
               {editingExpense ? 'Edit Site Expense' : 'Add Site Expense'}
             </h2>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#5F6A65] dark:text-[#8E9994]">
               Log bills, cash vouchers, diesel, transport, or supplier credit (Udhaar)
             </p>
           </div>
@@ -310,7 +310,7 @@ export const ExpenseQuickAddModal: React.FC<ExpenseQuickAddModalProps> = ({
             type="button"
             aria-label="Close expense modal"
             onClick={onClose}
-            className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] transition-colors hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+            className="ron-icon-btn !h-8.5 !w-8.5"
           >
             <X className="h-4 w-4" />
           </button>
@@ -952,12 +952,23 @@ export const ExpenseAiScanModal: React.FC<ExpenseAiScanModalProps> = ({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl && imagePreviewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(imagePreviewUrl);
+      }
+    };
+  }, [imagePreviewUrl]);
+
   const handleImagePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     setImageFile(file);
     setErrorMsg(null);
+    if (imagePreviewUrl && imagePreviewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(imagePreviewUrl);
+    }
     try {
       const thumb = await compressReceiptImageToDataUrl(file, 500, 0.55);
       setCompressedThumb(thumb);
@@ -1055,18 +1066,18 @@ export const ExpenseAiScanModal: React.FC<ExpenseAiScanModalProps> = ({
       aria-modal="true"
       aria-label="AI Scan Bill or Paste Notes"
     >
-      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#1D1D1F] text-white dark:bg-white dark:text-black">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-[#121614] text-white dark:bg-[#E6ECE9] dark:text-[#050706]">
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h2 className="ron-heading text-base text-[#121614] dark:text-[#E6ECE9]">
                 AI Scan Bill &amp; WhatsApp Notes
               </h2>
-              <p className="text-xs text-[#6E6E73] dark:text-[#86868B]">
+              <p className="text-xs text-[#5F6A65] dark:text-[#8E9994]">
                 Upload a shop receipt photo or paste site messages — review &amp; edit before saving
               </p>
             </div>
@@ -1075,7 +1086,7 @@ export const ExpenseAiScanModal: React.FC<ExpenseAiScanModalProps> = ({
             type="button"
             aria-label="Close AI scan modal"
             onClick={onClose}
-            className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] transition-colors hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.1] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+            className="ron-icon-btn !h-8.5 !w-8.5"
           >
             <X className="h-4 w-4" />
           </button>

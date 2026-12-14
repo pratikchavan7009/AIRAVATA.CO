@@ -2,8 +2,10 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Building2,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Copy,
   FileSpreadsheet,
   FileText,
   Loader2,
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { SiteProfile } from '../../types/sites.ts';
 import type { SiteExpensesData } from '../../types/expenses.ts';
+import { SiteFootprintGrid } from '../ui/ArchitecturalWireframes.tsx';
 import {
   computeAllSitesExpenseSummary,
   formatIndianMoney,
@@ -40,27 +43,27 @@ const MONTH_NAMES = [
   'December',
 ];
 
-// High-contrast monochrome + Apple accent palette for site donut slices
+// High-contrast monochrome + architectural telemetry palette for site donut slices
 const SITE_DONUT_COLORS = [
-  '#F5F5F7',
-  '#0A84FF',
-  '#30D158',
-  '#FF9F0A',
-  '#8E8E93',
-  '#636366',
-  '#FF453A',
-  '#AEAEB2',
+  '#34D399',
+  '#E6ECE9',
+  '#FBBF24',
+  '#9CA7A2',
+  '#64726C',
+  '#FB7185',
+  '#CBD5D0',
+  '#47524D',
 ];
 
 const SITE_DONUT_COLORS_LIGHT = [
-  '#1D1D1F',
-  '#0066CC',
-  '#146C2E',
+  '#108258',
+  '#121614',
   '#B25E00',
-  '#6E6E73',
-  '#48484A',
+  '#5F6A65',
+  '#8E9994',
   '#D70015',
-  '#86868B',
+  '#3F4A45',
+  '#73827A',
 ];
 
 interface AllSitesExpensesOverviewTabProps {
@@ -83,21 +86,21 @@ function getStatusPill(status: 'ACTIVE' | 'ON_HOLD' | 'COMPLETED') {
   if (status === 'ACTIVE') {
     return {
       label: 'Active',
-      dot: 'bg-[#30D158]',
-      cls: 'border-[#30D158]/30 bg-[#30D158]/10 text-[#146C2E] dark:text-[#30D158]',
+      dot: 'bg-[#108258] dark:bg-[#34D399]',
+      cls: 'ron-pill-emerald',
     };
   }
   if (status === 'ON_HOLD') {
     return {
       label: 'On Hold',
-      dot: 'bg-[#FF9F0A]',
-      cls: 'border-[#FF9F0A]/30 bg-[#FF9F0A]/10 text-[#B25E00] dark:text-[#FF9F0A]',
+      dot: 'bg-[#F59E0B] dark:bg-[#FBBF24]',
+      cls: 'ron-pill-amber',
     };
   }
   return {
     label: 'Completed',
-    dot: 'bg-[#86868B]',
-    cls: 'border-black/[0.1] bg-black/[0.04] text-[#6E6E73] dark:border-white/[0.14] dark:bg-white/[0.08] dark:text-[#86868B]',
+    dot: 'bg-[#73827A]',
+    cls: 'ron-pill-neutral',
   };
 }
 
@@ -117,6 +120,13 @@ function describeDonutArc(
   startAngle: number,
   endAngle: number
 ): string {
+  if (
+    !Number.isFinite(startAngle) ||
+    !Number.isFinite(endAngle) ||
+    endAngle <= startAngle
+  ) {
+    return '';
+  }
   const clampedEnd = Math.min(endAngle, startAngle + 359.95);
   const startOuter = polarToCartesian(cx, cy, outerR, clampedEnd);
   const endOuter = polarToCartesian(cx, cy, outerR, startAngle);
@@ -176,6 +186,17 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
   const [siteSearch, setSiteSearch] = useState<string>('');
   const [hoveredDonutSite, setHoveredDonutSite] = useState<string | null>(null);
   const [hoveredBarSite, setHoveredBarSite] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  const handleCopySiteCode = (code: string) => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    setCopiedCode(code);
+    window.setTimeout(() => {
+      setCopiedCode((prev) => (prev === code ? null : prev));
+    }, 1500);
+  };
 
   const { year, month } = parseMonthKey(monthKey);
   const periodLabel = allMonths ? 'All Time' : formatMonthLabel(monthKey);
@@ -275,16 +296,16 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
   return (
     <div className="space-y-6" data-testid="all-sites-expenses-overview">
       {/* 1. PERIOD CONTROLS + SEARCH + MULTI-SITE EXPORT ACTIONS */}
-      <section className="flex flex-col gap-3 rounded-3xl border border-black/[0.06] bg-white/90 px-5 py-4 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl xl:flex-row xl:items-center xl:justify-between dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+      <section className="ron-glass-card flex flex-col gap-3 px-5 py-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Month & Year Stepper */}
-          <div className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-black/[0.03] p-1 dark:border-white/[0.1] dark:bg-black/50">
+          <div className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-black/[0.03] p-1 dark:border-white/[0.1] dark:bg-[#080C0A]">
             <button
               type="button"
               disabled={allMonths}
               aria-label="Overview previous month"
               onClick={() => onMonthKeyChange(shiftMonthKey(monthKey, -1))}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.07] disabled:opacity-35 dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+              className="ron-icon-btn !h-7 !w-7 disabled:opacity-35"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
@@ -293,7 +314,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
               disabled={allMonths}
               value={month}
               onChange={(e) => onMonthKeyChange(formatMonthKey(year, Number(e.target.value)))}
-              className="h-7 rounded-lg bg-transparent px-1.5 text-xs font-semibold text-[#1D1D1F] focus:outline-none disabled:opacity-45 dark:bg-[#121214] dark:text-[#F5F5F7]"
+              className="h-7 rounded-lg bg-transparent px-1.5 text-xs font-semibold text-[#121614] focus:outline-none disabled:opacity-45 dark:bg-[#080C0A] dark:text-[#E6ECE9]"
             >
               {MONTH_NAMES.map((m, idx) => (
                 <option key={m} value={idx + 1}>
@@ -306,7 +327,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
               disabled={allMonths}
               value={year}
               onChange={(e) => onMonthKeyChange(formatMonthKey(Number(e.target.value), month))}
-              className="h-7 rounded-lg bg-transparent px-1.5 font-mono text-xs font-semibold tabular-nums text-[#1D1D1F] focus:outline-none disabled:opacity-45 dark:bg-[#121214] dark:text-[#F5F5F7]"
+              className="h-7 rounded-lg bg-transparent px-1.5 font-mono text-xs font-semibold tabular-nums text-[#121614] focus:outline-none disabled:opacity-45 dark:bg-[#080C0A] dark:text-[#E6ECE9]"
             >
               {yearOptions.map((y) => (
                 <option key={y} value={y}>
@@ -319,7 +340,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
               disabled={allMonths}
               aria-label="Overview next month"
               onClick={() => onMonthKeyChange(shiftMonthKey(monthKey, 1))}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#1D1D1F] transition-colors hover:bg-black/[0.07] disabled:opacity-35 dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]"
+              className="ron-icon-btn !h-7 !w-7 disabled:opacity-35"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -333,8 +354,8 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
             onClick={() => onAllMonthsChange(!allMonths)}
             className={`inline-flex h-9 items-center rounded-full px-3.5 text-xs font-semibold transition-all active:scale-[0.98] whitespace-nowrap ${
               allMonths
-                ? 'bg-[#1D1D1F] text-white dark:bg-white dark:text-black'
-                : 'border border-black/[0.08] bg-black/[0.03] text-[#1D1D1F] hover:bg-black/[0.07] dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14]'
+                ? 'bg-[#121614] text-white dark:bg-[#E6ECE9] dark:text-[#050706]'
+                : 'border border-black/[0.08] bg-black/[0.03] text-[#121614] hover:bg-black/[0.07] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#E6ECE9] dark:hover:bg-white/[0.12]'
             }`}
           >
             All Time
@@ -342,7 +363,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
 
           {/* Search Sites */}
           <div className="relative min-w-[200px] flex-1 sm:w-60 sm:flex-none">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6E73] dark:text-[#86868B]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5F6A65] dark:text-[#8E9994]" />
             <input
               type="search"
               data-testid="overview-site-search"
@@ -350,7 +371,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
               value={siteSearch}
               onChange={(e) => setSiteSearch(e.target.value)}
               placeholder="Search sites or code..."
-              className="h-9 w-full rounded-full border border-black/[0.08] bg-black/[0.03] pl-8.5 pr-3.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73] focus:border-[#1D1D1F] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:placeholder:text-[#6E6E73] dark:focus:border-white/50 dark:focus:bg-[#141416]"
+              className="h-9 w-full rounded-full border border-black/[0.08] bg-black/[0.03] pl-8.5 pr-3.5 text-xs text-[#121614] placeholder:text-[#5F6A65] focus:border-[#121614] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#080C0A] dark:text-[#E6ECE9] dark:placeholder:text-[#73827A] dark:focus:border-[#34D399]/60"
             />
           </div>
         </div>
@@ -361,7 +382,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
             type="button"
             data-testid="download-all-sites-pdf-btn"
             onClick={onDownloadAllSitesPdf}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-white/90 px-4 text-xs font-semibold text-[#1D1D1F] transition-all hover:bg-black/[0.05] active:scale-[0.98] dark:border-white/[0.14] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.15] whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.1] bg-white/90 px-4 text-xs font-semibold text-[#121614] transition-all hover:bg-black/[0.05] active:scale-[0.98] dark:border-white/[0.14] dark:bg-white/[0.07] dark:text-[#E6ECE9] dark:hover:bg-white/[0.14] whitespace-nowrap"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Download All-Sites PDF</span>
@@ -372,7 +393,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
             data-testid="download-all-sites-excel-btn"
             disabled={isExportingAllSitesExcel}
             onClick={onDownloadAllSitesExcel}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#121614] px-4 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] disabled:opacity-50 dark:bg-[#E6ECE9] dark:text-[#050706] dark:hover:bg-white whitespace-nowrap"
           >
             {isExportingAllSitesExcel ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -390,46 +411,50 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         {/* KPI 1: Grand Total Expenses */}
-        <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-              1. Grand Total Expenses
-            </span>
-            <span className="rounded-full bg-black/[0.05] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1D1D1F] dark:bg-white/[0.09] dark:text-[#F5F5F7]">
-              {summary.rows.length} {summary.rows.length === 1 ? 'Site' : 'Sites'}
-            </span>
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
+                1. Grand Total Expenses
+              </span>
+              <span className="ron-pill-neutral font-mono !text-[10px]">
+                {summary.rows.length} {summary.rows.length === 1 ? 'Site' : 'Sites'}
+              </span>
+            </div>
+            <div
+              data-testid="overview-kpi-grand-total"
+              className="ron-heading mt-2.5 font-mono text-2xl tabular-nums text-[#121614] dark:text-[#E6ECE9]"
+            >
+              ₹{formatIndianMoney(summary.grandTotalExpenses)}
+            </div>
           </div>
-          <div
-            data-testid="overview-kpi-grand-total"
-            className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]"
-          >
-            ₹{formatIndianMoney(summary.grandTotalExpenses)}
-          </div>
-          <div className="mt-1.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+          <div className="mt-3 border-t border-black/[0.06] pt-2.5 text-[11.5px] text-[#5F6A65] dark:border-white/[0.07] dark:text-[#8E9994]">
             {periodLabel} · {summary.totalBillsCount}{' '}
             {summary.totalBillsCount === 1 ? 'bill' : 'bills'} across all sites
           </div>
         </div>
 
         {/* KPI 2: Total Paid Out + % Paid Bar */}
-        <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-              2. Total Paid Out
-            </span>
-            <span className="font-mono text-[11px] font-semibold tabular-nums text-[#146C2E] dark:text-[#30D158]">
-              {summary.paidPercent.toFixed(0)}% paid
-            </span>
-          </div>
-          <div
-            data-testid="overview-kpi-total-paid"
-            className="mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums text-[#146C2E] dark:text-[#30D158]"
-          >
-            ₹{formatIndianMoney(summary.grandTotalPaid)}
-          </div>
-          <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.1]">
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
+                2. Total Paid Out
+              </span>
+              <span className="font-mono text-[11px] font-semibold tabular-nums text-[#108258] dark:text-[#34D399]">
+                {summary.paidPercent.toFixed(0)}% paid
+              </span>
+            </div>
             <div
-              className="h-full rounded-full bg-[#30D158] transition-all duration-500"
+              data-testid="overview-kpi-total-paid"
+              className="ron-heading mt-2.5 font-mono text-2xl tabular-nums text-[#108258] dark:text-[#34D399]"
+            >
+              ₹{formatIndianMoney(summary.grandTotalPaid)}
+            </div>
+          </div>
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-black/[0.07] dark:bg-white/[0.09]">
+            <div
+              className="h-full rounded-full bg-[#108258] transition-all duration-500 dark:bg-[#34D399]"
               style={{ width: `${Math.min(100, Math.max(0, summary.paidPercent))}%` }}
             />
           </div>
@@ -437,69 +462,217 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
 
         {/* KPI 3: Total Pending Udhaar */}
         <div
-          className={`rounded-3xl border p-5 backdrop-blur-2xl ${
+          className={`ron-glass-card flex flex-col justify-between p-5 ${
             summary.grandTotalPending > 0
-              ? 'border-[#FF9F0A]/25 bg-[#FF9F0A]/[0.05] dark:border-[#FF9F0A]/25 dark:bg-[#FF9F0A]/[0.07]'
-              : 'border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+              ? '!border-[#F59E0B]/30 dark:!border-[#FBBF24]/25'
+              : ''
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#B25E00] dark:text-[#FF9F0A]">
-              3. Total Pending Udhaar
-            </span>
-            <span
-              className={`h-2 w-2 rounded-full ${
-                summary.grandTotalPending > 0 ? 'bg-[#FF9F0A]' : 'bg-[#6E6E73]/40'
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#B25E00] dark:text-[#FBBF24]">
+                3. Total Pending Udhaar
+              </span>
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  summary.grandTotalPending > 0
+                    ? 'bg-[#F59E0B] shadow-[0_0_8px_rgba(251,191,36,0.65)]'
+                    : 'bg-[#73827A]/40'
+                }`}
+              />
+            </div>
+            <div
+              data-testid="overview-kpi-total-pending"
+              className={`ron-heading mt-2.5 font-mono text-2xl tabular-nums ${
+                summary.grandTotalPending > 0
+                  ? 'text-[#B25E00] dark:text-[#FBBF24]'
+                  : 'text-[#121614] dark:text-[#E6ECE9]'
               }`}
-            />
+            >
+              ₹{formatIndianMoney(summary.grandTotalPending)}
+            </div>
           </div>
-          <div
-            data-testid="overview-kpi-total-pending"
-            className={`mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums ${
-              summary.grandTotalPending > 0
-                ? 'text-[#B25E00] dark:text-[#FF9F0A]'
-                : 'text-[#1D1D1F] dark:text-[#F5F5F7]'
-            }`}
-          >
-            ₹{formatIndianMoney(summary.grandTotalPending)}
-          </div>
-          <div className="mt-1.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+          <div className="mt-3 border-t border-black/[0.06] pt-2.5 text-[11.5px] text-[#5F6A65] dark:border-white/[0.07] dark:text-[#8E9994]">
             {summary.pendingBillsCount} unpaid {summary.pendingBillsCount === 1 ? 'bill' : 'bills'}{' '}
             company-wide
           </div>
         </div>
 
         {/* KPI 4: Petty Cash-in-Hand & GST ITC */}
-        <div className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium tracking-[0.05em] uppercase text-[#6E6E73] dark:text-[#86868B]">
-              4. Petty Cash &amp; GST ITC
-            </span>
-            <span className="h-2 w-2 rounded-full bg-[#0A84FF]" />
+        <div className="ron-glass-card flex flex-col justify-between p-5">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#5F6A65] dark:text-[#8E9994]">
+                4. Petty Cash &amp; GST ITC
+              </span>
+              <span className="h-2 w-2 rounded-full bg-[#108258] dark:bg-[#34D399]" />
+            </div>
+            <div
+              data-testid="overview-kpi-petty-cash"
+              className={`ron-heading mt-2.5 font-mono text-2xl tabular-nums ${
+                summary.grandTotalPettyCash < 0
+                  ? 'text-[#D70015] dark:text-[#FB7185]'
+                  : 'text-[#121614] dark:text-[#E6ECE9]'
+              }`}
+            >
+              ₹{formatIndianMoney(summary.grandTotalPettyCash)}
+            </div>
           </div>
-          <div
-            data-testid="overview-kpi-petty-cash"
-            className={`mt-2 font-mono text-2xl font-semibold tracking-tight tabular-nums ${
-              summary.grandTotalPettyCash < 0
-                ? 'text-[#D70015] dark:text-[#FF453A]'
-                : 'text-[#1D1D1F] dark:text-[#F5F5F7]'
-            }`}
-          >
-            ₹{formatIndianMoney(summary.grandTotalPettyCash)}
-          </div>
-          <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#0066CC] dark:text-[#0A84FF]">
+          <div className="mt-3 border-t border-black/[0.06] pt-2.5 font-mono text-[11px] tabular-nums text-[#5F6A65] dark:border-white/[0.07] dark:text-[#9CA7A2]">
             GST ITC: ₹{formatIndianMoney(summary.grandTotalGstItc)} ({summary.gstBillsCount}{' '}
             {summary.gstBillsCount === 1 ? 'invoice' : 'invoices'})
           </div>
         </div>
       </section>
 
+      {/* 2.5 SITE TELEMETRY CARDS GRID (SMOKY GLASS + ARCHITECTURAL FOOTPRINT WIREFRAME) */}
+      {visibleRows.length > 0 && (
+        <section
+          aria-label="Site expense telemetry cards"
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
+        >
+          {visibleRows.map((row) => {
+            const st = getStatusPill(row.status);
+            const footprintStatus: 'active' | 'pending' | 'alert' =
+              row.pendingUdhaar > row.paidAmount && row.pendingUdhaar > 0
+                ? 'alert'
+                : row.pendingUdhaar > 0
+                  ? 'pending'
+                  : 'active';
+            const paidPct =
+              row.totalExpense > 0
+                ? Math.min(100, Math.round((row.paidAmount / row.totalExpense) * 100))
+                : 100;
+
+            return (
+              <article
+                key={row.siteId || row.siteName}
+                className="ron-glass-card flex flex-col justify-between p-5"
+              >
+                {/* Header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="ron-heading truncate text-base text-[#121614] dark:text-[#E6ECE9]">
+                        {row.siteName}
+                      </h3>
+                      <span className={st.cls}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
+                        {st.label}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-[#5F6A65] dark:text-[#8E9994]">
+                      <span>{row.siteCode}</span>
+                      <button
+                        type="button"
+                        aria-label={`Copy site code ${row.siteCode}`}
+                        title="Copy site code"
+                        onClick={() => handleCopySiteCode(row.siteCode)}
+                        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#5F6A65] transition-colors hover:bg-black/[0.06] hover:text-[#121614] dark:text-[#8E9994] dark:hover:bg-white/[0.1] dark:hover:text-[#E6ECE9]"
+                      >
+                        {copiedCode === row.siteCode ? (
+                          <Check className="h-3 w-3 text-[#108258] dark:text-[#34D399]" />
+                        ) : (
+                          <Copy className="h-2.5 w-2.5" />
+                        )}
+                      </button>
+                      <span>· {row.billsCount} {row.billsCount === 1 ? 'bill' : 'bills'}</span>
+                      <span>· {row.sharePercent.toFixed(1)}%</span>
+                    </div>
+                  </div>
+
+                  {row.siteId && (
+                    <button
+                      type="button"
+                      title={`Open ${row.siteName} Site Profile`}
+                      aria-label={`Open ${row.siteName} Site Profile`}
+                      onClick={() => onOpenSiteProfile(row.siteId!)}
+                      className="ron-icon-btn !h-8.5 !w-8.5 shrink-0"
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Miniature Architectural Footprint Radar */}
+                <div className="mt-3 overflow-hidden rounded-[20px] border border-black/[0.06] bg-black/[0.02] px-2 py-1 dark:border-white/[0.07] dark:bg-[#070B09]">
+                  <SiteFootprintGrid
+                    status={footprintStatus}
+                    label={`${row.siteCode} · ${paidPct}% PAID`}
+                    className="h-24 w-full"
+                  />
+                </div>
+
+                {/* Key-Value Hairline Telemetry Rows */}
+                <div className="mt-3">
+                  <div className="ron-kv-row">
+                    <span className="ron-kv-label">Total Spent</span>
+                    <span className="ron-kv-value">₹{formatIndianMoney(row.totalExpense)}</span>
+                  </div>
+                  <div className="ron-kv-row">
+                    <span className="ron-kv-label">Paid Out</span>
+                    <span className="ron-kv-value !text-[#108258] dark:!text-[#34D399]">
+                      ₹{formatIndianMoney(row.paidAmount)}
+                    </span>
+                  </div>
+                  <div className="ron-kv-row">
+                    <span className="ron-kv-label">Pending Udhaar</span>
+                    <span
+                      className={`ron-kv-value ${
+                        row.pendingUdhaar > 0
+                          ? '!text-[#B25E00] dark:!text-[#FBBF24]'
+                          : '!text-[#5F6A65] dark:!text-[#8E9994]'
+                      }`}
+                    >
+                      ₹{formatIndianMoney(row.pendingUdhaar)}
+                    </span>
+                  </div>
+                  <div className="ron-kv-row !border-b-0">
+                    <span className="ron-kv-label">Petty Cash Bal.</span>
+                    <span
+                      className={`ron-kv-value ${
+                        row.pettyCashBalance < 0
+                          ? '!text-[#D70015] dark:!text-[#FB7185]'
+                          : ''
+                      }`}
+                    >
+                      ₹{formatIndianMoney(row.pettyCashBalance)}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Footer Quick Actions */}
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3 dark:border-white/[0.07]">
+                  <button
+                    type="button"
+                    onClick={() => onOpenSiteRegister(row.siteName, row.siteId)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#121614] px-3.5 text-[11px] font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-[#E6ECE9] dark:text-[#050706] dark:hover:bg-white"
+                  >
+                    <Receipt className="h-3 w-3" />
+                    <span>Open Register</span>
+                  </button>
+                  <button
+                    type="button"
+                    title={`Download ${row.siteName} Expense PDF`}
+                    onClick={() => onDownloadSingleSitePdf(row.siteName)}
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-black/[0.09] bg-black/[0.03] px-3 text-[11px] font-semibold text-[#121614] transition-colors hover:bg-black/[0.07] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#E6ECE9] dark:hover:bg-white/[0.13]"
+                  >
+                    <FileText className="h-3 w-3" />
+                    <span>Site PDF</span>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </section>
+      )}
+
       {/* 3. TWO INTERACTIVE RESPONSIVE SVG CHARTS */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* CHART 1: DONUT — EXPENSE SHARE BY SITE */}
         <div
           data-testid="all-sites-expense-donut"
-          className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl lg:col-span-5 dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+          className="ron-glass-card p-5 lg:col-span-5"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -643,44 +816,44 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
         {/* CHART 2: GROUPED BAR — PAID VS PENDING UDHAAR PER SITE */}
         <div
           data-testid="all-sites-paid-pending-chart"
-          className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl lg:col-span-7 dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+          className="ron-glass-card p-5 lg:col-span-7"
         >
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h2 className="ron-heading text-sm text-[#121614] dark:text-[#E6ECE9]">
                 Paid vs. Pending Udhaar per Site
               </h2>
-              <p className="mt-0.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+              <p className="mt-0.5 text-[11.5px] text-[#5F6A65] dark:text-[#8E9994]">
                 Spot unpaid supplier balances across every site at a glance
               </p>
             </div>
-            <div className="flex items-center gap-3 text-[11px] font-medium text-[#6E6E73] dark:text-[#86868B]">
+            <div className="flex items-center gap-3 text-[11px] font-medium text-[#5F6A65] dark:text-[#8E9994]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#30D158]" />
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#108258] dark:bg-[#34D399]" />
                 Paid
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#FF9F0A]" />
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B] dark:bg-[#FBBF24]" />
                 Pending Udhaar
               </span>
             </div>
           </div>
 
           {/* Hover Tooltip Strip */}
-          <div className="mt-3 flex min-h-[30px] items-center justify-between rounded-xl border border-black/[0.05] bg-black/[0.02] px-3 py-1.5 text-[11px] dark:border-white/[0.07] dark:bg-white/[0.03]">
+          <div className="mt-3 flex min-h-[30px] items-center justify-between rounded-xl border border-black/[0.05] bg-black/[0.02] px-3 py-1.5 text-[11px] dark:border-white/[0.07] dark:bg-[#080C0A]">
             {hoveredBarRow ? (
               <>
-                <span className="font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+                <span className="font-semibold text-[#121614] dark:text-[#E6ECE9]">
                   {hoveredBarRow.siteName} ({hoveredBarRow.siteCode})
                 </span>
                 <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
-                  <span className="text-[#146C2E] dark:text-[#30D158]">
+                  <span className="text-[#108258] dark:text-[#34D399]">
                     Paid: ₹{formatIndianMoney(hoveredBarRow.paidAmount)}
                   </span>
-                  <span className="text-[#B25E00] dark:text-[#FF9F0A]">
+                  <span className="text-[#B25E00] dark:text-[#FBBF24]">
                     Pending: ₹{formatIndianMoney(hoveredBarRow.pendingUdhaar)}
                   </span>
-                  <span className="text-[#6E6E73] dark:text-[#86868B]">
+                  <span className="text-[#5F6A65] dark:text-[#8E9994]">
                     Total: ₹{formatIndianMoney(hoveredBarRow.totalExpense)}
                   </span>
                 </div>
@@ -758,8 +931,8 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
                       const isHover = hoveredBarSite === row.siteName;
                       const pendingBarFill =
                         row.pendingUdhaar > row.paidAmount && row.pendingUdhaar > 0
-                          ? '#FF453A'
-                          : '#FF9F0A';
+                          ? '#FB7185'
+                          : '#F59E0B';
 
                       return (
                         <g
@@ -781,19 +954,19 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
                             />
                           )}
 
-                          {/* Paid Bar (Apple Green) */}
+                          {/* Paid Bar (Architectural Emerald) */}
                           <rect
                             x={cx - barW - gap / 2}
                             y={padTop + plotH - paidH}
                             width={barW}
                             height={paidH}
                             rx={5}
-                            fill={row.paidAmount > 0 ? '#30D158' : 'currentColor'}
+                            fill={row.paidAmount > 0 ? '#108258' : 'currentColor'}
                             fillOpacity={row.paidAmount > 0 ? (isHover ? 1 : 0.9) : 0.12}
-                            className="transition-all duration-200"
+                            className="transition-all duration-200 dark:fill-[#34D399]"
                           />
 
-                          {/* Pending Udhaar Bar (Amber / Red) */}
+                          {/* Pending Udhaar Bar (Amber / Crimson) */}
                           <rect
                             x={cx + gap / 2}
                             y={padTop + plotH - pendH}
@@ -838,18 +1011,18 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
       {/* 4. SITE-WISE MASTER SUMMARY TABLE */}
       <section
         data-testid="all-sites-summary-table"
-        className="overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+        className="ron-table-surface overflow-hidden"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] px-5 py-4 dark:border-white/[0.08]">
           <div>
-            <h2 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h2 className="ron-heading text-sm text-[#121614] dark:text-[#E6ECE9]">
               Site-Wise Expense &amp; Payables Comparison
             </h2>
-            <p className="mt-0.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-[11.5px] text-[#5F6A65] dark:text-[#8E9994]">
               Consolidated company ledger for {periodLabel} · Click any quick action to drill into a site
             </p>
           </div>
-          <span className="rounded-full border border-black/[0.08] bg-black/[0.03] px-3 py-1 font-mono text-[11px] tabular-nums text-[#6E6E73] dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-[#A1A1A6]">
+          <span className="ron-pill-neutral font-mono !text-[11px] tabular-nums">
             {visibleRows.length} of {summary.rows.length} sites
           </span>
         </div>
@@ -857,7 +1030,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1040px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-black/[0.06] bg-black/[0.025] text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#6E6E73] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-[#86868B]">
+              <tr className="border-b border-black/[0.06] bg-black/[0.025] text-[10.5px] font-semibold tracking-[0.04em] uppercase text-[#5F6A65] dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-[#8E9994]">
                 <th className="px-5 py-3">Site Name &amp; Code</th>
                 <th className="px-3 py-3 text-center">Status</th>
                 <th className="px-3 py-3 text-center">Bills</th>
@@ -905,9 +1078,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
                       </td>
 
                       <td className="px-3 py-3.5 text-center">
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold ${st.cls}`}
-                        >
+                        <span className={st.cls}>
                           <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
                           {st.label}
                         </span>
@@ -997,7 +1168,7 @@ export const AllSitesExpensesOverviewTab: React.FC<AllSitesExpensesOverviewTabPr
             <tfoot>
               <tr
                 data-testid="overview-grand-total-row"
-                className="sticky bottom-0 border-t-2 border-black/[0.1] bg-[#F5F5F7]/95 font-semibold backdrop-blur-xl dark:border-white/[0.14] dark:bg-[#18181B]/95"
+                className="sticky bottom-0 border-t-2 border-black/[0.1] bg-[#F5F5F3]/95 font-semibold backdrop-blur-xl dark:border-white/[0.14] dark:bg-[#0D1310]/95"
               >
                 <td className="px-5 py-3.5 text-[#1D1D1F] dark:text-[#F5F5F7]">
                   GRAND TOTAL ({visibleRows.length} {visibleRows.length === 1 ? 'SITE' : 'SITES'})

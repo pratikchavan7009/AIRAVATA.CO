@@ -36,7 +36,7 @@ const SVG_TEMPLATES: Array<{ value: BbsSvgTemplate; label: string }> = [
 ];
 
 const MODAL_INPUT =
-  'w-full rounded-xl border border-black/[0.12] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:border-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]/10 dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/60 dark:focus:ring-white/15';
+  'w-full rounded-xl border border-black/[0.09] bg-white/80 px-3 py-2 text-xs text-[#121614] focus:border-[#121614] focus:outline-none focus:ring-2 focus:ring-[#121614]/10 dark:border-white/[0.10] dark:bg-white/[0.04] dark:text-[#F4F6F5] dark:focus:border-white/50 dark:focus:ring-white/15';
 
 export const ShapeMasterModal: React.FC<Props> = ({
   open,
@@ -148,14 +148,14 @@ export const ShapeMasterModal: React.FC<Props> = ({
       aria-modal="true"
       aria-label="Shape Master"
     >
-      <div className="apple-modal-enter flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 text-[#1D1D1F] shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#121214]/95 dark:text-[#F5F5F7]">
+      <div className="apple-modal-enter flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 text-[#121614] shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:text-[#F4F6F5]">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div>
-            <h2 className="text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h2 className="ron-heading text-lg font-medium text-[#121614] dark:text-[#F4F6F5]">
               Shape Master Library
             </h2>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#66706A] dark:text-white/50">
               View, edit, or add custom bar shapes with safe math formulas and live SVG schematics
             </p>
           </div>
@@ -163,7 +163,7 @@ export const ShapeMasterModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleResetDefaults}
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.10] bg-black/[0.03] px-3.5 py-1.5 text-xs font-medium text-[#1D1D1F] transition-all hover:bg-black/[0.07] active:scale-[0.97] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.10] bg-black/[0.03] px-3.5 py-1.5 text-xs font-medium text-[#121614] transition-all hover:bg-black/[0.07] active:scale-[0.97] dark:border-white/[0.10] dark:bg-white/[0.07] dark:text-[#F4F6F5] dark:hover:bg-white/[0.14]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset 7 Defaults
@@ -171,7 +171,7 @@ export const ShapeMasterModal: React.FC<Props> = ({
             <button
               type="button"
               onClick={handleNewShape}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#121614] px-3.5 py-1.5 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA]"
             >
               <Plus className="h-3.5 w-3.5" />
               New Shape
@@ -180,7 +180,7 @@ export const ShapeMasterModal: React.FC<Props> = ({
               type="button"
               onClick={onClose}
               aria-label="Close Shape Master"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.03] text-[#6E6E73] transition-colors hover:text-[#1D1D1F] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:text-[#F5F5F7]"
+              className="ron-icon-btn h-8 w-8"
             >
               <X className="h-4 w-4" />
             </button>

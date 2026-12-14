@@ -48,10 +48,12 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
   const circumference = 2 * Math.PI * radius;
 
   const segments = useMemo(() => {
-    if (totalAmount <= 0 || items.length === 0) return [];
+    const safeGrand = Number.isFinite(totalAmount) ? totalAmount : 0;
+    if (safeGrand <= 0 || items.length === 0) return [];
     let offset = 0;
     return items.map((item, idx) => {
-      const fraction = item.total / totalAmount;
+      const safeItemTotal = Number.isFinite(item.total) ? Math.max(0, item.total) : 0;
+      const fraction = Math.min(1, Math.max(0, safeItemTotal / safeGrand));
       const dashLen = Math.max(2, fraction * circumference);
       const seg = {
         ...item,
@@ -78,14 +80,14 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
   return (
     <div
       data-testid="expense-category-donut"
-      className="flex h-full flex-col justify-between rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="ron-glass-card flex h-full flex-col justify-between p-5"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <h3 className="ron-heading text-sm text-[#121614] dark:text-[#E6ECE9]">
             Category Breakdown
           </h3>
-          <p className="mt-0.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+          <p className="mt-0.5 text-[11.5px] text-[#5F6A65] dark:text-[#8E9994]">
             Click any slice or category to filter the register
           </p>
         </div>
@@ -93,7 +95,7 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
           <button
             type="button"
             onClick={() => onSelectCategory('ALL')}
-            className="rounded-full border border-[#0A84FF]/30 bg-[#0A84FF]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0066CC] transition-colors hover:bg-[#0A84FF]/20 dark:text-[#0A84FF]"
+            className="ron-pill-emerald cursor-pointer transition-opacity hover:opacity-80"
           >
             Clear filter
           </button>
@@ -129,7 +131,9 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
                   (activeCategory !== 'ALL' && !isSelected) ||
                   (hoveredCategory !== null && !isHovered);
                 const strokeColor =
-                  isSelected || isHovered ? '#0A84FF' : undefined;
+                  isSelected || isHovered ? '#108258' : undefined;
+                const strokeColorDark =
+                  isSelected || isHovered ? '#34D399' : undefined;
 
                 return (
                   <g key={seg.category}>
@@ -155,7 +159,7 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
                       cy="90"
                       r={radius}
                       fill="none"
-                      stroke={strokeColor || seg.colorDark}
+                      stroke={strokeColorDark || seg.colorDark}
                       strokeWidth={isSelected || isHovered ? strokeWidth + 3 : strokeWidth}
                       strokeDasharray={`${Math.max(1, seg.dashLen - 1.5)} ${circumference}`}
                       strokeDashoffset={seg.dashOffset}
@@ -172,14 +176,14 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
 
             {/* Center Label */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
-              <span className="max-w-[100px] truncate text-[10px] font-medium uppercase tracking-wide text-[#6E6E73] dark:text-[#86868B]">
+              <span className="max-w-[100px] truncate text-[10px] font-medium uppercase tracking-wide text-[#5F6A65] dark:text-[#8E9994]">
                 {focusedItem ? focusedItem.category : 'Total Spend'}
               </span>
-              <span className="mt-0.5 font-mono text-sm font-semibold tracking-tight tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <span className="mt-0.5 font-mono text-sm font-semibold tracking-tight tabular-nums text-[#121614] dark:text-[#E6ECE9]">
                 ₹{formatIndianMoney(focusedItem ? focusedItem.total : totalAmount)}
               </span>
               {focusedItem && (
-                <span className="mt-0.5 font-mono text-[10px] font-semibold text-[#0066CC] dark:text-[#0A84FF] tabular-nums">
+                <span className="mt-0.5 font-mono text-[10px] font-semibold text-[#108258] dark:text-[#34D399] tabular-nums">
                   {focusedItem.percent}% · {focusedItem.count}{' '}
                   {focusedItem.count === 1 ? 'bill' : 'bills'}
                 </span>
@@ -202,7 +206,7 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
                   onClick={() => handleToggle(seg.category)}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs transition-all ${
                     isSelected
-                      ? 'bg-[#0A84FF]/12 text-[#0066CC] ring-1 ring-[#0A84FF]/30 dark:bg-[#0A84FF]/18 dark:text-[#0A84FF]'
+                      ? 'bg-[#108258]/12 text-[#108258] ring-1 ring-[#108258]/30 dark:bg-[#34D399]/16 dark:text-[#34D399] dark:ring-[#34D399]/30'
                       : isHovered
                         ? 'bg-black/[0.04] dark:bg-white/[0.06]'
                         : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'
@@ -212,16 +216,16 @@ export const CategoryBreakdownDonutChart: React.FC<CategoryDonutProps> = ({
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full dark:hidden"
                       style={{
-                        backgroundColor: isSelected || isHovered ? '#0A84FF' : seg.colorLight,
+                        backgroundColor: isSelected || isHovered ? '#108258' : seg.colorLight,
                       }}
                     />
                     <span
                       className="hidden h-2.5 w-2.5 shrink-0 rounded-full dark:inline-block"
                       style={{
-                        backgroundColor: isSelected || isHovered ? '#0A84FF' : seg.colorDark,
+                        backgroundColor: isSelected || isHovered ? '#34D399' : seg.colorDark,
                       }}
                     />
-                    <span className="truncate font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
+                    <span className="truncate font-medium text-[#121614] dark:text-[#E6ECE9]">
                       {seg.category}
                     </span>
                   </span>
@@ -283,32 +287,32 @@ export const DailySpendingTrendBarChart: React.FC<DailyTrendProps> = ({
   return (
     <div
       data-testid="expense-daily-trend-chart"
-      className="flex h-full flex-col justify-between rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+      className="ron-glass-card flex h-full flex-col justify-between p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+          <h3 className="ron-heading text-sm text-[#121614] dark:text-[#E6ECE9]">
             Daily Spending Trend
           </h3>
-          <p className="mt-0.5 text-[11.5px] text-[#6E6E73] dark:text-[#86868B]">
+          <p className="mt-0.5 text-[11.5px] text-[#5F6A65] dark:text-[#8E9994]">
             {periodLabel} · Paid vs. pending credit spikes
           </p>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] text-[#6E6E73] dark:text-[#86868B]">
+        <div className="flex items-center gap-3 text-[11px] text-[#5F6A65] dark:text-[#8E9994]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#1D1D1F] dark:bg-[#F5F5F7]" />
+            <span className="h-2 w-2 rounded-full bg-[#108258] dark:bg-[#34D399]" />
             Paid
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#FF9F0A]" />
+            <span className="h-2 w-2 rounded-full bg-[#F59E0B] dark:bg-[#FBBF24]" />
             Pending
           </span>
         </div>
       </div>
 
       {/* Live Hover / Peak Readout Bar */}
-      <div className="mt-3 flex min-h-[28px] items-center justify-between rounded-xl border border-black/[0.05] bg-black/[0.025] px-3 py-1.5 text-[11px] dark:border-white/[0.07] dark:bg-white/[0.03]">
+      <div className="mt-3 flex min-h-[28px] items-center justify-between rounded-xl border border-black/[0.05] bg-black/[0.025] px-3 py-1.5 text-[11px] dark:border-white/[0.07] dark:bg-[#080C0A]">
         {activePoint ? (
           <>
             <span className="font-mono font-medium text-[#1D1D1F] dark:text-[#F5F5F7]">
@@ -428,7 +432,7 @@ export const DailySpendingTrendBarChart: React.FC<DailyTrendProps> = ({
                   />
                 )}
 
-                {/* Paid Portion (Monochrome) */}
+                {/* Paid Portion (Emerald Telemetry) */}
                 {paidH > 0 && (
                   <rect
                     x={x}
@@ -438,13 +442,13 @@ export const DailySpendingTrendBarChart: React.FC<DailyTrendProps> = ({
                     rx={Math.min(4, barWidth / 2)}
                     className={
                       isHovered
-                        ? 'fill-[#0A84FF] transition-all duration-150'
-                        : 'fill-[#1D1D1F] transition-all duration-150 dark:fill-[#F5F5F7]'
+                        ? 'fill-[#108258] transition-all duration-150 dark:fill-[#34D399]'
+                        : 'fill-[#121614]/85 transition-all duration-150 dark:fill-[#34D399]/75'
                     }
                   />
                 )}
 
-                {/* Pending Credit Portion (Apple Amber Cap) */}
+                {/* Pending Credit Portion (Amber Telemetry Cap) */}
                 {pendingH > 0 && (
                   <rect
                     x={x}
@@ -452,7 +456,7 @@ export const DailySpendingTrendBarChart: React.FC<DailyTrendProps> = ({
                     width={barWidth}
                     height={pendingH}
                     rx={Math.min(4, barWidth / 2)}
-                    fill="#FF9F0A"
+                    fill="#F59E0B"
                     style={{ opacity: isHovered ? 1 : 0.88 }}
                     className="transition-all duration-150"
                   />

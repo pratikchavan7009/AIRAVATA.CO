@@ -7,6 +7,28 @@
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+:root {
+  --ron-canvas-bg: #EFEFED;
+  --ron-header-bg: #FFFFFF;
+  --ron-text-primary: #121614;
+  --ron-text-muted: #5F6964;
+  --ron-border-hairline: rgba(18, 22, 20, 0.08);
+  --ron-emerald: #17805A;
+  --ron-amber: #B45309;
+  --ron-crimson: #C82829;
+}
+
+html.dark {
+  --ron-canvas-bg: #050706;
+  --ron-header-bg: #050706;
+  --ron-text-primary: #F3F5F4;
+  --ron-text-muted: #8B9490;
+  --ron-border-hairline: rgba(255, 255, 255, 0.10);
+  --ron-emerald: #34D399;
+  --ron-amber: #FBBF24;
+  --ron-crimson: #FB7185;
+}
+
 @layer base {
   html,
   body {
@@ -14,14 +36,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    color: #1D1D1F;
-    background-color: #F5F5F7;
+    color: var(--ron-text-primary);
+    background-color: #EFEFED;
   }
 
   html.dark,
   .dark body {
-    color: #F5F5F7;
-    background-color: #000000;
+    color: var(--ron-text-primary);
+    background-color: #050706;
     color-scheme: dark;
   }
 
@@ -35,7 +57,270 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Apple 60fps GPU-accelerated animations */
+/* ============================================================================
+   RonDesignLab-Inspired "Architectural Telemetry & Smoky Glass" Material Kit
+   ============================================================================ */
+
+/* Atmospheric Canvas Background (applied below the solid iPad-safe top bar) */
+.ron-canvas {
+  background-color: #EFEFED;
+  background-image:
+    radial-gradient(ellipse 68% 50% at 8% 0%, rgba(164, 178, 171, 0.28) 0%, rgba(239, 239, 237, 0) 64%),
+    radial-gradient(ellipse 56% 46% at 94% 96%, rgba(189, 180, 162, 0.22) 0%, rgba(239, 239, 237, 0) 62%),
+    linear-gradient(to right, rgba(18, 22, 20, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 22, 20, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+}
+
+.dark .ron-canvas {
+  background-color: #050706;
+  background-image:
+    radial-gradient(ellipse 64% 52% at 10% 0%, rgba(26, 74, 58, 0.22) 0%, rgba(5, 7, 6, 0) 66%),
+    radial-gradient(ellipse 54% 48% at 92% 94%, rgba(120, 96, 62, 0.10) 0%, rgba(5, 7, 6, 0) 62%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+}
+
+/* Tier 1: Smoky Glass Card with Specular Rim Highlight */
+.ron-glass-card {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 42px rgba(15, 23, 20, 0.06);
+  transition:
+    border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ron-glass-card:hover {
+  border-color: rgba(0, 0, 0, 0.14);
+}
+
+.dark .ron-glass-card {
+  background: linear-gradient(155deg, rgba(28, 34, 31, 0.68) 0%, rgba(13, 16, 15, 0.78) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.dark .ron-glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Tier 2: High-Contrast Data Surface for Dense Numeric Tables */
+.ron-table-surface {
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 30px rgba(15, 23, 20, 0.04);
+}
+
+.dark .ron-table-surface {
+  background: rgba(10, 12, 11, 0.88);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* Typography & Telemetry Key-Value Rows */
+.ron-heading {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.ron-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid rgba(18, 22, 20, 0.06);
+}
+
+.dark .ron-kv-row {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.ron-kv-row:last-child {
+  border-bottom: none;
+}
+
+.ron-kv-label {
+  font-size: 13px;
+  font-weight: 300;
+  color: #5F6964;
+}
+
+.dark .ron-kv-label {
+  color: #8B9490;
+}
+
+.ron-kv-value {
+  font-size: 14px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: #121614;
+  text-align: right;
+}
+
+.dark .ron-kv-value {
+  color: #F3F5F4;
+}
+
+/* Tinted Translucent Status Pills */
+.ron-pill-emerald,
+.ron-pill-amber,
+.ron-pill-crimson,
+.ron-pill-neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  padding: 0.25rem 0.75rem;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.ron-pill-emerald {
+  background: rgba(16, 130, 88, 0.10);
+  border: 1px solid rgba(16, 130, 88, 0.24);
+  color: #0F6B48;
+}
+
+.dark .ron-pill-emerald {
+  background: rgba(48, 209, 136, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.30);
+  color: #6EE7B7;
+}
+
+.ron-pill-amber {
+  background: rgba(180, 83, 9, 0.10);
+  border: 1px solid rgba(180, 83, 9, 0.24);
+  color: #9A4A0A;
+}
+
+.dark .ron-pill-amber {
+  background: rgba(251, 191, 36, 0.13);
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  color: #FCD34D;
+}
+
+.ron-pill-crimson {
+  background: rgba(200, 40, 41, 0.10);
+  border: 1px solid rgba(200, 40, 41, 0.24);
+  color: #B42324;
+}
+
+.dark .ron-pill-crimson {
+  background: rgba(244, 63, 94, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.30);
+  color: #FDA4AF;
+}
+
+.ron-pill-neutral {
+  background: rgba(18, 22, 20, 0.05);
+  border: 1px solid rgba(18, 22, 20, 0.11);
+  color: #3D4541;
+}
+
+.dark .ron-pill-neutral {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #D2D9D5;
+}
+
+/* Circular Glass Controls */
+.ron-icon-btn {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(18, 22, 20, 0.05);
+  border: 1px solid rgba(18, 22, 20, 0.10);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  color: rgba(18, 22, 20, 0.84);
+  transition:
+    background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ron-icon-btn:hover {
+  background: rgba(18, 22, 20, 0.10);
+  border-color: rgba(18, 22, 20, 0.18);
+  color: #121614;
+}
+
+.ron-icon-btn:active {
+  transform: scale(0.95);
+}
+
+.dark .ron-icon-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.dark .ron-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #FFFFFF;
+}
+
+.ron-icon-btn-active {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #121614;
+  border: 1px solid #121614;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(18, 22, 20, 0.22);
+  transition:
+    background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ron-icon-btn-active:active {
+  transform: scale(0.95);
+}
+
+.dark .ron-icon-btn-active {
+  background: #FFFFFF;
+  border: 1px solid #FFFFFF;
+  color: #050706;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.16);
+}
+
+/* 60fps GPU-accelerated animations */
 @keyframes appleFadeUp {
   0% {
     opacity: 0;
@@ -80,6 +365,34 @@
   }
 }
 
+@keyframes ronUnlockOut {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes ronScanSweep {
+  0% {
+    transform: translate3d(0, -10%, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.65;
+  }
+  82% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(0, 110%, 0);
+    opacity: 0;
+  }
+}
+
 .apple-fade-up {
   animation: appleFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
@@ -96,11 +409,21 @@
   animation: appleToastEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+.ron-unlock-exit {
+  animation: ronUnlockOut 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ron-scan-sweep {
+  animation: ronScanSweep 5.5s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apple-fade-up,
   .apple-modal-enter,
   .apple-drawer-enter,
-  .apple-toast-enter {
+  .apple-toast-enter,
+  .ron-unlock-exit,
+  .ron-scan-sweep {
     animation: none !important;
     transition: none !important;
   }
@@ -115,8 +438,11 @@
   html,
   body,
   .dark,
-  .dark body {
+  .dark body,
+  .ron-canvas,
+  .dark .ron-canvas {
     background: #ffffff !important;
+    background-image: none !important;
     color: #000000 !important;
     color-scheme: light !important;
     -webkit-print-color-adjust: exact;

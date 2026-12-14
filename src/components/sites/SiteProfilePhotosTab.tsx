@@ -266,7 +266,7 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
   }, [photos]);
 
   const inputClass =
-    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.1] bg-black/[0.025] px-3.5 text-xs text-[#1D1D1F] placeholder:text-[#6E6E73]/70 focus:border-[#1D1D1F] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#0A0A0C] dark:text-[#F5F5F7] dark:focus:border-white/50 dark:focus:bg-[#141416]';
+    'mt-1.5 h-10 w-full rounded-xl border border-black/[0.09] bg-black/[0.03] px-3.5 text-xs text-[#121614] placeholder:text-[#5F6964]/70 focus:border-[#121614] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F3F5F4] dark:focus:border-white/40 dark:focus:bg-[#131816]';
 
   const renderPhotoCard = (photo: SitePhotoMeta) => {
     const idx = filteredPhotos.findIndex((p) => p.id === photo.id);
@@ -274,7 +274,7 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
       <div
         key={photo.id}
         data-testid={`vault-photo-card-${photo.id}`}
-        className="group overflow-hidden rounded-2xl border border-black/[0.07] bg-white/90 shadow-[0_2px_14px_rgba(0,0,0,0.03)] transition-all hover:border-black/[0.18] dark:border-white/[0.09] dark:bg-[#141416]/90 dark:hover:border-white/[0.2]"
+        className="ron-glass-card group overflow-hidden rounded-[24px]"
       >
         <button
           type="button"
@@ -363,13 +363,13 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
   return (
     <div className="space-y-5" data-testid="site-photos-tab">
       {/* Toolbar */}
-      <section className="rounded-3xl border border-black/[0.06] bg-white/90 p-5 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80">
+      <section className="ron-glass-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
+            <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-[#5F6964] dark:text-[#8B9490]">
               Offline IndexedDB Media Vault · {site.code}
             </p>
-            <h3 className="mt-0.5 text-base font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7]">
+            <h3 className="ron-heading mt-0.5 text-lg font-light tracking-tight text-[#121614] dark:text-[#F3F5F4]">
               Site Progress Photos ({photos.length})
             </h3>
           </div>
@@ -379,10 +379,10 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
               type="button"
               onClick={() => setGroupByDate((v) => !v)}
               aria-pressed={groupByDate}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-all ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-all ${
                 groupByDate
-                  ? 'border border-[#1D1D1F] bg-[#1D1D1F]/10 text-[#1D1D1F] dark:border-white/30 dark:bg-white/15 dark:text-[#F5F5F7]'
-                  : 'border border-black/[0.08] bg-black/[0.03] text-[#6E6E73] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#86868B]'
+                  ? 'border border-[#121614]/25 bg-black/[0.06] text-[#121614] dark:border-white/25 dark:bg-white/[0.12] dark:text-[#F3F5F4]'
+                  : 'border border-black/[0.08] bg-black/[0.03] text-[#5F6964] dark:border-white/[0.1] dark:bg-white/[0.05] dark:text-[#8B9490]'
               }`}
             >
               {groupByDate ? <Calendar className="h-3.5 w-3.5" /> : <Grid className="h-3.5 w-3.5" />}
@@ -393,7 +393,7 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
               type="button"
               data-testid="upload-site-photos-btn"
               onClick={() => setUploadOpen(true)}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#121614] px-4 text-xs font-medium text-white shadow-sm transition-all hover:bg-black active:scale-[0.97] dark:bg-white dark:text-[#050706] dark:hover:bg-[#E6ECE9]"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Upload Photos</span>
@@ -501,14 +501,14 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
       {/* UPLOAD PHOTOS MODAL */}
       {uploadOpen && (
         <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
           role="dialog"
           aria-modal="true"
           aria-label="Upload Site Progress Photos"
         >
           <form
             onSubmit={handleSaveUpload}
-            className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#141416]/95"
+            className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#101412]/95"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div className="flex items-center gap-3">

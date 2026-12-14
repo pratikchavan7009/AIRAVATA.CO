@@ -21,12 +21,17 @@ export interface WheelNumberInputProps {
 function getStepPrecision(step: number): number {
   const s = String(step);
   const idx = s.indexOf('.');
-  return idx === -1 ? 0 : s.length - idx - 1;
+  return idx === -1 ? 0 : Math.min(2, s.length - idx - 1);
 }
 
 function clampAndSnap(val: number, min: number, max: number, precision: number): number {
-  const clamped = Math.min(max, Math.max(min, val));
-  return Number(clamped.toFixed(precision));
+  const safeVal = Number.isFinite(val) ? val : 0;
+  const clamped = Math.min(max, Math.max(min, safeVal));
+  const dec = Math.min(2, Math.max(0, precision));
+  const factor = Math.pow(10, dec);
+  const rounded = Math.round((clamped + Number.EPSILON) * factor) / factor;
+  // Normalize -0 to 0
+  return Object.is(rounded, -0) ? 0 : Number(rounded.toFixed(dec));
 }
 
 export function WheelNumberInput({
@@ -183,32 +188,38 @@ export function WheelNumberInput({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    dirtyRef.current = true;
-    setDraft(raw);
-    if (raw.trim() === '' || raw === '-' || raw === '.') {
+    // Allow clearing completely, optional leading minus (when min < 0), and intermediate decimals like ".", "1.", "0.0"
+    if (raw !== '' && !/^-?\d*\.?\d*$/.test(raw)) {
       return;
     }
-    const parsed = Number(raw);
-    if (Number.isFinite(parsed)) {
-      const next = clampAndSnap(parsed, min, max, Math.max(precision, 2));
+    if (min >= 0 && raw.includes('-')) {
+      return;
+    }
+    dirtyRef.current = true;
+    setDraft(raw);
+
+    const trimmed = raw.trim();
+    if (trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.') {
+      return;
+    }
+    const parsed = Number(trimmed);
+    if (Number.isFinite(parsed) && parsed >= min && parsed <= max) {
+      const next = clampAndSnap(parsed, min, max, 2);
       latestValRef.current = next;
       lastPropValueRef.current = next;
       onChange(next);
     }
   };
 
-  const handleBlur = () => {
-    isFocusedRef.current = false;
-    if (!dirtyRef.current) {
-      const synced = Number.isFinite(latestValRef.current) ? latestValRef.current : 0;
-      setDraft(String(synced));
-      return;
-    }
+  const commitDraft = useCallback(() => {
     dirtyRef.current = false;
     const trimmed = draft.trim();
-    const parsed = trimmed === '' ? NaN : Number(trimmed);
+    const parsed =
+      trimmed === '' || trimmed === '-' || trimmed === '.' || trimmed === '-.'
+        ? NaN
+        : Number(trimmed);
     const next = Number.isFinite(parsed)
-      ? clampAndSnap(parsed, min, max, Math.max(precision, 2))
+      ? clampAndSnap(parsed, min, max, 2)
       : clampAndSnap(0, min, max, precision);
     latestValRef.current = next;
     lastPropValueRef.current = next;
@@ -216,6 +227,18 @@ export function WheelNumberInput({
     if (next !== value) {
       onChange(next);
     }
+  }, [draft, min, max, precision, value, onChange]);
+
+  const handleBlur = () => {
+    isFocusedRef.current = false;
+    if (!dirtyRef.current) {
+      const synced = Number.isFinite(latestValRef.current)
+        ? clampAndSnap(latestValRef.current, min, max, 2)
+        : 0;
+      setDraft(String(synced));
+      return;
+    }
+    commitDraft();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -225,6 +248,17 @@ export function WheelNumberInput({
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       applyDelta(-1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      commitDraft();
+      e.currentTarget.blur();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      dirtyRef.current = false;
+      const synced = Number.isFinite(value) ? clampAndSnap(value, min, max, 2) : 0;
+      latestValRef.current = synced;
+      setDraft(String(synced));
+      e.currentTarget.blur();
     }
   };
 

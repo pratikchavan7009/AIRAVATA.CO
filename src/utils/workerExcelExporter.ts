@@ -1,4 +1,9 @@
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
+import {
+  createWorkbook,
+  safeAddWorksheet,
+  workbookToUint8Array,
+} from './excelClient.ts';
 import type { ProjectSettings } from '../types/billing.ts';
 import type {
   PaymentMode,
@@ -110,8 +115,8 @@ export async function buildMasterPayrollWorkbookBuffer(
   monthKey: string,
   settings: ProjectSettings,
   options?: { includeArchived?: boolean }
-): Promise<Buffer> {
-  const wb = new ExcelJS.Workbook();
+): Promise<Uint8Array> {
+  const wb = createWorkbook();
   wb.creator = settings.contractorName || 'Airavata Business Suite';
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
@@ -132,15 +137,15 @@ export async function buildMasterPayrollWorkbookBuffer(
   );
 
   // Build Tab 1, Tab 2, Tab 3 in order so tab order in Excel matches specification
-  const wsSummary = wb.addWorksheet('PAYMENT SUMMARY', {
+  const wsSummary = safeAddWorksheet(wb, 'PAYMENT SUMMARY', {
     views: [{ state: 'frozen', xSplit: 2, ySplit: 5 }],
     pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
-  const wsAttendance = wb.addWorksheet('ATTENDANCE REGISTER', {
+  const wsAttendance = safeAddWorksheet(wb, 'ATTENDANCE REGISTER', {
     views: [{ state: 'frozen', xSplit: 3, ySplit: 5 }],
     pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
-  const wsLog = wb.addWorksheet('ADVANCE & PAYOUT LOG', {
+  const wsLog = safeAddWorksheet(wb, 'ADVANCE & PAYOUT LOG', {
     views: [{ state: 'frozen', xSplit: 0, ySplit: 5 }],
     pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
@@ -756,8 +761,7 @@ export async function buildMasterPayrollWorkbookBuffer(
     { width: 18 },
   ];
 
-  const out = await wb.xlsx.writeBuffer();
-  return Buffer.from(out);
+  return workbookToUint8Array(wb);
 }
 
 /**
@@ -771,8 +775,8 @@ export async function buildWorkerMonthlyWorkbookBuffer(
   data: WorkforceData,
   monthKey: string,
   settings: ProjectSettings
-): Promise<Buffer> {
-  const wb = new ExcelJS.Workbook();
+): Promise<Uint8Array> {
+  const wb = createWorkbook();
   wb.creator = settings.contractorName || 'Airavata Business Suite';
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
@@ -790,11 +794,11 @@ export async function buildWorkerMonthlyWorkbookBuffer(
     data.settlements
   );
 
-  const wsSheet = wb.addWorksheet('MONTHLY SHEET', {
+  const wsSheet = safeAddWorksheet(wb, 'MONTHLY SHEET', {
     views: [{ state: 'frozen', xSplit: 0, ySplit: 8 }],
     pageSetup: { orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
-  const wsPayouts = wb.addWorksheet('PAYOUTS & ADVANCES', {
+  const wsPayouts = safeAddWorksheet(wb, 'PAYOUTS & ADVANCES', {
     views: [{ state: 'frozen', xSplit: 0, ySplit: 5 }],
     pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
   });
@@ -1142,8 +1146,7 @@ export async function buildWorkerMonthlyWorkbookBuffer(
     { width: 12 },
   ];
 
-  const out = await wb.xlsx.writeBuffer();
-  return Buffer.from(out);
+  return workbookToUint8Array(wb);
 }
 
 export interface SalarySlipExcelParams {
@@ -1165,7 +1168,7 @@ export interface SalarySlipExcelParams {
  */
 export async function buildSalarySlipWorkbookBuffer(
   params: SalarySlipExcelParams
-): Promise<Buffer> {
+): Promise<Uint8Array> {
   const {
     worker,
     monthKey,
@@ -1180,7 +1183,7 @@ export async function buildSalarySlipWorkbookBuffer(
     allowAlreadyPaid,
   } = params;
 
-  const wb = new ExcelJS.Workbook();
+  const wb = createWorkbook();
   wb.creator = settings.contractorName || 'Airavata Business Suite';
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
@@ -1199,7 +1202,7 @@ export async function buildSalarySlipWorkbookBuffer(
     { allowAlreadyPaid: Boolean(allowAlreadyPaid) }
   );
 
-  const ws = wb.addWorksheet('SALARY SLIP', {
+  const ws = safeAddWorksheet(wb, 'SALARY SLIP', {
     pageSetup: { orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 1 },
   });
 
@@ -1427,6 +1430,5 @@ export async function buildSalarySlipWorkbookBuffer(
     { width: 16 },
   ];
 
-  const out = await wb.xlsx.writeBuffer();
-  return Buffer.from(out);
+  return workbookToUint8Array(wb);
 }

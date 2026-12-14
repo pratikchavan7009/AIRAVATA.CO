@@ -71,6 +71,8 @@ export interface PettyCashEntry {
   id: string;
   /** YYYY-MM-DD */
   date: string;
+  /** Linked SiteProfile.id for multi-site ERP */
+  siteId?: string;
   siteName: string;
   type: 'CASH_IN' | 'CASH_RETURN';
   amount: number;

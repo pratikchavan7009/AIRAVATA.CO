@@ -1,4 +1,9 @@
-import ExcelJS from 'exceljs';
+import type ExcelJS from 'exceljs';
+import {
+  createWorkbook,
+  safeAddWorksheet,
+  workbookToUint8Array,
+} from '../utils/excelClient.ts';
 import type {
   BOQItem,
   BillingSummary,
@@ -123,7 +128,7 @@ function buildMeasurementSheet(
   summary: BillingSummary,
   tracking: SheetTracking
 ) {
-  const ws = wb.addWorksheet('MEASUREMENT SHEET', {
+  const ws = safeAddWorksheet(wb, 'MEASUREMENT SHEET', {
     pageSetup: {
       orientation: 'landscape',
       fitToPage: true,
@@ -419,7 +424,7 @@ function buildCumulativeSheet(
   summary: BillingSummary,
   tracking: SheetTracking
 ) {
-  const ws = wb.addWorksheet('CUMULATIVE', {
+  const ws = safeAddWorksheet(wb, 'CUMULATIVE', {
     pageSetup: {
       orientation: 'landscape',
       fitToPage: true,
@@ -768,7 +773,7 @@ function buildAbstractSheet(
   summary: BillingSummary,
   tracking: SheetTracking
 ) {
-  const ws = wb.addWorksheet('Abstract', {
+  const ws = safeAddWorksheet(wb, 'Abstract', {
     pageSetup: {
       orientation: 'landscape',
       fitToPage: true,
@@ -1035,7 +1040,7 @@ function buildTaxInvoiceSheet(
   tracking: SheetTracking,
   showZeroQtyItems: boolean
 ) {
-  const ws = wb.addWorksheet(sheetName, {
+  const ws = safeAddWorksheet(wb, sheetName, {
     pageSetup: {
       orientation: 'landscape',
       fitToPage: true,
@@ -1442,7 +1447,7 @@ export async function buildLinkedBillingWorkbookBuffer(
     includeBbs?: boolean;
     bbs?: BbsDocument;
   }
-): Promise<Buffer> {
+): Promise<Uint8Array> {
   const bbsEnabled = Boolean(options.includeBbs && options.bbs);
   const linkedItem =
     bbsEnabled && options.bbs?.linkedBoqItemId
@@ -1462,7 +1467,7 @@ export async function buildLinkedBillingWorkbookBuffer(
       : undefined
   );
 
-  const wb = new ExcelJS.Workbook();
+  const wb = createWorkbook();
   wb.creator = 'Airavata Billing Agent';
   wb.created = new Date();
   wb.calcProperties.fullCalcOnLoad = true;
@@ -1501,6 +1506,5 @@ export async function buildLinkedBillingWorkbookBuffer(
     appendBbsSheetsToWorkbook(wb, settings, options.bbs, linkedItem?.rate);
   }
 
-  const arrayBuffer = await wb.xlsx.writeBuffer();
-  return Buffer.from(arrayBuffer);
+  return workbookToUint8Array(wb);
 }

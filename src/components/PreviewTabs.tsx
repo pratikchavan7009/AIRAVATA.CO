@@ -132,9 +132,9 @@ export const PreviewTabs: React.FC<Props> = ({
   };
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-3xl border border-black/[0.06] bg-white/90 shadow-[0_2px_20px_rgba(0,0,0,0.04)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] print:rounded-none print:border-0 print:bg-white print:shadow-none">
-      {/* 4-Column Apple KPI Summary Strip */}
-      <div className="no-print grid grid-cols-2 divide-x divide-y divide-black/[0.06] border-b border-black/[0.06] bg-black/[0.015] dark:divide-white/[0.08] dark:border-white/[0.08] dark:bg-white/[0.02] sm:grid-cols-4 sm:divide-y-0">
+    <section className="ron-table-surface flex flex-col overflow-hidden print:rounded-none print:border-0 print:bg-white print:shadow-none">
+      {/* 4-Column Telemetry KPI Summary Strip */}
+      <div className="no-print grid grid-cols-2 divide-x divide-y divide-black/[0.06] border-b border-black/[0.06] bg-black/[0.015] dark:divide-white/[0.07] dark:border-white/[0.07] dark:bg-white/[0.02] sm:grid-cols-4 sm:divide-y-0">
         <SummaryCell
           label="Work Order Value"
           value={`₹ ${formatINR(summary.woSubtotal)}`}
@@ -538,22 +538,22 @@ const SummaryCell: React.FC<{
 }> = ({ label, value, sub, highlight }) => (
   <div
     className={`px-4 py-3.5 transition-colors ${
-      highlight ? 'bg-[#30D158]/[0.07] dark:bg-[#30D158]/[0.09]' : ''
+      highlight ? 'bg-[#108258]/[0.07] dark:bg-[#34D399]/[0.09]' : ''
     }`}
   >
-    <div className="text-[10.5px] font-medium tracking-[0.04em] uppercase leading-tight text-[#6E6E73] dark:text-[#86868B]">
+    <div className="font-mono text-[10px] font-semibold tracking-[0.08em] uppercase leading-tight text-[#66706A] dark:text-white/50">
       {label}
     </div>
     <div
-      className={`mt-1 text-base font-semibold tracking-tight tabular-nums ${
+      className={`ron-heading mt-1 text-base font-medium tabular-nums ${
         highlight
-          ? 'text-[#15803D] dark:text-[#30D158]'
-          : 'text-[#1D1D1F] dark:text-[#F5F5F7]'
+          ? 'text-[#0F6B48] dark:text-[#34D399]'
+          : 'text-[#121614] dark:text-[#F4F6F5]'
       }`}
     >
       {value}
     </div>
-    <div className="mt-0.5 font-mono text-[10.5px] leading-snug text-[#6E6E73] dark:text-[#86868B] tabular-nums break-words">
+    <div className="mt-0.5 font-mono text-[10.5px] leading-snug text-[#66706A] dark:text-white/45 tabular-nums break-words">
       {sub}
     </div>
   </div>
@@ -563,11 +563,11 @@ const SheetHeaderBlock: React.FC<{ title: string; settings: ProjectSettings }> =
   title,
   settings,
 }) => (
-  <div className="mb-4 overflow-hidden rounded-2xl border border-black/[0.08] text-xs dark:border-white/[0.10]">
-    <div className="bg-[#1D1D1F] px-4 py-2.5 text-center text-xs font-semibold tracking-[0.06em] uppercase text-white dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:border-b dark:border-white/[0.08]">
+  <div className="mb-4 overflow-hidden rounded-[20px] border border-black/[0.07] text-xs dark:border-white/[0.08]">
+    <div className="bg-[#121614] px-4 py-2.5 text-center font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-white dark:border-b dark:border-white/[0.07] dark:bg-white/[0.06] dark:text-[#F4F6F5]">
       {title}
     </div>
-    <div className="grid grid-cols-1 divide-y divide-black/[0.06] bg-black/[0.015] dark:divide-white/[0.08] dark:bg-[#0A0A0C] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+    <div className="grid grid-cols-1 divide-y divide-black/[0.06] bg-black/[0.015] dark:divide-white/[0.07] dark:bg-white/[0.02] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
       <div className="space-y-1 p-3.5">
         <div>
           <span className="font-semibold text-[#6E6E73] dark:text-[#86868B]">
@@ -649,37 +649,37 @@ const MeasurementPreview: React.FC<{
       <table className="w-full min-w-[760px] border-collapse text-xs">
         <thead>
           <tr className="bg-[#1D1D1F] text-white dark:bg-[#161618] dark:text-[#F5F5F7]">
-            <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-white/[0.08]">
               SR.NO.
             </th>
-            <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-white/[0.08]">
               ITEM DESCRIPTION
             </th>
-            <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-white/[0.08]">
               LOCATION
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-white/[0.08]">
               TOWER/BLOCK
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-white/[0.08]">
               UNIT
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               NOS/AREA
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               HEIGHT/BREADTH
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               LENGTH
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               QUANTITY
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               PREVIOUS QTY
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               CURRENT BILL QTY
             </th>
           </tr>
@@ -707,13 +707,13 @@ const MeasurementPreview: React.FC<{
                       className={
                         item.isBbsLinked
                           ? 'bg-blue-50/30 hover:bg-blue-50/60 dark:bg-[#050C18] dark:hover:bg-[#0A172B]'
-                          : 'hover:bg-slate-50 dark:bg-[#000000] dark:hover:bg-[#111111]'
+                          : 'hover:bg-black/[0.025] dark:bg-transparent dark:hover:bg-white/[0.03]'
                       }
                     >
-                      <td className="border border-slate-300 px-2 py-2 text-center font-mono font-medium dark:border-[#222222] dark:text-[#F8FAFC]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-center font-mono font-medium dark:border-white/[0.07] dark:text-[#F8FAFC]">
                         {idx === 0 ? item.srNo : ''}
                       </td>
-                      <td className="border border-slate-300 px-2.5 py-2 text-slate-900 dark:border-[#222222] dark:text-[#F8FAFC]">
+                      <td className="border border-black/[0.08] px-2.5 py-2 text-slate-900 dark:border-white/[0.07] dark:text-[#F8FAFC]">
                         {idx === 0 ? (
                           <div className="space-y-1">
                             <div>{item.description}</div>
@@ -733,7 +733,7 @@ const MeasurementPreview: React.FC<{
                           ''
                         )}
                       </td>
-                      <td className="border border-slate-300 px-2.5 py-2 text-slate-700 dark:border-[#222222] dark:text-[#CBD5E1]">
+                      <td className="border border-black/[0.08] px-2.5 py-2 text-slate-700 dark:border-white/[0.07] dark:text-[#CBD5E1]">
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <span>{m.location}</span>
                           {m.formulaMode === 'BBS_LINK' && onOpenBbs && (
@@ -748,48 +748,48 @@ const MeasurementPreview: React.FC<{
                           )}
                         </div>
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-center text-slate-700 dark:border-[#222222] dark:text-[#94A3B8]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-center text-slate-700 dark:border-white/[0.07] dark:text-[#94A3B8]">
                         {m.block}
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-center font-mono text-slate-700 dark:border-[#222222] dark:text-[#94A3B8]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-center font-mono text-slate-700 dark:border-white/[0.07] dark:text-[#94A3B8]">
                         {idx === 0 || item.isBbsLinked ? item.unit : ''}
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                         {m.nosOrArea !== null ? formatINR(m.nosOrArea) : ''}
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                         {m.heightOrBreadth !== null
                           ? formatINR(m.heightOrBreadth)
                           : ''}
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                         {m.length !== null ? formatINR(m.length) : ''}
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-right font-mono font-medium text-slate-900 tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-right font-mono font-medium text-slate-900 tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                         {fmtQty(m.computedQty)}
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+                      <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                         {idx === 0 ? fmtQty(item.previousQty) : ''}
                       </td>
-                      <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]" />
+                      <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]" />
                     </tr>
                   ))}
 
                   <tr className="bg-slate-100 font-semibold text-slate-800 dark:bg-[#121212] dark:text-[#F8FAFC]">
                     <td
                       colSpan={8}
-                      className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+                      className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
                     >
                       {item.isBbsLinked
                         ? `Total Executed Steel Qty (${item.unit})`
                         : 'Total Executed Qty'}
                     </td>
-                    <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                    <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                       {fmtQty(item.totalExecutedQty)}
                     </td>
                     <td
                       colSpan={2}
-                      className="border border-slate-300 dark:border-[#222222]"
+                      className="border border-black/[0.07] dark:border-white/[0.07]"
                     />
                   </tr>
 
@@ -799,16 +799,16 @@ const MeasurementPreview: React.FC<{
                     <tr className="bg-slate-100 font-semibold text-slate-800 dark:bg-[#121212] dark:text-[#F8FAFC]">
                       <td
                         colSpan={8}
-                        className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+                        className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
                       >
                         Add Extra @ {item.extraPercent}%
                       </td>
-                      <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                      <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                         {formatINR(item.adjustedExecutedQty)}
                       </td>
                       <td
                         colSpan={2}
-                        className="border border-slate-300 dark:border-[#222222]"
+                        className="border border-black/[0.07] dark:border-white/[0.07]"
                       />
                     </tr>
                   ) : null}
@@ -816,19 +816,19 @@ const MeasurementPreview: React.FC<{
                   <tr className="bg-blue-50 font-semibold text-blue-950 dark:bg-[#0B1E38] dark:text-[#93C5FD]">
                     <td
                       colSpan={8}
-                      className="border border-slate-300 px-2.5 py-2 text-right dark:border-[#222222]"
+                      className="border border-black/[0.08] px-2.5 py-2 text-right dark:border-white/[0.07]"
                     >
                       {item.isBbsLinked
                         ? `Net Current Bill Qty (${item.unit})`
                         : 'Net Current Bill Qty'}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
                       {fmtQty(item.currentQty)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
                       {fmtQty(item.previousQty)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
                       {fmtQty(item.currentQty)}
                     </td>
                   </tr>
@@ -848,85 +848,85 @@ const CumulativePreview: React.FC<{
 }> = ({ settings, summary }) => (
   <div>
     <SheetHeaderBlock title="CUMULATIVE BILLING STATEMENT" settings={settings} />
-    <div className="overflow-x-auto border border-slate-300 dark:border-[#2A2A2A]">
+    <div className="overflow-x-auto rounded-2xl border border-black/[0.08] dark:border-white/[0.08]">
       <table className="w-full min-w-[1040px] border-collapse text-xs">
         <thead>
           <tr className="bg-[#1D1D1F] text-white dark:bg-[#161618] dark:text-[#F5F5F7]">
             <th
               rowSpan={2}
-              className="border border-slate-700 px-2 py-2 font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2 py-2 font-semibold dark:border-white/[0.08]"
             >
               SR.NO.
             </th>
             <th
               rowSpan={2}
-              className="border border-slate-700 px-2.5 py-2 text-left font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2.5 py-2 text-left font-semibold dark:border-white/[0.08]"
             >
               ITEM DESCRIPTION
             </th>
             <th
               rowSpan={2}
-              className="border border-slate-700 px-2 py-2 font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2 py-2 font-semibold dark:border-white/[0.08]"
             >
               UOM
             </th>
             <th
               colSpan={3}
-              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-white/[0.08]"
             >
               WO VALUE
             </th>
             <th
               colSpan={2}
-              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-white/[0.08]"
             >
               PREVIOUS CERTIFIED
             </th>
             <th
               colSpan={2}
-              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-white/[0.08]"
             >
               THIS BILL CERTIFIED
             </th>
             <th
               colSpan={2}
-              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2 py-1.5 font-semibold dark:border-white/[0.08]"
             >
               CUMULATIVE WORKDONE
             </th>
             <th
               rowSpan={2}
-              className="border border-slate-700 px-2 py-2 font-semibold dark:border-[#2A2A2A]"
+              className="border border-slate-700 px-2 py-2 font-semibold dark:border-white/[0.08]"
             >
               Remarks
             </th>
           </tr>
           <tr className="bg-slate-800 text-slate-100 dark:bg-[#1A1A1A] dark:text-[#CBD5E1]">
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Qty
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Rate
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Amount
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Prev Qty
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Prev Amt
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Current Qty
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Current Amt
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Cuml Qty
             </th>
-            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-1.5 text-right font-medium dark:border-white/[0.08]">
               Cuml Amt
             </th>
           </tr>
@@ -935,45 +935,45 @@ const CumulativePreview: React.FC<{
           {summary.items.map((item) => (
             <tr
               key={item.id}
-              className="hover:bg-slate-50 dark:bg-[#000000] dark:hover:bg-[#111111]"
+              className="hover:bg-black/[0.025] dark:bg-transparent dark:hover:bg-white/[0.03]"
             >
-              <td className="border border-slate-300 px-2 py-2 text-center font-mono dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-center font-mono dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {item.srNo}
               </td>
-              <td className="border border-slate-300 px-2.5 py-2 text-slate-900 dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2.5 py-2 text-slate-900 dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {item.description}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-center font-mono dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-center font-mono dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {item.unit}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.woQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.rate)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono font-medium tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono font-medium tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.woAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {formatINR(item.previousQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {formatINR(item.previousAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-[#222222] dark:text-blue-400">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-white/[0.07] dark:text-blue-400">
                 {formatINR(item.currentQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-[#222222] dark:text-blue-400">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-white/[0.07] dark:text-blue-400">
                 {formatINR(item.currentAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.cumulativeQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono font-medium tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono font-medium tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.cumulativeAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-slate-600 dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-slate-600 dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {item.remarks || ''}
               </td>
             </tr>
@@ -982,107 +982,107 @@ const CumulativePreview: React.FC<{
           <tr className="bg-slate-100 font-semibold dark:bg-[#121212] dark:text-[#F8FAFC]">
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-2 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-2 text-right dark:border-white/[0.07]"
             >
               Subtotal
             </td>
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woSubtotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevSubtotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currSubtotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlSubtotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
           <tr className="bg-slate-50 font-medium dark:bg-[#0A0A0A] dark:text-[#CBD5E1]">
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
             >
               Add CGST @ {settings.cgstPercent}%
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woCgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevCgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currCgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlCgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
           <tr className="bg-slate-50 font-medium dark:bg-[#0A0A0A] dark:text-[#CBD5E1]">
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
             >
               Add SGST @ {settings.sgstPercent}%
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woSgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevSgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currSgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlSgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
           <tr
             className={
               summary.deductionsEnabled
                 ? 'bg-blue-50 font-semibold text-blue-950 dark:bg-[#0B1E38] dark:text-[#93C5FD]'
-                : 'bg-emerald-50 font-bold text-emerald-950 dark:bg-[#052E16] dark:text-[#6EE7B7]'
+                : 'bg-[#108258]/[0.09] font-bold text-[#0F6B48] dark:bg-[#34D399]/[0.12] dark:text-[#6EE7B7]'
             }
           >
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-2.5 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-2.5 text-right dark:border-white/[0.07]"
             >
               Total Amount
             </td>
-            <td className="border border-slate-300 px-2 py-2.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woTotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevTotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currTotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlTotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
           {summary.deductionsEnabled && (
@@ -1091,24 +1091,24 @@ const CumulativePreview: React.FC<{
                 <tr className="bg-amber-50/50 font-medium text-amber-900 dark:bg-[#120C04] dark:text-amber-300">
                   <td
                     colSpan={5}
-                    className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+                    className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
                   >
                     Less: Retention Money @ {summary.retentionPercent}%
                   </td>
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                     - {formatINR(summary.prevRetention)}
                   </td>
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                     - {formatINR(summary.currRetention)}
                   </td>
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                     - {formatINR(summary.cumlRetention)}
                   </td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-[10px] text-amber-800/80 dark:border-[#222222] dark:text-amber-400/80">
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-[10px] text-amber-800/80 dark:border-white/[0.07] dark:text-amber-400/80">
                     {summary.retentionBase === 'GROSS' ? 'On Gross' : 'On Basic'}
                   </td>
                 </tr>
@@ -1118,50 +1118,50 @@ const CumulativePreview: React.FC<{
                 <tr className="bg-rose-50/50 font-medium text-rose-900 dark:bg-[#14070A] dark:text-rose-300">
                   <td
                     colSpan={5}
-                    className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+                    className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
                   >
                     Less: TDS @ {summary.tdsPercent}% (u/s 393(1) / 194C)
                   </td>
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                     - {formatINR(summary.prevTds)}
                   </td>
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                     - {formatINR(summary.currTds)}
                   </td>
-                  <td className="border border-slate-300 dark:border-[#222222]" />
-                  <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                  <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                     - {formatINR(summary.cumlTds)}
                   </td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-[10px] text-rose-800/80 dark:border-[#222222] dark:text-rose-400/80">
+                  <td className="border border-black/[0.08] px-2 py-1.5 text-[10px] text-rose-800/80 dark:border-white/[0.07] dark:text-rose-400/80">
                     On Basic
                   </td>
                 </tr>
               )}
 
-              <tr className="bg-emerald-50 font-bold text-emerald-950 dark:bg-[#052E16] dark:text-[#6EE7B7]">
+              <tr className="bg-[#108258]/[0.09] font-bold text-[#0F6B48] dark:bg-[#34D399]/[0.12] dark:text-[#6EE7B7]">
                 <td
                   colSpan={5}
-                  className="border border-slate-300 px-2.5 py-2.5 text-right dark:border-[#222222]"
+                  className="border border-black/[0.08] px-2.5 py-2.5 text-right dark:border-white/[0.07]"
                 >
                   Net Payable Amount (After Deductions)
                 </td>
-                <td className="border border-slate-300 dark:border-[#222222]" />
-                <td className="border border-slate-300 dark:border-[#222222]" />
-                <td className="border border-slate-300 px-2 py-2.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                   {formatINR(summary.prevNetPayable)}
                 </td>
-                <td className="border border-slate-300 dark:border-[#222222]" />
-                <td className="border border-slate-300 px-2 py-2.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                   {formatINR(summary.currNetPayable)}
                 </td>
-                <td className="border border-slate-300 dark:border-[#222222]" />
-                <td className="border border-slate-300 px-2 py-2.5 text-right font-mono tabular-nums dark:border-[#222222]">
+                <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+                <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
                   {formatINR(summary.cumlNetPayable)}
                 </td>
-                <td className="border border-slate-300 dark:border-[#222222]" />
+                <td className="border border-black/[0.07] dark:border-white/[0.07]" />
               </tr>
             </>
           )}
@@ -1177,47 +1177,47 @@ const AbstractPreview: React.FC<{
 }> = ({ settings, summary }) => (
   <div>
     <SheetHeaderBlock title="ABSTRACT OF BILL" settings={settings} />
-    <div className="overflow-x-auto border border-slate-300 dark:border-[#2A2A2A]">
+    <div className="overflow-x-auto rounded-2xl border border-black/[0.08] dark:border-white/[0.08]">
       <table className="w-full min-w-[1040px] border-collapse text-xs">
         <thead>
           <tr className="bg-[#1D1D1F] text-white dark:bg-[#161618] dark:text-[#F5F5F7]">
-            <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-white/[0.08]">
               SR.NO.
             </th>
-            <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-white/[0.08]">
               ITEM DESCRIPTION
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-white/[0.08]">
               UOM
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               WO QTY
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               RATE
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               Work Order Amount
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               Previous Qty
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               Current Qty
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               Cumulative Qty
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               Previous Amount
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               Current Amount
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
               Cuml. Amount
             </th>
-            <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-[#2A2A2A]">
+            <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-white/[0.08]">
               REMARKS
             </th>
           </tr>
@@ -1226,45 +1226,45 @@ const AbstractPreview: React.FC<{
           {summary.items.map((item) => (
             <tr
               key={item.id}
-              className="hover:bg-slate-50 dark:bg-[#000000] dark:hover:bg-[#111111]"
+              className="hover:bg-black/[0.025] dark:bg-transparent dark:hover:bg-white/[0.03]"
             >
-              <td className="border border-slate-300 px-2 py-2 text-center font-mono dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-center font-mono dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {item.srNo}
               </td>
-              <td className="border border-slate-300 px-2.5 py-2 text-slate-900 dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2.5 py-2 text-slate-900 dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {item.description}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-center font-mono dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-center font-mono dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {item.unit}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.woQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.rate)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.woAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {formatINR(item.previousQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-[#222222] dark:text-blue-400">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-white/[0.07] dark:text-blue-400">
                 {formatINR(item.currentQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.cumulativeQty)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {formatINR(item.previousAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-[#222222] dark:text-blue-400">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono font-semibold text-blue-700 tabular-nums dark:border-white/[0.07] dark:text-blue-400">
                 {formatINR(item.currentAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                 {formatINR(item.cumulativeAmount)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-slate-600 dark:border-[#222222] dark:text-[#94A3B8]">
+              <td className="border border-black/[0.08] px-2 py-2 text-slate-600 dark:border-white/[0.07] dark:text-[#94A3B8]">
                 {item.remarks || ''}
               </td>
             </tr>
@@ -1273,106 +1273,106 @@ const AbstractPreview: React.FC<{
           <tr className="bg-slate-100 font-semibold dark:bg-[#121212] dark:text-[#F8FAFC]">
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-2 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-2 text-right dark:border-white/[0.07]"
             >
               TOTAL OF AMOUNT
             </td>
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woSubtotal)}
             </td>
-            <td colSpan={3} className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td colSpan={3} className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevSubtotal)}
             </td>
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currSubtotal)}
             </td>
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlSubtotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
           <tr className="bg-slate-50 font-medium dark:bg-[#0A0A0A] dark:text-[#CBD5E1]">
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
             >
               CGST {settings.cgstPercent}%
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woCgst)}
             </td>
-            <td colSpan={3} className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td colSpan={3} className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevCgst)}
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currCgst)}
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlCgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
           <tr className="bg-slate-50 font-medium dark:bg-[#0A0A0A] dark:text-[#CBD5E1]">
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-1.5 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-1.5 text-right dark:border-white/[0.07]"
             >
               SGST {settings.sgstPercent}%
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woSgst)}
             </td>
-            <td colSpan={3} className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td colSpan={3} className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevSgst)}
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currSgst)}
             </td>
-            <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-1.5 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlSgst)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
           <tr className="bg-blue-50 font-semibold text-blue-950 dark:bg-[#0B1E38] dark:text-[#93C5FD]">
             <td
               colSpan={5}
-              className="border border-slate-300 px-2.5 py-2 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-2 text-right dark:border-white/[0.07]"
             >
               TOTAL AMOUNT
             </td>
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.woTotal)}
             </td>
-            <td colSpan={3} className="border border-slate-300 dark:border-[#222222]" />
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td colSpan={3} className="border border-black/[0.07] dark:border-white/[0.07]" />
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.prevTotal)}
             </td>
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.currTotal)}
             </td>
-            <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
               {formatINR(summary.cumlTotal)}
             </td>
-            <td className="border border-slate-300 dark:border-[#222222]" />
+            <td className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
 
-          <tr className="bg-emerald-50 font-bold text-emerald-950 dark:bg-[#052E16] dark:text-[#6EE7B7]">
+          <tr className="bg-[#108258]/[0.09] font-bold text-[#0F6B48] dark:bg-[#34D399]/[0.12] dark:text-[#6EE7B7]">
             <td
               colSpan={10}
-              className="border border-slate-300 px-2.5 py-2.5 text-right dark:border-[#222222]"
+              className="border border-black/[0.08] px-2.5 py-2.5 text-right dark:border-white/[0.07]"
             >
               NET Payable Amount
             </td>
-            <td className="border border-slate-300 px-2 py-2.5 text-right font-mono text-sm tabular-nums dark:border-[#222222]">
+            <td className="border border-black/[0.08] px-2 py-2.5 text-right font-mono text-sm tabular-nums dark:border-white/[0.07]">
               ₹ {formatINR(summary.currTotal)}
             </td>
-            <td colSpan={2} className="border border-slate-300 dark:border-[#222222]" />
+            <td colSpan={2} className="border border-black/[0.07] dark:border-white/[0.07]" />
           </tr>
         </tbody>
       </table>
@@ -1405,7 +1405,7 @@ const TaxInvoicePreview: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="border border-slate-300 text-xs dark:border-[#2A2A2A]">
+      <div className="border border-black/[0.08] text-xs dark:border-white/[0.08]">
         <div className="bg-[#1D1D1F] px-3 py-2 text-center font-display text-sm font-bold tracking-wider text-white dark:bg-[#161618] dark:text-[#F5F5F7] dark:border-b dark:border-white/[0.10]">
           TAX INVOICE
         </div>
@@ -1461,44 +1461,44 @@ const TaxInvoicePreview: React.FC<{
         </div>
       </div>
 
-      <div className="overflow-x-auto border border-slate-300 dark:border-[#2A2A2A]">
+      <div className="overflow-x-auto rounded-2xl border border-black/[0.08] dark:border-white/[0.08]">
         <table className="w-full min-w-[940px] border-collapse text-xs">
           <thead>
             <tr className="bg-[#1D1D1F] text-white dark:bg-[#161618] dark:text-[#F5F5F7]">
-              <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-white/[0.08]">
                 Sr.No.
               </th>
-              <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2.5 py-2.5 text-left font-semibold dark:border-white/[0.08]">
                 Description of Service/Goods
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-white/[0.08]">
                 SAC/HSN Code
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 font-semibold dark:border-white/[0.08]">
                 UOM
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
                 Qty
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
                 Rate
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
                 Total Value
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
                 Taxable Value
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-white/[0.08]">
                 CGST Rate
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
                 CGST Amt
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-center font-semibold dark:border-white/[0.08]">
                 SGST Rate
               </th>
-              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-[#2A2A2A]">
+              <th className="border border-slate-700 px-2 py-2.5 text-right font-semibold dark:border-white/[0.08]">
                 SGST Amt
               </th>
             </tr>
@@ -1508,7 +1508,7 @@ const TaxInvoicePreview: React.FC<{
               <tr>
                 <td
                   colSpan={12}
-                  className="border border-slate-300 px-4 py-8 text-center text-slate-500 dark:border-[#222222] dark:bg-[#000000] dark:text-[#94A3B8]"
+                  className="border border-black/[0.08] px-4 py-8 text-center text-slate-500 dark:border-white/[0.07] dark:bg-[#000000] dark:text-[#94A3B8]"
                 >
                   <FileSpreadsheet className="mx-auto mb-1.5 h-5 w-5 text-slate-400 dark:text-[#64748B]" />
                   No items with Current Qty &gt; 0. Enable &ldquo;Show Zero-Qty
@@ -1523,42 +1523,42 @@ const TaxInvoicePreview: React.FC<{
                 return (
                   <tr
                     key={item.id}
-                    className="hover:bg-slate-50 dark:bg-[#000000] dark:hover:bg-[#111111]"
+                    className="hover:bg-black/[0.025] dark:bg-transparent dark:hover:bg-white/[0.03]"
                   >
-                    <td className="border border-slate-300 px-2 py-2 text-center font-mono dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-center font-mono dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {idx + 1}
                     </td>
-                    <td className="border border-slate-300 px-2.5 py-2 text-slate-900 dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2.5 py-2 text-slate-900 dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {item.description}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-center font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-center font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                       {item.sacCode || settings.defaultSacCode}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-center font-mono dark:border-[#222222] dark:text-[#94A3B8]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-center font-mono dark:border-white/[0.07] dark:text-[#94A3B8]">
                       {item.unit}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {formatINR(item.currentQty)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {formatINR(item.rate)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {formatINR(taxable)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {formatINR(taxable)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-center font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-center font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                       {settings.cgstPercent}%
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {formatINR(cgst)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-center font-mono tabular-nums dark:border-[#222222] dark:text-[#94A3B8]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-center font-mono tabular-nums dark:border-white/[0.07] dark:text-[#94A3B8]">
                       {settings.sgstPercent}%
                     </td>
-                    <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222] dark:text-[#F8FAFC]">
+                    <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07] dark:text-[#F8FAFC]">
                       {formatINR(sgst)}
                     </td>
                   </tr>
@@ -1569,22 +1569,22 @@ const TaxInvoicePreview: React.FC<{
             <tr className="bg-slate-100 font-semibold dark:bg-[#121212] dark:text-[#F8FAFC]">
               <td
                 colSpan={6}
-                className="border border-slate-300 px-2.5 py-2 text-right dark:border-[#222222]"
+                className="border border-black/[0.08] px-2.5 py-2 text-right dark:border-white/[0.07]"
               >
                 Total
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
                 {formatINR(taxableTotal)}
               </td>
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
                 {formatINR(taxableTotal)}
               </td>
-              <td className="border border-slate-300 dark:border-[#222222]" />
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+              <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
                 {formatINR(cgstTotal)}
               </td>
-              <td className="border border-slate-300 dark:border-[#222222]" />
-              <td className="border border-slate-300 px-2 py-2 text-right font-mono tabular-nums dark:border-[#222222]">
+              <td className="border border-black/[0.07] dark:border-white/[0.07]" />
+              <td className="border border-black/[0.08] px-2 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]">
                 {formatINR(sgstTotal)}
               </td>
             </tr>
@@ -1593,18 +1593,18 @@ const TaxInvoicePreview: React.FC<{
               className={
                 dedCfg.enabled
                   ? 'bg-blue-50 font-bold text-blue-950 dark:bg-[#0B1E38] dark:text-[#93C5FD]'
-                  : 'bg-emerald-50 font-bold text-emerald-950 dark:bg-[#052E16] dark:text-[#6EE7B7]'
+                  : 'bg-[#108258]/[0.09] font-bold text-[#0F6B48] dark:bg-[#34D399]/[0.12] dark:text-[#6EE7B7]'
               }
             >
               <td
                 colSpan={9}
-                className="border border-slate-300 px-2.5 py-2.5 text-right dark:border-[#222222]"
+                className="border border-black/[0.08] px-2.5 py-2.5 text-right dark:border-white/[0.07]"
               >
                 Total Invoice Value (In Figure)
               </td>
               <td
                 colSpan={3}
-                className="border border-slate-300 px-2.5 py-2.5 text-right font-mono text-sm tabular-nums dark:border-[#222222]"
+                className="border border-black/[0.08] px-2.5 py-2.5 text-right font-mono text-sm tabular-nums dark:border-white/[0.07]"
               >
                 ₹ {formatINR(grandTotal)}
               </td>
@@ -1613,13 +1613,13 @@ const TaxInvoicePreview: React.FC<{
             <tr className="bg-slate-50 font-semibold dark:bg-[#0A0A0A]">
               <td
                 colSpan={3}
-                className="border border-slate-300 px-2.5 py-2.5 text-slate-700 dark:border-[#222222] dark:text-[#94A3B8]"
+                className="border border-black/[0.08] px-2.5 py-2.5 text-slate-700 dark:border-white/[0.07] dark:text-[#94A3B8]"
               >
                 Total Invoice Value (In Words)
               </td>
               <td
                 colSpan={9}
-                className="border border-slate-300 px-2.5 py-2.5 text-slate-900 dark:border-[#222222] dark:text-[#F8FAFC]"
+                className="border border-black/[0.08] px-2.5 py-2.5 text-slate-900 dark:border-white/[0.07] dark:text-[#F8FAFC]"
               >
                 {numberToIndianWords(grandTotal)}
               </td>
@@ -1630,7 +1630,7 @@ const TaxInvoicePreview: React.FC<{
                 <tr className="bg-slate-100 font-semibold text-slate-800 dark:bg-[#121212] dark:text-[#F8FAFC]">
                   <td
                     colSpan={12}
-                    className="border border-slate-300 px-2.5 py-1.5 text-left text-[11px] uppercase tracking-wide dark:border-[#222222]"
+                    className="border border-black/[0.08] px-2.5 py-1.5 text-left text-[11px] uppercase tracking-wide dark:border-white/[0.07]"
                   >
                     Deductions &amp; Net Payable
                   </td>
@@ -1639,7 +1639,7 @@ const TaxInvoicePreview: React.FC<{
                   <tr className="bg-amber-50/50 font-medium text-amber-900 dark:bg-[#120C04] dark:text-amber-300">
                     <td
                       colSpan={9}
-                      className="border border-slate-300 px-2.5 py-2 text-right dark:border-[#222222]"
+                      className="border border-black/[0.08] px-2.5 py-2 text-right dark:border-white/[0.07]"
                     >
                       Less: Retention Money @ {dedCfg.retentionPercent}% (
                       {dedCfg.retentionBase === 'GROSS'
@@ -1649,7 +1649,7 @@ const TaxInvoicePreview: React.FC<{
                     </td>
                     <td
                       colSpan={3}
-                      className="border border-slate-300 px-2.5 py-2 text-right font-mono tabular-nums dark:border-[#222222]"
+                      className="border border-black/[0.08] px-2.5 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]"
                     >
                       - ₹ {formatINR(invDed.retentionAmount)}
                     </td>
@@ -1659,28 +1659,28 @@ const TaxInvoicePreview: React.FC<{
                   <tr className="bg-rose-50/50 font-medium text-rose-900 dark:bg-[#14070A] dark:text-rose-300">
                     <td
                       colSpan={9}
-                      className="border border-slate-300 px-2.5 py-2 text-right dark:border-[#222222]"
+                      className="border border-black/[0.08] px-2.5 py-2 text-right dark:border-white/[0.07]"
                     >
                       Less: TDS @ {dedCfg.tdsPercent}% (u/s 393(1) / 194C)
                     </td>
                     <td
                       colSpan={3}
-                      className="border border-slate-300 px-2.5 py-2 text-right font-mono tabular-nums dark:border-[#222222]"
+                      className="border border-black/[0.08] px-2.5 py-2 text-right font-mono tabular-nums dark:border-white/[0.07]"
                     >
                       - ₹ {formatINR(invDed.tdsAmount)}
                     </td>
                   </tr>
                 )}
-                <tr className="bg-emerald-50 font-bold text-emerald-950 dark:bg-[#052E16] dark:text-[#6EE7B7]">
+                <tr className="bg-[#108258]/[0.09] font-bold text-[#0F6B48] dark:bg-[#34D399]/[0.12] dark:text-[#6EE7B7]">
                   <td
                     colSpan={9}
-                    className="border border-slate-300 px-2.5 py-2.5 text-right dark:border-[#222222]"
+                    className="border border-black/[0.08] px-2.5 py-2.5 text-right dark:border-white/[0.07]"
                   >
                     Net Payable Amount (After Deductions)
                   </td>
                   <td
                     colSpan={3}
-                    className="border border-slate-300 px-2.5 py-2.5 text-right font-mono text-sm tabular-nums dark:border-[#222222]"
+                    className="border border-black/[0.08] px-2.5 py-2.5 text-right font-mono text-sm tabular-nums dark:border-white/[0.07]"
                   >
                     ₹ {formatINR(invDed.netPayableAfterDeductions)}
                   </td>
@@ -1688,13 +1688,13 @@ const TaxInvoicePreview: React.FC<{
                 <tr className="bg-slate-50 font-semibold dark:bg-[#0A0A0A]">
                   <td
                     colSpan={3}
-                    className="border border-slate-300 px-2.5 py-2.5 text-slate-700 dark:border-[#222222] dark:text-[#94A3B8]"
+                    className="border border-black/[0.08] px-2.5 py-2.5 text-slate-700 dark:border-white/[0.07] dark:text-[#94A3B8]"
                   >
                     Net Payable Amount (In Words)
                   </td>
                   <td
                     colSpan={9}
-                    className="border border-slate-300 px-2.5 py-2.5 text-emerald-900 dark:border-[#222222] dark:text-emerald-300"
+                    className="border border-black/[0.08] px-2.5 py-2.5 text-emerald-900 dark:border-white/[0.07] dark:text-emerald-300"
                   >
                     {numberToIndianWords(invDed.netPayableAfterDeductions)}
                   </td>
@@ -1707,11 +1707,11 @@ const TaxInvoicePreview: React.FC<{
 
       {/* Signatory Footer */}
       <div className="flex justify-end pt-2 text-xs">
-        <div className="w-60 border border-slate-200 bg-slate-50 px-4 py-3 text-center dark:border-[#2A2A2A] dark:bg-[#121212]">
+        <div className="w-60 border border-slate-200 bg-slate-50 px-4 py-3 text-center dark:border-white/[0.08] dark:bg-[#121212]">
           <div className="font-semibold text-slate-900 dark:text-[#F8FAFC]">
             {settings.signatory}
           </div>
-          <div className="mt-9 border-t border-slate-300 pt-1.5 font-medium text-slate-600 dark:border-[#333333] dark:text-[#94A3B8]">
+          <div className="mt-9 border-t border-black/[0.08] pt-1.5 font-medium text-slate-600 dark:border-[#333333] dark:text-[#94A3B8]">
             Authorised Signatory
           </div>
         </div>

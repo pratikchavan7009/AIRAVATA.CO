@@ -316,13 +316,13 @@ export function PartialSalarySlipEngine({
   return (
     <div className="space-y-5" data-testid="partial-salary-slip-engine">
       {/* Month & Year Bar + Quick Selection Helpers */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.07] bg-black/[0.02] px-4 py-3 dark:border-white/[0.08] dark:bg-[#0A0A0C]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-black/[0.07] bg-black/[0.025] px-4 py-3 dark:border-white/[0.08] dark:bg-[#080C0A]">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             aria-label="Previous slip month"
             onClick={() => onMonthKeyChange(shiftMonthKey(monthKey, -1))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.09] bg-white text-[#6E6E73] transition-colors hover:bg-black/[0.05] dark:border-white/[0.11] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:bg-white/[0.12]"
+            className="ron-icon-btn h-8 w-8"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -330,7 +330,7 @@ export function PartialSalarySlipEngine({
             aria-label="Salary slip month"
             value={month}
             onChange={(e) => onMonthKeyChange(formatMonthKey(year, Number(e.target.value)))}
-            className="h-8 rounded-xl border border-black/[0.10] bg-white px-2.5 text-xs font-semibold text-[#1D1D1F] dark:border-white/[0.12] dark:bg-[#121214] dark:text-[#F5F5F7]"
+            className="h-8 rounded-xl border border-black/[0.10] bg-white/80 px-2.5 text-xs font-semibold text-[#121614] dark:border-white/[0.11] dark:bg-[#111714] dark:text-[#F4F6F5]"
           >
             {MONTH_NAMES.map((m, idx) => (
               <option key={m} value={idx + 1}>
@@ -342,7 +342,7 @@ export function PartialSalarySlipEngine({
             aria-label="Salary slip year"
             value={year}
             onChange={(e) => onMonthKeyChange(formatMonthKey(Number(e.target.value), month))}
-            className="h-8 rounded-xl border border-black/[0.10] bg-white px-2.5 font-mono text-xs font-semibold tabular-nums text-[#1D1D1F] dark:border-white/[0.12] dark:bg-[#121214] dark:text-[#F5F5F7]"
+            className="h-8 rounded-xl border border-black/[0.10] bg-white/80 px-2.5 font-mono text-xs font-semibold tabular-nums text-[#121614] dark:border-white/[0.11] dark:bg-[#111714] dark:text-[#F4F6F5]"
           >
             {yearOptions.map((y) => (
               <option key={y} value={y}>
@@ -354,7 +354,7 @@ export function PartialSalarySlipEngine({
             type="button"
             aria-label="Next slip month"
             onClick={() => onMonthKeyChange(shiftMonthKey(monthKey, 1))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.09] bg-white text-[#6E6E73] transition-colors hover:bg-black/[0.05] dark:border-white/[0.11] dark:bg-white/[0.06] dark:text-[#86868B] dark:hover:bg-white/[0.12]"
+            className="ron-icon-btn h-8 w-8"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -423,7 +423,7 @@ export function PartialSalarySlipEngine({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-black/[0.07] bg-white p-3.5 dark:border-white/[0.08] dark:bg-[#0A0A0C]">
+          <div className="rounded-[22px] border border-black/[0.07] bg-white/80 p-3.5 dark:border-white/[0.08] dark:bg-[#080C0A]">
             <div className="grid grid-cols-7 gap-1.5 text-center text-[10.5px] font-semibold text-[#6E6E73] dark:text-[#6E6E73]">
               {WEEKDAYS.map((wd) => (
                 <div key={wd} className="py-1">
@@ -540,7 +540,7 @@ export function PartialSalarySlipEngine({
               'border-black/[0.10] bg-black/[0.03] text-[#1D1D1F] hover:bg-black/[0.08] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-[#F5F5F7] dark:hover:bg-white/[0.12]';
 
             return (
-              <div className="rounded-2xl border border-black/[0.07] bg-white p-4 dark:border-white/[0.08] dark:bg-[#0A0A0C]">
+              <div className="rounded-[22px] border border-black/[0.07] bg-white/80 p-4 dark:border-white/[0.08] dark:bg-[#080C0A]">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
                     Advance to Deduct on This Slip (₹)
@@ -633,38 +633,38 @@ export function PartialSalarySlipEngine({
           {/* Live Slip Preview Box */}
           <div
             data-testid="live-slip-preview"
-            className="rounded-2xl border border-black/[0.07] bg-white p-4 space-y-3 dark:border-white/[0.08] dark:bg-[#0A0A0C]"
+            className="rounded-[22px] border border-black/[0.07] bg-white/80 p-4 space-y-3 dark:border-white/[0.08] dark:bg-[#080C0A]"
           >
             <div className="flex items-center justify-between border-b border-black/[0.06] pb-2 dark:border-white/[0.08]">
-              <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <h4 className="text-xs font-semibold text-[#121614] dark:text-[#F4F6F5]">
                 Live Slip Preview
               </h4>
-              <span className="font-mono text-[11px] tabular-nums text-[#6E6E73] dark:text-[#86868B]">
+              <span className="font-mono text-[11px] tabular-nums text-[#5C6660] dark:text-[#8E9B94]">
                 {breakdown.presentCount}P + {breakdown.halfDayCount}HD = {breakdown.effectiveDays}d
               </span>
             </div>
 
-            <div className="space-y-1.5 text-xs">
-              <div className="flex justify-between text-[#6E6E73] dark:text-[#86868B]">
-                <span>Selected Dates</span>
-                <span className="font-mono font-medium text-[#1D1D1F] dark:text-[#F5F5F7] text-right">
+            <div className="text-xs">
+              <div className="ron-kv-row !py-1.5">
+                <span className="ron-kv-label !text-xs">Selected Dates</span>
+                <span className="ron-kv-value font-mono text-xs text-right">
                   {formatDateRangeLabel(breakdown.selectedDates)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#6E6E73] dark:text-[#86868B]">
-                <span>Selected Basic Wages ({breakdown.effectiveDays} eff. days)</span>
-                <span className="font-mono tabular-nums text-[#1D1D1F] dark:text-[#F5F5F7]">
+              <div className="ron-kv-row !py-1.5">
+                <span className="ron-kv-label !text-xs">Selected Basic Wages ({breakdown.effectiveDays} eff. days)</span>
+                <span className="ron-kv-value font-mono text-xs">
                   ₹{formatRupeesCompact(breakdown.wageAmount)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#6E6E73] dark:text-[#86868B]">
-                <span>Selected O/T Pay ({breakdown.otHours} hrs)</span>
-                <span className="font-mono tabular-nums text-[#B25E00] dark:text-[#FF9F0A]">
+              <div className="ron-kv-row !py-1.5">
+                <span className="ron-kv-label !text-xs">Selected O/T Pay ({breakdown.otHours} hrs)</span>
+                <span className="ron-kv-value font-mono text-xs text-[#B25E00] dark:text-[#FBBF24]">
                   ₹{formatRupeesCompact(breakdown.otAmount)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#B25E00] dark:text-[#FF9F0A]">
-                <span>
+              <div className="ron-kv-row !py-1.5 !border-b-0">
+                <span className="text-xs text-[#B25E00] dark:text-[#FBBF24]">
                   Less: Advance Deducted
                   {summary.pendingAdvance > 0 && breakdown.advanceDeducted === 0
                     ? ' (Carried Forward)'
@@ -672,7 +672,7 @@ export function PartialSalarySlipEngine({
                 </span>
                 <span
                   data-testid="slip-advance-deducted"
-                  className="font-mono font-semibold tabular-nums"
+                  className="font-mono font-semibold tabular-nums text-[#B25E00] dark:text-[#FBBF24]"
                 >
                   - ₹{formatRupeesCompact(breakdown.advanceDeducted)}
                 </span>
@@ -813,7 +813,7 @@ export function PartialSalarySlipEngine({
       </div>
 
       {/* Past Payout History List */}
-      <div className="overflow-hidden rounded-2xl border border-black/[0.07] bg-white dark:border-white/[0.08] dark:bg-[#0A0A0C]">
+      <div className="overflow-hidden rounded-[22px] border border-black/[0.07] bg-white/80 dark:border-white/[0.08] dark:bg-[#080C0A]">
         <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-3 dark:border-white/[0.08]">
           <h4 className="text-xs font-semibold text-[#1D1D1F] dark:text-[#F5F5F7]">
             Settled Payout History — {formatMonthLabel(monthKey)} ({summary.monthSettlements.length})
@@ -968,13 +968,13 @@ export function PartialSalarySlipModal({
       aria-modal="true"
       aria-label={`Salary Slip & Partial Settlement — ${engineProps.worker.name}`}
     >
-      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-3xl border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.10] dark:bg-[#121214]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[32px] border border-black/[0.09] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
         <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-semibold tracking-[-0.015em] text-[#1D1D1F] dark:text-[#F5F5F7]">
-              Salary Slip & Partial Settlement · {engineProps.worker.name}
+            <h2 className="ron-heading truncate text-lg font-normal tracking-[-0.02em] text-[#121614] dark:text-[#F4F6F5]">
+              Salary Slip &amp; Partial Settlement · {engineProps.worker.name}
             </h2>
-            <p className="mt-0.5 text-xs text-[#6E6E73] dark:text-[#86868B]">
+            <p className="mt-0.5 text-xs text-[#5C6660] dark:text-[#8E9B94]">
               {engineProps.worker.designation} · {formatMonthLabel(engineProps.monthKey)}
             </p>
           </div>
@@ -982,7 +982,7 @@ export function PartialSalarySlipModal({
             type="button"
             onClick={onClose}
             aria-label="Close salary slip modal"
-            className="inline-flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#6E6E73] transition-all hover:bg-black/[0.09] hover:text-[#1D1D1F] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#86868B] dark:hover:bg-white/[0.15] dark:hover:text-[#F5F5F7]"
+            className="ron-icon-btn h-8.5 w-8.5 shrink-0"
           >
             <X className="h-4 w-4" />
           </button>

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   FileCheck2,
   Loader2,
@@ -53,10 +55,17 @@ import { ProPdfReport } from './components/ProPdfReport.tsx';
 import { AppMenuDrawer } from './components/navigation/AppMenuDrawer.tsx';
 import { WorkersModule } from './components/workers/WorkersModule.tsx';
 import { SiteExpensesModule } from './components/expenses/SiteExpensesModule.tsx';
-import { ModuleHeroBanner } from './components/common/ModuleHeroBanner.tsx';
 import { GlobalSiteBar } from './components/sites/GlobalSiteBar.tsx';
 import { SiteFormModal } from './components/sites/SiteFormModal.tsx';
 import { SiteProfilePage } from './components/sites/SiteProfilePage.tsx';
+import {
+  FloatingGlassDock,
+  TelemetryStatusDot,
+} from './components/ui/TelemetryPrimitives.tsx';
+import {
+  RebarBbsWireframe,
+  TowerElevationWireframe,
+} from './components/ui/ArchitecturalWireframes.tsx';
 import {
   SiteProvider,
   useSiteContext,
@@ -81,6 +90,12 @@ import {
   loadCustomSiteBg,
   saveCustomSiteBg,
 } from './utils/siteBackgroundStorage.ts';
+import { ExcelDownloadToast } from './components/common/ExcelDownloadToast.tsx';
+import {
+  createUnifiedBackupPayload,
+  downloadUnifiedBackupJson,
+  validateUnifiedBackupJson,
+} from './utils/unifiedBackup.ts';
 
 const STORAGE_KEY_SETTINGS = 'civil_ra_billing_settings_v1';
 const STORAGE_KEY_ITEMS = 'civil_ra_billing_items_v1';
@@ -241,6 +256,7 @@ function AppWorkspace() {
     sites,
     activeSiteId,
     activeSite,
+    siteBills,
     setActiveSiteId,
     addSite,
     updateSite,
@@ -251,6 +267,7 @@ function AppWorkspace() {
     createNextRaBillForSite,
     loadBillIntoBilling,
     registerBillingBridge,
+    replaceMultiSiteStore,
   } = useSiteContext();
 
   const [isDark, setIsDark] = useState<boolean>(loadSavedTheme);
@@ -403,7 +420,7 @@ function AppWorkspace() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark);
-    const themeColor = isDark ? '#000000' : '#FFFFFF';
+    const themeColor = isDark ? '#050706' : '#FFFFFF';
     let metaThemeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (!metaThemeColor) {
       metaThemeColor = document.createElement('meta');
@@ -789,6 +806,74 @@ function AppWorkspace() {
     showToast(`Loaded ${bill.billNumber} (${activeSite.name})`);
   };
 
+  const handleDownloadFullBackup = () => {
+    try {
+      // Flush active bill snapshot into siteBills copy so latest edits are always captured
+      const currentSnapshot = latestSnapshotRef.current;
+      const mergedBills = activeBillId
+        ? siteBills.map((bill) =>
+            bill.id === activeBillId
+              ? {
+                  ...bill,
+                  snapshot: currentSnapshot,
+                  updatedAt: new Date().toISOString(),
+                }
+              : bill
+          )
+        : siteBills;
+      const payload = createUnifiedBackupPayload({
+        sites,
+        activeSiteId,
+        siteBills: mergedBills,
+        projectSettings: settings,
+        boqItems: items,
+        bbsDocument: bbs,
+        includeBbs,
+        workforce: workforceData,
+        siteExpenses: siteExpensesData,
+        vendors,
+      });
+      const filename = downloadUnifiedBackupJson(payload);
+      setMenuOpen(false);
+      showToast(`Full Suite Backup saved (${filename})`);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Failed to create Full Suite Backup',
+        'error'
+      );
+    }
+  };
+
+  const handleRestoreFullBackupFile = async (file: File) => {
+    try {
+      const text = await file.text();
+      const { payload, multiSiteStore, summary: restoredSummary } =
+        validateUnifiedBackupJson(text);
+
+      // Apply validated payload atomically only after full schema validation succeeds
+      replaceMultiSiteStore(multiSiteStore);
+      setSettings(payload.projectSettings);
+      setItems(payload.boqItems);
+      setBbs(payload.bbsDocument);
+      setIncludeBbs(payload.includeBbs);
+      setWorkforceData(payload.workforce);
+      setSiteExpensesData(payload.siteExpenses);
+      setVendors(payload.vendors);
+      setMenuOpen(false);
+
+      showToast(
+        `Restored ${restoredSummary.sitesCount} sites, ${restoredSummary.billsCount} RA bills, ${restoredSummary.workersCount} workers & ${restoredSummary.expensesCount} expenses`
+      );
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : 'Invalid backup file. Existing records were not changed.',
+        'error'
+      );
+    }
+  };
+
   if (!isUnlocked) {
     return (
       <LockScreen
@@ -806,14 +891,16 @@ function AppWorkspace() {
   const isFullWidthBbs = includeBbs && activeTab === 'BBS SHEET';
   const activeWorkerCount = workforceData.workers.filter((w) => w.active).length;
 
+  const ambientCustomPhoto = activeSite.coverPhotoDataUrl || customSiteBg;
+
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] dark:bg-black dark:text-[#F5F5F7] print:bg-white print:text-black">
-      {/* Solid Edge-to-Edge iPadOS-Seamless Sticky Header (No Blur Scrim, Exact Safe-Area Inset) */}
+    <div className="min-h-screen bg-[#EFEFED] text-[#121614] dark:bg-[#050706] dark:text-[#F3F5F4] print:bg-white print:text-black">
+      {/* Solid Edge-to-Edge iPadOS-Seamless Sticky Header (ZERO Blur Scrim, Exact Safe-Area Inset) */}
       <header
         data-testid="app-top-header"
-        className="no-print sticky top-0 left-0 right-0 z-30 w-full border-b border-black/[0.08] bg-[#FFFFFF] pt-[env(safe-area-inset-top,0px)] dark:border-white/[0.09] dark:bg-[#000000]"
+        className="no-print sticky top-0 left-0 right-0 z-30 w-full border-b border-black/[0.08] bg-[#FFFFFF] pt-[env(safe-area-inset-top,0px)] dark:border-white/[0.09] dark:bg-[#050706]"
       >
-        <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-4 px-5">
+        <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5">
           <a
             href="#workspace"
             onClick={(e) => {
@@ -821,18 +908,18 @@ function AppWorkspace() {
               setActiveModule('billing');
               setActiveTab('MEASUREMENT SHEET');
             }}
-            className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-[#1D1D1F] dark:text-[#F5F5F7] whitespace-nowrap shrink-0"
+            className="flex min-w-0 items-center gap-2 text-[14px] font-medium tracking-[-0.02em] text-[#121614] dark:text-[#F3F5F4] whitespace-nowrap sm:gap-2.5 sm:text-[15px]"
           >
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#1D1D1F] text-[12px] font-bold text-white dark:bg-white dark:text-black">
+            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-black/[0.12] bg-[#121614] text-[12px] font-semibold text-white dark:border-white/[0.18] dark:bg-white dark:text-[#050706]">
               A
             </span>
-            <span>Airavata Business Suite</span>
+            <span className="truncate">Airavata Business Suite</span>
           </a>
 
           {activeModule === 'billing' ? (
             <nav
               aria-label="Workbook sheets"
-              className="hidden items-center gap-1 rounded-full border border-black/[0.06] bg-black/[0.04] p-1 text-xs font-medium dark:border-white/[0.08] dark:bg-white/[0.06] md:flex"
+              className="hidden items-center gap-1 rounded-full border border-black/[0.07] bg-black/[0.035] p-1 text-xs font-medium dark:border-white/[0.10] dark:bg-white/[0.05] lg:flex"
             >
               {navSheets.map(({ label, tab }) => {
                 const active = activeTab === tab;
@@ -843,8 +930,8 @@ function AppWorkspace() {
                     onClick={() => setActiveTab(tab)}
                     className={`rounded-full px-3.5 py-1.5 transition-all whitespace-nowrap shrink-0 ${
                       active
-                        ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-white dark:text-black'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                        ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-[#050706]'
+                        : 'text-[#5F6964] hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4]'
                     }`}
                   >
                     {label}
@@ -855,15 +942,15 @@ function AppWorkspace() {
           ) : (
             <nav
               aria-label="Workforce sections"
-              className="hidden items-center gap-1 rounded-full border border-black/[0.06] bg-black/[0.04] p-1 text-xs font-medium dark:border-white/[0.08] dark:bg-white/[0.06] md:flex"
+              className="hidden items-center gap-1 rounded-full border border-black/[0.07] bg-black/[0.035] p-1 text-xs font-medium dark:border-white/[0.10] dark:bg-white/[0.05] lg:flex"
             >
               <button
                 type="button"
                 onClick={() => setActiveModule('site_profile')}
                 className={`rounded-full px-3.5 py-1.5 transition-all whitespace-nowrap shrink-0 ${
                   activeModule === 'site_profile'
-                    ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-white dark:text-black'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-[#050706]'
+                    : 'text-[#5F6964] hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4]'
                 }`}
               >
                 Sites
@@ -871,7 +958,7 @@ function AppWorkspace() {
               <button
                 type="button"
                 onClick={() => setActiveModule('billing')}
-                className="rounded-full px-3.5 py-1.5 text-[#6E6E73] transition-all hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7] whitespace-nowrap shrink-0"
+                className="rounded-full px-3.5 py-1.5 text-[#5F6964] transition-all hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4] whitespace-nowrap shrink-0"
               >
                 RA Billing &amp; BBS
               </button>
@@ -880,8 +967,8 @@ function AppWorkspace() {
                 onClick={() => setActiveModule('workers')}
                 className={`rounded-full px-3.5 py-1.5 transition-all whitespace-nowrap shrink-0 ${
                   activeModule === 'workers'
-                    ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-white dark:text-black'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-[#050706]'
+                    : 'text-[#5F6964] hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4]'
                 }`}
               >
                 Daily Attendance
@@ -891,8 +978,8 @@ function AppWorkspace() {
                 onClick={() => setActiveModule('payroll_dashboard')}
                 className={`rounded-full px-3.5 py-1.5 transition-all whitespace-nowrap shrink-0 ${
                   activeModule === 'payroll_dashboard'
-                    ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-white dark:text-black'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-[#050706]'
+                    : 'text-[#5F6964] hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4]'
                 }`}
               >
                 Payment Dashboard
@@ -902,8 +989,8 @@ function AppWorkspace() {
                 onClick={() => setActiveModule('site_expenses')}
                 className={`rounded-full px-3.5 py-1.5 transition-all whitespace-nowrap shrink-0 ${
                   activeModule === 'site_expenses'
-                    ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-white dark:text-black'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                    ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-[#050706]'
+                    : 'text-[#5F6964] hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4]'
                 }`}
               >
                 Site Expenses
@@ -911,15 +998,15 @@ function AppWorkspace() {
             </nav>
           )}
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {activeModule === 'billing' && (
               <>
-                {/* Classic / Pro Design Export Style Segmented Pill */}
+                {/* Classic / Pro Design Export Style Segmented Pill (shown on md+ screens; mobile uses PreviewTabs) */}
                 <div
                   role="radiogroup"
                   aria-label="Export design style"
                   title="Switch between your original traditional format and the upgraded corporate design."
-                  className="inline-flex items-center rounded-full border border-black/[0.06] bg-black/[0.04] p-0.5 text-[11px] font-semibold dark:border-white/[0.08] dark:bg-white/[0.07]"
+                  className="hidden items-center rounded-full border border-black/[0.07] bg-black/[0.035] p-0.5 text-[11px] font-medium dark:border-white/[0.10] dark:bg-white/[0.06] xl:inline-flex"
                 >
                   <button
                     type="button"
@@ -928,8 +1015,8 @@ function AppWorkspace() {
                     onClick={() => setDesignMode('classic')}
                     className={`rounded-full px-3 py-1 transition-all whitespace-nowrap ${
                       designMode === 'classic'
-                        ? 'bg-white text-[#1D1D1F] shadow-xs dark:bg-white dark:text-black'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                        ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-[#050706]'
+                        : 'text-[#5F6964] hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4]'
                     }`}
                   >
                     Classic
@@ -941,8 +1028,8 @@ function AppWorkspace() {
                     onClick={() => setDesignMode('pro')}
                     className={`inline-flex items-center gap-1 rounded-full px-3 py-1 transition-all whitespace-nowrap ${
                       designMode === 'pro'
-                        ? 'bg-[#1D1D1F] text-white shadow-xs dark:bg-white dark:text-black'
-                        : 'text-[#6E6E73] hover:text-[#1D1D1F] dark:text-[#86868B] dark:hover:text-[#F5F5F7]'
+                        ? 'bg-[#121614] text-white shadow-xs dark:bg-white dark:text-[#050706]'
+                        : 'text-[#5F6964] hover:text-[#121614] dark:text-[#8B9490] dark:hover:text-[#F3F5F4]'
                     }`}
                   >
                     <Sparkles className="h-3 w-3" />
@@ -959,7 +1046,7 @@ function AppWorkspace() {
                       ? 'Open Executive Pro PDF preview & download (Current Tab or Full Pack)'
                       : `Download ${activeTab} as Classic A4 PDF`
                   }
-                  className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.04] px-3.5 py-2 text-xs font-semibold text-[#1D1D1F] transition-all hover:bg-black/[0.08] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] whitespace-nowrap shrink-0"
+                  className="hidden items-center gap-1.5 rounded-full border border-black/[0.09] bg-black/[0.035] px-3.5 py-2 text-xs font-medium text-[#121614] transition-all hover:bg-black/[0.08] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-[#F3F5F4] dark:hover:bg-white/[0.14] whitespace-nowrap shrink-0 md:inline-flex"
                 >
                   {designMode === 'pro' ? (
                     <Sparkles className="h-3.5 w-3.5" />
@@ -978,7 +1065,7 @@ function AppWorkspace() {
                       ? 'Download Executive Pro styled linked Excel workbook (.xlsx)'
                       : 'Download Classic linked Excel workbook (.xlsx)'
                   }
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1D1D1F] px-4 py-2 text-xs font-semibold text-white transition-all hover:bg-black active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-black dark:hover:bg-[#E5E5EA] whitespace-nowrap shrink-0"
+                  className="hidden items-center gap-1.5 rounded-full bg-[#121614] px-4 py-2 text-xs font-medium text-white transition-all hover:bg-black active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-[#050706] dark:hover:bg-[#E7ECE9] whitespace-nowrap shrink-0 md:inline-flex"
                 >
                   {isExporting ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -999,7 +1086,7 @@ function AppWorkspace() {
               onClick={handleLock}
               aria-label="Lock application"
               title="Lock app"
-              className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-black/[0.04] px-3 py-2 text-xs font-medium text-[#1D1D1F] transition-all hover:bg-black/[0.08] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] dark:focus-visible:ring-white whitespace-nowrap shrink-0"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/[0.09] bg-black/[0.035] px-2.5 text-xs font-medium text-[#121614] transition-all hover:bg-black/[0.08] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121614] dark:border-white/[0.12] dark:bg-white/[0.07] dark:text-[#F3F5F4] dark:hover:bg-white/[0.14] dark:focus-visible:ring-white whitespace-nowrap shrink-0 sm:px-3"
             >
               <Lock className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Lock</span>
@@ -1007,10 +1094,11 @@ function AppWorkspace() {
 
             <button
               type="button"
+              data-testid="theme-toggle-btn"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to OLED dark mode'}
               title={isDark ? 'Switch to light mode' : 'Switch to OLED dark mode'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#1D1D1F] transition-all hover:bg-black/[0.08] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] dark:focus-visible:ring-white shrink-0"
+              className="ron-icon-btn h-9 w-9 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121614] dark:focus-visible:ring-white"
             >
               {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -1022,7 +1110,7 @@ function AppWorkspace() {
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
               title="Switch Airavata Modules"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-black/[0.04] text-[#1D1D1F] transition-all hover:bg-black/[0.08] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] dark:border-white/[0.10] dark:bg-white/[0.08] dark:text-[#F5F5F7] dark:hover:bg-white/[0.14] dark:focus-visible:ring-white shrink-0"
+              className="ron-icon-btn h-9 w-9 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#121614] dark:focus-visible:ring-white"
             >
               <Menu className="h-4 w-4" />
             </button>
@@ -1030,16 +1118,34 @@ function AppWorkspace() {
         </div>
       </header>
 
-      {/* Persistent Global Multi-Site Bar across EVERY module */}
-      <GlobalSiteBar
-        activeModule={activeModule}
-        onOpenSiteProfile={() => setActiveModule('site_profile')}
-        onOpenAddSite={() => {
-          setEditingSite(null);
-          setSiteModalOpen(true);
-        }}
-        onNotify={showToast}
-      />
+      {/* Atmospheric Obsidian-Pine / Mist Canvas cleanly BELOW the solid top bar */}
+      <div className="ron-canvas relative min-h-[calc(100vh-3.5rem)] pb-24 print:min-h-0 print:bg-white print:pb-0">
+        {/* Optional Softly Blended Custom Site Photo Background (Below Top Bar Only) */}
+        {ambientCustomPhoto && (
+          <div
+            aria-hidden="true"
+            className="no-print pointer-events-none fixed inset-x-0 bottom-0 top-14 z-0 overflow-hidden select-none"
+          >
+            <img
+              src={ambientCustomPhoto}
+              alt=""
+              className="h-full w-full scale-105 object-cover opacity-[0.08] blur-3xl grayscale dark:opacity-[0.11]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#EFEFED]/75 via-transparent to-[#EFEFED]/90 dark:from-[#050706]/82 dark:via-transparent dark:to-[#050706]/92" />
+          </div>
+        )}
+
+        <div className="relative z-10">
+          {/* Persistent Global Multi-Site Bar across EVERY module */}
+          <GlobalSiteBar
+            activeModule={activeModule}
+            onOpenSiteProfile={() => setActiveModule('site_profile')}
+            onOpenAddSite={() => {
+              setEditingSite(null);
+              setSiteModalOpen(true);
+            }}
+            onNotify={showToast}
+          />
 
       {activeModule === 'site_profile' ? (
         <div key="module-site-profile">
@@ -1072,39 +1178,177 @@ function AppWorkspace() {
         </div>
       ) : activeModule === 'billing' ? (
         <div key="module-billing">
-          {/* Compact Monochrome Architectural Hero Strip */}
-          <div className="no-print mx-auto max-w-[1680px] space-y-3 px-5 pt-5">
-            <ModuleHeroBanner
-              variant="billing"
-              customPhotoUrl={activeSite.coverPhotoDataUrl || customSiteBg}
-              eyebrow={`RA Billing & BBS · ${activeSite.code} · WO ${settings.woNo}`}
-              title={settings.projectName || activeSite.name || 'Civil Construction Billing'}
-              subtitle={`${settings.contractorName} → ${settings.buyerName} · ${settings.raBillNo} · ${settings.invoiceNo}`}
-              kpis={[
-                {
-                  label: 'This Bill (Taxable)',
-                  value: `₹ ${formatINR(summary.currSubtotal)}`,
-                  sub: `${items.length} BOQ ${items.length === 1 ? 'item' : 'items'}`,
-                },
-                {
-                  label: summary.deductionsEnabled
-                    ? 'Net Payable (Post-Ded.)'
-                    : 'Net Payable (Incl. GST)',
-                  value: `₹ ${formatINR(
-                    summary.deductionsEnabled
-                      ? summary.netPayableAfterDeductions
-                      : summary.currTotal
-                  )}`,
-                  sub: `GST ${settings.cgstPercent + settings.sgstPercent}%`,
-                  tone: 'green',
-                },
-              ]}
-            />
+          {/* RonDesignLab 2-Column Smoky-Glass Hero Telemetry Card */}
+          <div className="no-print mx-auto max-w-[1680px] space-y-3 px-4 pt-5 sm:px-5">
+            {(() => {
+              const netBillValue = summary.deductionsEnabled
+                ? summary.netPayableAfterDeductions
+                : summary.currTotal;
+              const woBase = activeSite.workOrderValue || summary.woSubtotal || 1;
+              const woProgressPct = Math.min(
+                100,
+                Math.max(0, Math.round((summary.cumlSubtotal / woBase) * 100))
+              );
+              const activeBillMeta = activeSiteBills.find(
+                (b) => b.id === activeBillId
+              );
+              const billTone: 'emerald' | 'amber' | 'neutral' =
+                activeBillMeta?.status === 'PAID' ||
+                activeBillMeta?.status === 'CERTIFIED'
+                  ? 'emerald'
+                  : activeBillMeta?.status === 'SUBMITTED'
+                  ? 'amber'
+                  : 'neutral';
+              const copyChip = (text: string, label: string) => {
+                void navigator.clipboard?.writeText(text);
+                showToast(`Copied ${label}: ${text}`);
+              };
+
+              return (
+                <section className="ron-glass-card relative overflow-hidden p-5 sm:p-6">
+                  {(activeSite.coverPhotoDataUrl || customSiteBg) && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-[0.07] grayscale dark:opacity-[0.09]"
+                      style={{
+                        backgroundImage: `url(${activeSite.coverPhotoDataUrl || customSiteBg})`,
+                      }}
+                    />
+                  )}
+                  <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12">
+                    {/* Left Telemetry Column */}
+                    <div className="space-y-4 lg:col-span-7">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#66706A] dark:text-white/50">
+                          RA BILLING &amp; BBS TELEMETRY
+                        </span>
+                        <span className="ron-pill-neutral inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold">
+                          <TelemetryStatusDot
+                            label={activeBillMeta?.status || 'DRAFT'}
+                            tone={billTone}
+                            variant="dot"
+                          />
+                        </span>
+                        {includeBbs && (
+                          <span className="ron-pill-emerald inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold">
+                            BBS Linked · {computedBbs.grandNetBillableMt.toFixed(2)} MT
+                          </span>
+                        )}
+                      </div>
+
+                      <div>
+                        <h1 className="ron-heading text-2xl text-[#121614] dark:text-[#F4F6F5] sm:text-[28px]">
+                          {settings.projectName || activeSite.name || 'Civil Construction Billing'}
+                        </h1>
+                        <p className="mt-1 text-xs text-[#66706A] dark:text-white/55">
+                          {settings.contractorName} → {settings.buyerName}
+                        </p>
+                      </div>
+
+                      {/* Copyable Code Pills */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => copyChip(settings.raBillNo, 'RA Bill No')}
+                          className="ron-pill-neutral inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
+                        >
+                          <span>{settings.raBillNo}</span>
+                          <Copy className="h-2.5 w-2.5 opacity-60" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyChip(settings.invoiceNo, 'Invoice No')}
+                          className="ron-pill-neutral inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
+                        >
+                          <span>INV: {settings.invoiceNo}</span>
+                          <Copy className="h-2.5 w-2.5 opacity-60" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyChip(settings.woNo, 'WO No')}
+                          className="ron-pill-neutral inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10.5px] font-medium transition-colors hover:bg-black/[0.08] dark:hover:bg-white/[0.12]"
+                        >
+                          <span>WO: {settings.woNo}</span>
+                          <Copy className="h-2.5 w-2.5 opacity-60" />
+                        </button>
+                      </div>
+
+                      {/* Hairline Telemetry KV Rows */}
+                      <div className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+                        <div className="ron-kv-row">
+                          <span className="ron-kv-label">This Bill Taxable</span>
+                          <span className="ron-kv-value">
+                            ₹ {formatINR(summary.currSubtotal)}
+                          </span>
+                        </div>
+                        <div className="ron-kv-row">
+                          <span className="ron-kv-label">
+                            {summary.deductionsEnabled
+                              ? 'Net Payable (Post-Ded.)'
+                              : 'Net Payable (Incl. GST)'}
+                          </span>
+                          <span className="ron-kv-value font-semibold text-[#108258] dark:text-[#34D399]">
+                            ₹ {formatINR(netBillValue)}
+                          </span>
+                        </div>
+                        <div className="ron-kv-row">
+                          <span className="ron-kv-label">Active BOQ Items</span>
+                          <span className="ron-kv-value">
+                            {items.length} {items.length === 1 ? 'item' : 'items'} · GST{' '}
+                            {settings.cgstPercent + settings.sgstPercent}%
+                          </span>
+                        </div>
+                        <div className="ron-kv-row">
+                          <span className="ron-kv-label">WO Billing Progress</span>
+                          <span className="ron-kv-value">{woProgressPct}% certified</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Right Architectural Wireframe Telemetry Column */}
+                    <div className="flex flex-col items-center justify-between gap-3 rounded-[22px] border border-black/[0.07] bg-black/[0.02] p-4 dark:border-white/[0.07] dark:bg-white/[0.025] lg:col-span-5">
+                      <div className="flex w-full items-center justify-between text-[10px] font-mono uppercase tracking-[0.12em] text-[#66706A] dark:text-white/45">
+                        <span>
+                          {includeBbs ? 'REBAR BBS CAD SCHEMATIC' : 'WO BILLING ELEVATION'}
+                        </span>
+                        <span className="tabular-nums text-[#108258] dark:text-[#34D399]">
+                          {includeBbs
+                            ? `${computedBbs.rows.length} BARS · ${computedBbs.grandNetBillableMt.toFixed(2)} MT`
+                            : `${woProgressPct}% CERTIFIED`}
+                        </span>
+                      </div>
+
+                      <div className="flex w-full items-center justify-center py-1">
+                        {includeBbs ? (
+                          <RebarBbsWireframe className="h-[118px] w-full max-w-[300px]" />
+                        ) : (
+                          <TowerElevationWireframe
+                            certifiedPercent={woProgressPct}
+                            pendingPercent={Math.max(0, 100 - woProgressPct)}
+                            className="h-[118px] w-full max-w-[260px]"
+                          />
+                        )}
+                      </div>
+
+                      <div className="flex w-full items-center justify-between gap-3 border-t border-black/[0.06] pt-2.5 text-[10.5px] dark:border-white/[0.06]">
+                        <span className="min-w-0 truncate font-mono text-[#66706A] dark:text-white/50">
+                          {activeSite.code} · {activeSite.address}
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[#108258] dark:text-[#34D399]">
+                          <Check className="h-3 w-3" />
+                          Live Formulas Ready
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              );
+            })()}
 
             {/* Site-Linked Multi-RA Bill History Switcher Bar */}
             <div
               data-testid="site-bills-bar"
-              className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-black/[0.06] bg-white/85 px-4 py-2.5 shadow-[0_2px_12px_rgba(0,0,0,0.03)] backdrop-blur-2xl dark:border-white/[0.09] dark:bg-[#121214]/80"
+              className="ron-glass-card flex flex-wrap items-center justify-between gap-2.5 !rounded-[22px] px-4 py-2.5"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#6E6E73] dark:text-[#86868B]">
@@ -1195,7 +1439,7 @@ function AppWorkspace() {
           {/* Main Split Workspace (expands to full width on BBS SHEET tab) */}
           <main
             id="workspace"
-            className="mx-auto grid max-w-[1680px] grid-cols-1 items-start gap-5 p-5 lg:grid-cols-12 print:block print:max-w-none print:p-0"
+            className="mx-auto grid max-w-[1680px] grid-cols-1 items-start gap-5 px-4 pb-24 pt-5 sm:px-5 lg:grid-cols-12 print:block print:max-w-none print:p-0"
           >
             {/* Left Panel: Collapsible Settings + Smart AI Input + Editable Table */}
             {!isFullWidthBbs && (
@@ -1301,6 +1545,15 @@ function AppWorkspace() {
         </div>
       )}
 
+        </div>
+      </div>
+
+      {/* Bottom-Center Floating Frosted-Glass Module Dock */}
+      <FloatingGlassDock
+        activeModule={activeModule}
+        onSelectModule={setActiveModule}
+      />
+
       {/* Right-Side Slide-Over Module Navigation Drawer */}
       <AppMenuDrawer
         isOpen={menuOpen}
@@ -1310,6 +1563,8 @@ function AppWorkspace() {
         activeWorkerCount={activeWorkerCount}
         siteExpensesCount={siteExpensesData.expenses.length}
         sitesCount={sites.length}
+        onDownloadFullBackup={handleDownloadFullBackup}
+        onRestoreFullBackupFile={handleRestoreFullBackupFile}
       />
 
       {/* Create / Edit Construction Site Modal (root level so z-50 stacks cleanly) */}
@@ -1323,16 +1578,19 @@ function AppWorkspace() {
         }}
       />
 
-      {/* iOS Dynamic Island Floating Pill Toast (Bottom-Center) */}
+      {/* Universal Failsafe Excel Download Toast (Download Again + iPad Share Sheet) */}
+      <ExcelDownloadToast />
+
+      {/* Floating Telemetry Toast (Positioned cleanly above FloatingGlassDock) */}
       {toast && (
         <div
           role="status"
-          className="no-print apple-toast-enter fixed bottom-6 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full border border-black/[0.12] bg-[#1D1D1F]/95 px-5 py-2.5 text-xs font-medium text-[#F5F5F7] shadow-[0_12px_36px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#1C1C1E]/95 dark:shadow-[0_12px_40px_rgba(0,0,0,0.8)]"
+          className="no-print apple-toast-enter fixed bottom-20 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full border border-black/[0.12] bg-[#121614]/95 px-5 py-2.5 text-xs font-medium text-[#F3F5F4] shadow-[0_12px_36px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.16] dark:bg-[#151B18]/95 dark:shadow-[0_14px_44px_rgba(0,0,0,0.85)]"
         >
           {toast.type === 'error' ? (
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#FF453A]" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-[#FB7185]" />
           ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#30D158]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" />
           )}
           <span className="truncate">{toast.text}</span>
         </div>
