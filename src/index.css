@@ -460,7 +460,8 @@ html.dark {
     color: #000000 !important;
   }
 
-  body.printing-pro-pdf .print-only-bbs {
+  body.printing-pro-pdf .print-only-bbs,
+  body.printing-pro-pdf #root {
     display: none !important;
   }
 

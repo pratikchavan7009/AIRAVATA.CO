@@ -13,6 +13,7 @@ import {
 import { formatExpensePdfRs, pdfSafeExpenseText } from './expensePdfExporter.ts';
 import { formatBytesHuman } from './siteVaultDb.ts';
 import { formatDateDDMMYYYY, getTodayIsoDate } from './workerCalculator.ts';
+import { savePdfDocument } from './fileDownload.ts';
 
 const CHARCOAL: [number, number, number] = [17, 24, 39];
 const SLATE_700: [number, number, number] = [51, 65, 85];
@@ -676,6 +677,6 @@ export function buildSiteProfileExecutivePdfDoc(
 
 export function exportSiteProfileExecutivePdf(params: SiteProfileExecutivePdfParams): string {
   const { doc, filename } = buildSiteProfileExecutivePdfDoc(params);
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }

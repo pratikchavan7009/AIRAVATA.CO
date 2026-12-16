@@ -38,6 +38,7 @@ import {
 } from '../../utils/workerCalculator.ts';
 import { parseSiteExpensesWithGemini } from '../../services/expenseAiParser.ts';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 import { VendorFormModal } from './VendorFormModal.tsx';
 
 const PAYMENT_MODES: ExpensePaymentMode[] = ['Cash', 'UPI', 'Bank', 'Credit'];
@@ -286,13 +287,18 @@ export const ExpenseQuickAddModal: React.FC<ExpenseQuickAddModalProps> = ({
   };
 
   return (
-    <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
-      role="dialog"
-      aria-modal="true"
-      aria-label={editingExpense ? 'Edit Site Expense' : 'Add Site Expense'}
-    >
-      <form
+    <ModalPortal onClose={onClose}>
+      <div
+        className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={editingExpense ? 'Edit Site Expense' : 'Add Site Expense'}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <form
         onSubmit={handleSubmit}
         className="apple-modal-enter flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
       >
@@ -901,6 +907,7 @@ export const ExpenseQuickAddModal: React.FC<ExpenseQuickAddModalProps> = ({
         />
       )}
     </div>
+    </ModalPortal>
   );
 };
 
@@ -1060,13 +1067,18 @@ export const ExpenseAiScanModal: React.FC<ExpenseAiScanModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
-      role="dialog"
-      aria-modal="true"
-      aria-label="AI Scan Bill or Paste Notes"
-    >
-      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+    <ModalPortal onClose={onClose}>
+      <div
+        className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI Scan Bill or Paste Notes"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div className="flex items-center gap-2.5">
@@ -1387,5 +1399,6 @@ export const ExpenseAiScanModal: React.FC<ExpenseAiScanModalProps> = ({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 };

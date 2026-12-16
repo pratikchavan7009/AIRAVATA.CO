@@ -33,6 +33,7 @@ import {
   triggerBlobDownload,
 } from '../../utils/siteVaultDb.ts';
 import { formatDateDDMMYYYY, getTodayIsoDate } from '../../utils/workerCalculator.ts';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 
 interface SiteProfilePhotosTabProps {
   site: SiteProfile;
@@ -500,12 +501,25 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
 
       {/* UPLOAD PHOTOS MODAL */}
       {uploadOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Upload Site Progress Photos"
+        <ModalPortal
+          onClose={() => {
+            setUploadOpen(false);
+            setSelectedFiles([]);
+          }}
         >
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Upload Site Progress Photos"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) {
+                setUploadOpen(false);
+                setSelectedFiles([]);
+              }
+            }}
+          >
           <form
             onSubmit={handleSaveUpload}
             className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#101412]/95"
@@ -685,20 +699,26 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
               </button>
             </div>
           </form>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* APPLE FULL-SCREEN LIGHTBOX VIEWER */}
       {activePhoto && (
-        <div
-          className="no-print fixed inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-xl"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Photo Lightbox: ${activePhoto.caption}`}
-          data-testid="photo-lightbox-modal"
-        >
-          {/* Top Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-3.5 text-[#F5F5F7]">
+        <ModalPortal onClose={() => setLightboxIndex(null)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex flex-col bg-black/92 backdrop-blur-xl"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Photo Lightbox: ${activePhoto.caption}`}
+            data-testid="photo-lightbox-modal"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLightboxIndex(null);
+            }}
+          >
+            {/* Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-3.5 text-[#F5F5F7]">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-semibold">
@@ -769,16 +789,23 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
               <button
                 type="button"
                 aria-label="Close lightbox"
+                data-testid="photo-lightbox-top-close"
                 onClick={() => setLightboxIndex(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.1] text-white hover:bg-white/[0.2]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-black shadow-sm hover:bg-[#E5E5EA]"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
+                <span>Close</span>
               </button>
             </div>
           </div>
 
           {/* Center Image Stage */}
-          <div className="relative flex flex-1 items-center justify-center overflow-auto p-6">
+          <div
+            className="relative flex flex-1 items-center justify-center overflow-auto p-6"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setLightboxIndex(null);
+            }}
+          >
             {filteredPhotos.length > 1 && (
               <button
                 type="button"
@@ -841,11 +868,23 @@ export const SiteProfilePhotosTab: React.FC<SiteProfilePhotosTabProps> = ({
                 {activePhoto.stageTag}
               </span>
             </div>
-            <div className="font-mono text-[11px] text-white/60 tabular-nums">
-              {activePhoto.fileName} · {formatBytesHuman(activePhoto.sizeBytes)}
+            <div className="flex items-center gap-3">
+              <div className="font-mono text-[11px] text-white/60 tabular-nums">
+                {activePhoto.fileName} · {formatBytesHuman(activePhoto.sizeBytes)}
+              </div>
+              <button
+                type="button"
+                data-testid="photo-lightbox-bottom-close"
+                onClick={() => setLightboxIndex(null)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-black hover:bg-[#E5E5EA]"
+              >
+                <X className="h-3.5 w-3.5" />
+                <span>Close</span>
+              </button>
             </div>
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

@@ -6,6 +6,7 @@ import {
   calculateDeductionBreakdown,
   getDeductionConfig,
 } from './billingCalculator.ts';
+import { savePdfDocument } from './fileDownload.ts';
 
 function sanitizeFilePart(value: string, fallback: string): string {
   const cleaned = (value || fallback)
@@ -286,7 +287,7 @@ export function downloadMeasurementSheetPdf(
     settings.raBillNo,
     'RA01'
   )}_A4.pdf`;
-  doc.save(file);
+  savePdfDocument(doc, file);
 }
 
 export function downloadCumulativePdf(
@@ -573,7 +574,7 @@ export function downloadCumulativePdf(
     settings.raBillNo,
     'RA01'
   )}_A4.pdf`;
-  doc.save(file);
+  savePdfDocument(doc, file);
 }
 
 export function downloadAbstractPdf(
@@ -705,7 +706,7 @@ export function downloadAbstractPdf(
     settings.raBillNo,
     'RA01'
   )}_A4.pdf`;
-  doc.save(file);
+  savePdfDocument(doc, file);
 }
 
 export function downloadTaxInvoicePdf(
@@ -1054,5 +1055,5 @@ export function downloadTaxInvoicePdf(
     settings.invoiceNo,
     'INV'
   )}_A4.pdf`;
-  doc.save(file);
+  savePdfDocument(doc, file);
 }

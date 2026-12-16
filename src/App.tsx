@@ -62,6 +62,7 @@ import {
   FloatingGlassDock,
   TelemetryStatusDot,
 } from './components/ui/TelemetryPrimitives.tsx';
+import { ModalPortal } from './components/common/ModalPortal.tsx';
 import {
   RebarBbsWireframe,
   TowerElevationWireframe,
@@ -91,6 +92,10 @@ import {
   saveCustomSiteBg,
 } from './utils/siteBackgroundStorage.ts';
 import { ExcelDownloadToast } from './components/common/ExcelDownloadToast.tsx';
+import {
+  AIRAVATA_EXCEL_READY_EVENT,
+  AIRAVATA_PDF_READY_EVENT,
+} from './utils/fileDownload.ts';
 import {
   createUnifiedBackupPayload,
   downloadUnifiedBackupJson,
@@ -625,7 +630,29 @@ function AppWorkspace() {
     setIsUnlocked(false);
   };
 
+  const lastFileReadyAtRef = useRef<number>(0);
+
+  useEffect(() => {
+    const onFileReady = () => {
+      lastFileReadyAtRef.current = Date.now();
+      setToast(null);
+    };
+    window.addEventListener(AIRAVATA_PDF_READY_EVENT, onFileReady);
+    window.addEventListener(AIRAVATA_EXCEL_READY_EVENT, onFileReady);
+    return () => {
+      window.removeEventListener(AIRAVATA_PDF_READY_EVENT, onFileReady);
+      window.removeEventListener(AIRAVATA_EXCEL_READY_EVENT, onFileReady);
+    };
+  }, []);
+
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
+    if (
+      type === 'success' &&
+      Date.now() - lastFileReadyAtRef.current < 3000 &&
+      /(\bpdf\b|\bexcel\b|\.xlsx\b|\.pdf\b)/i.test(text)
+    ) {
+      return;
+    }
     setToast({ type, text });
     window.setTimeout(() => {
       setToast((current) => (current?.text === text ? null : current));
@@ -1581,19 +1608,21 @@ function AppWorkspace() {
       {/* Universal Failsafe Excel Download Toast (Download Again + iPad Share Sheet) */}
       <ExcelDownloadToast />
 
-      {/* Floating Telemetry Toast (Positioned cleanly above FloatingGlassDock) */}
+      {/* Floating Telemetry Toast (Positioned cleanly at bottom above FloatingGlassDock) */}
       {toast && (
-        <div
-          role="status"
-          className="no-print apple-toast-enter fixed bottom-20 left-1/2 z-50 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full border border-black/[0.12] bg-[#121614]/95 px-5 py-2.5 text-xs font-medium text-[#F3F5F4] shadow-[0_12px_36px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.16] dark:bg-[#151B18]/95 dark:shadow-[0_14px_44px_rgba(0,0,0,0.85)]"
-        >
-          {toast.type === 'error' ? (
-            <AlertCircle className="h-4 w-4 shrink-0 text-[#FB7185]" />
-          ) : (
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" />
-          )}
-          <span className="truncate">{toast.text}</span>
-        </div>
+        <ModalPortal>
+          <div
+            role="status"
+            className="no-print apple-toast-enter fixed bottom-24 left-1/2 z-[95] flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full border border-black/[0.12] bg-[#121614]/95 px-5 py-2.5 text-xs font-medium text-[#F3F5F4] shadow-[0_12px_36px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.16] dark:bg-[#151B18]/95 dark:shadow-[0_14px_44px_rgba(0,0,0,0.85)]"
+          >
+            {toast.type === 'error' ? (
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#FB7185]" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#34D399]" />
+            )}
+            <span className="truncate">{toast.text}</span>
+          </div>
+        </ModalPortal>
       )}
     </div>
   );

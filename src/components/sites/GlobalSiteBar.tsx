@@ -100,7 +100,7 @@ export const GlobalSiteBar: React.FC<GlobalSiteBarProps> = ({
   return (
     <div
       data-testid="global-site-bar"
-      className="no-print relative z-25 border-b border-black/[0.06] bg-white/58 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0B0F0D]/72"
+      className="no-print relative z-20 border-b border-black/[0.06] bg-white/58 backdrop-blur-2xl dark:border-white/[0.08] dark:bg-[#0B0F0D]/72"
     >
       <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-2.5 px-5 py-2">
         {/* Left Side: Floating Smoky-Glass Site Selector Pill + Quick Actions */}

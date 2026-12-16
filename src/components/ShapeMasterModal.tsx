@@ -16,6 +16,7 @@ import {
 import { DEFAULT_BBS_SHAPES } from '../data/bbsShapes.ts';
 import { validateSafeFormula } from '../utils/safeFormula.ts';
 import { ShapeSchematicSvg } from './ShapeSchematicSvg.tsx';
+import { ModalPortal } from './common/ModalPortal.tsx';
 
 interface Props {
   open: boolean;
@@ -142,13 +143,18 @@ export const ShapeMasterModal: React.FC<Props> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Shape Master"
-    >
-      <div className="apple-modal-enter flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 text-[#121614] shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:text-[#F4F6F5]">
+    <ModalPortal onClose={onClose}>
+      <div
+        className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
+        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Shape Master"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div className="apple-modal-enter flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 text-[#121614] shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:text-[#F4F6F5]">
         {/* Header */}
         <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div>
@@ -475,5 +481,6 @@ export const ShapeMasterModal: React.FC<Props> = ({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 };

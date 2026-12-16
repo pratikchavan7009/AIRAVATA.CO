@@ -5,11 +5,11 @@ import {
   Clock,
   Copy,
   Download,
-  ExternalLink,
   Eye,
   FileText,
   Loader2,
   Search,
+  Share2,
   ShieldAlert,
   Trash2,
   Upload,
@@ -22,10 +22,11 @@ import {
   formatBytesHuman,
   getVaultFileBlob,
   saveVaultItem,
-  triggerBlobDownload,
   updateVaultItemMeta,
 } from '../../utils/siteVaultDb.ts';
 import { formatDateDDMMYYYY, getTodayIsoDate } from '../../utils/workerCalculator.ts';
+import { savePdfBlob, sharePdfFile } from '../../utils/fileDownload.ts';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 
 interface SiteProfileItrTabProps {
   site: SiteProfile;
@@ -293,10 +294,26 @@ export const SiteProfileItrTab: React.FC<SiteProfileItrTabProps> = ({
         onNotify('ITR PDF not found in vault.', 'error');
         return;
       }
-      triggerBlobDownload(res.blob, res.fileName);
-      onNotify(`Downloaded ${res.fileName}`);
+      savePdfBlob(res.blob, res.fileName);
     } catch {
       onNotify('Failed to download ITR PDF.', 'error');
+    }
+  };
+
+  const handleSharePdf = async (itr: SiteItrMeta) => {
+    try {
+      const res = await getVaultFileBlob(itr.id);
+      if (!res) {
+        onNotify('ITR PDF not found in vault.', 'error');
+        return;
+      }
+      const shared = await sharePdfFile(res.blob, res.fileName);
+      if (!shared) {
+        savePdfBlob(res.blob, res.fileName);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
+      await handleDownloadPdf(itr);
     }
   };
 
@@ -620,12 +637,17 @@ export const SiteProfileItrTab: React.FC<SiteProfileItrTabProps> = ({
 
       {/* UPLOAD ITR MODAL */}
       {uploadOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Upload ITR PDF"
-        >
+        <ModalPortal onClose={() => setUploadOpen(false)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Upload ITR PDF"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setUploadOpen(false);
+            }}
+          >
           <form
             onSubmit={handleSaveUpload}
             className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#101412]/95"
@@ -833,83 +855,120 @@ export const SiteProfileItrTab: React.FC<SiteProfileItrTabProps> = ({
               </button>
             </div>
           </form>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
-      {/* FULL-SCREEN APPLE PDF PREVIEW MODAL (with iPad Safari Open-in-New-Tab Fallback) */}
+      {/* FULL-SCREEN APPLE PDF PREVIEW MODAL (iPadOS Standalone PWA Safe with Top + Bottom Close) */}
       {previewItr && (
-        <div
-          className="no-print fixed inset-0 z-50 flex flex-col bg-black/90 p-3 backdrop-blur-xl sm:p-5"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`ITR PDF Preview: ${previewItr.itrNumber}`}
-          data-testid="itr-pdf-preview-modal"
-        >
-          <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/[0.14] bg-[#141416] shadow-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-3.5 text-[#F5F5F7]">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold">{previewItr.itrNumber}</span>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getItrStatusStyle(
-                      previewItr.status
-                    )}`}
-                  >
-                    {previewItr.status}
-                  </span>
+        <ModalPortal onClose={() => setPreviewItr(null)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex flex-col bg-black/92 p-3 pb-5 backdrop-blur-xl sm:p-5"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`ITR PDF Preview: ${previewItr.itrNumber}`}
+            data-testid="itr-pdf-preview-modal"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPreviewItr(null);
+            }}
+          >
+            <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/[0.14] bg-[#141416] shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-3.5 text-[#F5F5F7]">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-semibold">{previewItr.itrNumber}</span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getItrStatusStyle(
+                        previewItr.status
+                      )}`}
+                    >
+                      {previewItr.status}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-white/70">
+                    {previewItr.elementActivity} · {previewItr.locationGrid}
+                  </p>
                 </div>
-                <p className="mt-0.5 truncate text-xs text-white/70">
-                  {previewItr.elementActivity} · {previewItr.locationGrid}
-                </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSharePdf(previewItr)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/[0.18] bg-white/[0.1] px-3.5 text-xs font-semibold text-white hover:bg-white/[0.18]"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Save / Share PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadPdf(previewItr)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-black hover:bg-[#E5E5EA]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Close PDF preview"
+                    data-testid="itr-preview-top-close"
+                    onClick={() => setPreviewItr(null)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-black shadow-sm hover:bg-[#E5E5EA]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    <span>Close</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {previewBlobUrl && (
-                  <a
-                    href={previewBlobUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-white/[0.16] bg-white/[0.08] px-3.5 text-xs font-semibold text-white hover:bg-white/[0.15]"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    <span>Open in New Tab</span>
-                  </a>
-                )}
+              <div className="relative flex flex-1 items-center justify-center bg-[#0A0A0C]">
+                {previewLoading ? (
+                  <div className="flex flex-col items-center gap-2 text-xs text-white/70">
+                    <Loader2 className="h-7 w-7 animate-spin" />
+                    <span>Loading PDF from offline vault...</span>
+                  </div>
+                ) : previewBlobUrl ? (
+                  <iframe
+                    src={previewBlobUrl}
+                    title={`PDF Preview ${previewItr.itrNumber}`}
+                    className="h-full w-full border-0 bg-white pb-16"
+                  />
+                ) : null}
+              </div>
+            </div>
+
+            {/* Floating Bottom Bar for Easy iPad Dismissal */}
+            <div className="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4">
+              <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/20 bg-[#121614]/95 px-3 py-2 shadow-2xl backdrop-blur-2xl">
+                <button
+                  type="button"
+                  onClick={() => handleSharePdf(previewItr)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>Save / Share PDF</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => handleDownloadPdf(previewItr)}
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-black hover:bg-[#E5E5EA]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Download PDF</span>
+                  <span>Download</span>
                 </button>
                 <button
                   type="button"
-                  aria-label="Close PDF preview"
+                  data-testid="itr-preview-bottom-close"
                   onClick={() => setPreviewItr(null)}
-                  className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.1] text-white hover:bg-white/[0.2]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-black hover:bg-[#E5E5EA]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
+                  <span>Close</span>
                 </button>
               </div>
             </div>
-
-            <div className="relative flex flex-1 items-center justify-center bg-[#0A0A0C]">
-              {previewLoading ? (
-                <div className="flex flex-col items-center gap-2 text-xs text-white/70">
-                  <Loader2 className="h-7 w-7 animate-spin" />
-                  <span>Loading PDF from offline vault...</span>
-                </div>
-              ) : previewBlobUrl ? (
-                <iframe
-                  src={previewBlobUrl}
-                  title={`PDF Preview ${previewItr.itrNumber}`}
-                  className="h-full w-full border-0 bg-white"
-                />
-              ) : null}
-            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

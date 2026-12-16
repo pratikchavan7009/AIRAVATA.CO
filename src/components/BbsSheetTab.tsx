@@ -47,6 +47,7 @@ import { ShapeSchematicSvg } from './ShapeSchematicSvg.tsx';
 import { ShapeMasterModal } from './ShapeMasterModal.tsx';
 import { downloadBbsA4LandscapePdf } from '../utils/bbsPdfBuilder.ts';
 import { saveBlobFile } from '../utils/fileDownload.ts';
+import { ModalPortal } from './common/ModalPortal.tsx';
 
 interface Props {
   projectSettings: ProjectSettings;
@@ -1719,12 +1720,14 @@ export const BbsSheetTab: React.FC<Props> = ({
 
       {/* Enlarged Shape Schematic Modal */}
       {zoomedRow && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setZoomedRow(null)}
-        >
+        <ModalPortal onClose={() => setZoomedRow(null)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setZoomedRow(null)}
+          >
           <div
             className="apple-modal-enter w-full max-w-lg rounded-[30px] border border-black/[0.08] bg-white/95 p-6 text-[#121614] shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:text-[#F4F6F5]"
             onClick={(e) => e.stopPropagation()}
@@ -1791,6 +1794,7 @@ export const BbsSheetTab: React.FC<Props> = ({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* Shape Master Modal */}

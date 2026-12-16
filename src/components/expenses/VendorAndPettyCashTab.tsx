@@ -47,6 +47,7 @@ import {
 } from '../../utils/vendorStorage.ts';
 import { formatDateDDMMYYYY, getTodayIsoDate } from '../../utils/workerCalculator.ts';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 import { VendorFormModal } from './VendorFormModal.tsx';
 
 interface VendorAndPettyCashTabProps {
@@ -968,13 +969,18 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
       {/* MODAL 1: SETTLE / PAY VENDOR (FIFO OR MANUAL BILL SELECTION)       */}
       {/* ================================================================== */}
       {settlingVendorName && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Settle vendor ${settlingVendorName}`}
-        >
-          <form
+        <ModalPortal onClose={() => setSettlingVendorName(null)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Settle vendor ${settlingVendorName}`}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSettlingVendorName(null);
+            }}
+          >
+            <form
             onSubmit={handleConfirmVendorSettlement}
             className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           >
@@ -1203,20 +1209,26 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
               </div>
             </div>
           </form>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* ================================================================== */}
       {/* MODAL 2: ADD SITE CASH / IMPREST ENTRY                             */}
       {/* ================================================================== */}
       {pettyModalOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Add Site Cash or Imprest"
-        >
-          <form
+        <ModalPortal onClose={() => setPettyModalOpen(false)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add Site Cash or Imprest"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPettyModalOpen(false);
+            }}
+          >
+            <form
             onSubmit={handleAddPettyCash}
             className="apple-modal-enter flex w-full max-w-md flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           >
@@ -1370,7 +1382,8 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
               </button>
             </div>
           </form>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* ================================================================== */}
@@ -1396,13 +1409,18 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
       {/* MODAL 4: SAFE DELETE VENDOR CONFIRMATION DIALOG                    */}
       {/* ================================================================== */}
       {deleteTarget && (
-        <div
-          data-testid="delete-vendor-confirm-modal"
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Delete vendor ${deleteTarget.vendorName}`}
-        >
+        <ModalPortal onClose={() => setDeleteTarget(null)}>
+          <div
+            data-testid="delete-vendor-confirm-modal"
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Delete vendor ${deleteTarget.vendorName}`}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setDeleteTarget(null);
+            }}
+          >
           <div className="apple-modal-enter w-full max-w-md overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
             <div className="flex items-start justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div className="flex items-center gap-2.5">
@@ -1543,6 +1561,7 @@ export const VendorAndPettyCashTab: React.FC<VendorAndPettyCashTabProps> = ({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
     </div>
   );

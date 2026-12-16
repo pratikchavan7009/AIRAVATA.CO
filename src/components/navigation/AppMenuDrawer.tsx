@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { AppModule } from '../../types/workers.ts';
 import { TelemetryStatusDot } from '../ui/TelemetryPrimitives.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 
 interface AppMenuDrawerProps {
   isOpen: boolean;
@@ -96,23 +97,27 @@ export function AppMenuDrawer({
   if (!isOpen) return null;
 
   return (
-    <div
-      className="no-print fixed inset-0 z-50 flex justify-end"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Business Modules Navigation"
-    >
-      {/* Frosted Obsidian Scrim */}
-      <button
-        type="button"
-        aria-label="Close navigation menu"
-        onClick={onClose}
-        className="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity dark:bg-black/68"
-      />
+    <ModalPortal onClose={onClose}>
+      <div
+        className="no-print fixed inset-0 z-[100] flex justify-end"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Business Modules Navigation"
+      >
+        {/* Frosted Obsidian Scrim */}
+        <button
+          type="button"
+          aria-label="Close navigation menu"
+          onClick={onClose}
+          className="fixed inset-0 bg-black/45 backdrop-blur-md transition-opacity dark:bg-black/68"
+        />
 
-      {/* Smoky Glass Command Drawer */}
-      <aside className="apple-drawer-enter relative z-10 flex h-full w-full max-w-sm flex-col rounded-l-[28px] border-l border-black/[0.08] bg-white/94 shadow-2xl backdrop-blur-2xl dark:border-white/[0.13] dark:bg-[#0D110F]/94 dark:shadow-[inset_1px_0_0_rgba(255,255,255,0.10),-24px_0_64px_rgba(0,0,0,0.72)]">
-        <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-5 dark:border-white/[0.08]">
+        {/* Smoky Glass Command Drawer */}
+        <aside className="apple-drawer-enter relative z-10 flex h-full w-full max-w-sm flex-col rounded-l-[28px] border-l border-black/[0.08] bg-white/94 shadow-2xl backdrop-blur-2xl dark:border-white/[0.13] dark:bg-[#0D110F]/94 dark:shadow-[inset_1px_0_0_rgba(255,255,255,0.10),-24px_0_64px_rgba(0,0,0,0.72)]">
+          <div
+            className="flex items-center justify-between border-b border-black/[0.06] px-6 pb-4 dark:border-white/[0.08]"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+          >
           <div>
             <p className="font-mono text-[10px] font-medium tracking-[0.09em] uppercase text-[#5F6964] dark:text-[#8B9490]">
               Airavata Business Suite
@@ -315,5 +320,6 @@ export function AppMenuDrawer({
         </div>
       </aside>
     </div>
+    </ModalPortal>
   );
 }

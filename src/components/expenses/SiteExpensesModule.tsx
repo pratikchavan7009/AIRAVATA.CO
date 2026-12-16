@@ -78,6 +78,7 @@ import {
 import { SiteCashflowCard } from './SiteCashflowCard.tsx';
 import { VendorAndPettyCashTab } from './VendorAndPettyCashTab.tsx';
 import { useSiteContext } from '../../context/SiteContext.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 
 const MONTH_NAMES = [
   'January',
@@ -1490,40 +1491,44 @@ export const SiteExpensesModule: React.FC<SiteExpensesModuleProps> = ({
 
       {/* Zoomed Receipt Lightbox */}
       {zoomedReceipt && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Receipt photo for ${zoomedReceipt.title}`}
-          onClick={() => setZoomedReceipt(null)}
-        >
+        <ModalPortal onClose={() => setZoomedReceipt(null)}>
           <div
-            className="apple-modal-enter relative max-h-[90vh] max-w-xl overflow-hidden rounded-[30px] border border-white/[0.14] bg-[#111714]/95 p-5 shadow-2xl backdrop-blur-2xl"
-            onClick={(e) => e.stopPropagation()}
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Receipt photo for ${zoomedReceipt.title}`}
+            onClick={() => setZoomedReceipt(null)}
           >
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="ron-heading text-sm text-[#E6ECE9]">
-                  {zoomedReceipt.title}
-                </h3>
-                <p className="text-xs text-[#8E9994]">{zoomedReceipt.vendor}</p>
+            <div
+              className="apple-modal-enter relative max-h-[90vh] max-w-xl overflow-hidden rounded-[30px] border border-white/[0.14] bg-[#111714]/95 p-5 shadow-2xl backdrop-blur-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="ron-heading text-sm text-[#E6ECE9]">
+                    {zoomedReceipt.title}
+                  </h3>
+                  <p className="text-xs text-[#8E9994]">{zoomedReceipt.vendor}</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close receipt preview"
+                  onClick={() => setZoomedReceipt(null)}
+                  className="inline-flex h-8.5 items-center gap-1 rounded-full bg-white px-3.5 text-xs font-bold text-black hover:bg-[#E5E5EA]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  <span>Close</span>
+                </button>
               </div>
-              <button
-                type="button"
-                aria-label="Close receipt preview"
-                onClick={() => setZoomedReceipt(null)}
-                className="ron-icon-btn !h-8 !w-8 !text-[#E6ECE9]"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <img
+                src={zoomedReceipt.src}
+                alt={`Receipt for ${zoomedReceipt.title}`}
+                className="max-h-[75vh] w-full rounded-2xl object-contain"
+              />
             </div>
-            <img
-              src={zoomedReceipt.src}
-              alt={`Receipt for ${zoomedReceipt.title}`}
-              className="max-h-[75vh] w-full rounded-2xl object-contain"
-            />
           </div>
-        </div>
+        </ModalPortal>
       )}
     </main>
   );

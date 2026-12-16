@@ -8,6 +8,7 @@ import type { VendorProfile } from '../../types/vendors.ts';
 import { normalizeVendorKey, type UpsertVendorInput } from '../../utils/vendorStorage.ts';
 import { roundMoney } from '../../utils/expenseCalculator.ts';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 
 interface VendorFormModalProps {
   isOpen: boolean;
@@ -106,14 +107,19 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
     'mt-1.5 h-10 w-full rounded-xl border border-black/[0.1] bg-black/[0.025] px-3.5 text-sm text-[#121614] placeholder:text-[#5F6A65]/70 focus:border-[#121614] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-[#080C0A] dark:text-[#E6ECE9] dark:placeholder:text-[#73827A] dark:focus:border-[#34D399]/60';
 
   return (
-    <div
-      className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
-      role="dialog"
-      aria-modal="true"
-      aria-label={editingVendor ? `Edit Vendor ${editingVendor.name}` : 'Add New Vendor'}
-      data-testid="vendor-form-modal"
-    >
-      <form
+    <ModalPortal onClose={onClose}>
+      <div
+        className="no-print fixed inset-0 z-[110] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={editingVendor ? `Edit Vendor ${editingVendor.name}` : 'Add New Vendor'}
+        data-testid="vendor-form-modal"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <form
         onSubmit={handleSubmit}
         className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
       >
@@ -334,5 +340,6 @@ export const VendorFormModal: React.FC<VendorFormModalProps> = ({
         </div>
       </form>
     </div>
+    </ModalPortal>
   );
 };

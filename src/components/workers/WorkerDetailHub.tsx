@@ -33,6 +33,7 @@ import {
   maskAadhaar,
 } from '../../utils/workerCalculator.ts';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 import { WorkerCalendarTab } from './WorkerCalendarTab.tsx';
 import {
   PartialSalarySlipEngine,
@@ -274,13 +275,18 @@ export function WorkerDetailHub({
     'mt-1.5 h-9 w-full rounded-xl border border-black/[0.1] bg-white/80 px-3 text-sm text-[#121614] transition-all focus:border-[#121614]/45 focus:ring-2 focus:ring-black/10 focus:outline-none dark:border-white/[0.11] dark:bg-[#080C0A] dark:text-[#F4F6F5] dark:focus:border-white/45 dark:focus:ring-white/15';
 
   return (
-    <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${worker.name} — Worker Detail Hub`}
-    >
-      <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[32px] border border-black/[0.09] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+    <ModalPortal onClose={onClose}>
+      <div
+        className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 backdrop-blur-md sm:p-5 dark:bg-black/75"
+        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${worker.name} — Worker Detail Hub`}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <div className="apple-modal-enter flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[32px] border border-black/[0.09] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.11] dark:bg-[#111714]/95 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
         {/* Top Modal Header */}
         <div className="flex items-center justify-between gap-4 border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
           <div className="min-w-0">
@@ -328,9 +334,11 @@ export function WorkerDetailHub({
               type="button"
               onClick={onClose}
               aria-label="Close worker detail hub"
-              className="ron-icon-btn h-8.5 w-8.5 shrink-0"
+              data-testid="worker-hub-close-btn"
+              className="inline-flex h-8.5 items-center gap-1 rounded-full border border-black/15 bg-black/[0.06] px-3 text-xs font-bold text-[#121614] transition-colors hover:bg-black/[0.12] dark:border-white/20 dark:bg-white/15 dark:text-white dark:hover:bg-white/25 shrink-0"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Close</span>
             </button>
           </div>
         </div>
@@ -823,5 +831,6 @@ export function WorkerDetailHub({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

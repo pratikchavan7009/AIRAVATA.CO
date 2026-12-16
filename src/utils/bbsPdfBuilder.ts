@@ -9,6 +9,7 @@ import {
 } from '../types/bbs.ts';
 import type { ProjectSettings } from '../types/billing.ts';
 import { formatDateIN, formatINR } from './indianWords.ts';
+import { savePdfDocument } from './fileDownload.ts';
 
 function fmt2(n: number): string {
   return (Number.isFinite(n) ? n : 0).toFixed(2);
@@ -547,5 +548,5 @@ export function downloadBbsA4LandscapePdf(
     .replace(/^_+|_+$/g, '');
   const filename = `${safeProject}_BBS_${safeBill}_A4.pdf`;
 
-  doc.save(filename);
+  savePdfDocument(doc, filename);
 }

@@ -18,6 +18,7 @@ import {
   formatDeductionKpiSubline,
   getDeductionConfig,
 } from './billingCalculator.ts';
+import { savePdfDocument } from './fileDownload.ts';
 
 export type ProPdfScope = 'current' | 'full';
 
@@ -1509,5 +1510,5 @@ export function downloadProExecutivePdf(params: {
     scope === 'full'
       ? 'Full_Billing_Pack_Pro'
       : `${sanitize(activeTab, 'Sheet')}_Pro`;
-  doc.save(`${safeProj}_${safeBill}_${suffix}.pdf`);
+  savePdfDocument(doc, `${safeProj}_${safeBill}_${suffix}.pdf`);
 }

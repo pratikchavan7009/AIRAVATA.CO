@@ -18,6 +18,7 @@ import {
 } from './expenseCalculator.ts';
 import { numberToIndianWords } from './indianWords.ts';
 import { formatDateDDMMYYYY, formatMonthLabel, getTodayIsoDate } from './workerCalculator.ts';
+import { savePdfDocument } from './fileDownload.ts';
 
 // ---------------------------------------------------------------------------
 // Monochrome Print-Friendly Palette & Safe "Rs. " Currency Formatting
@@ -479,7 +480,7 @@ export function buildSiteExpensesPdfDoc(
 
 export function exportSiteExpensesPdf(params: ExportSiteExpensesPdfParams): string {
   const { doc, filename } = buildSiteExpensesPdfDoc(params);
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }
 
@@ -771,7 +772,7 @@ export function buildVendorStatementPdfDoc(
 
 export function exportVendorStatementPdf(params: ExportVendorStatementPdfParams): string {
   const { doc, filename } = buildVendorStatementPdfDoc(params);
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }
 
@@ -1205,7 +1206,7 @@ export function buildAllSitesExpensesPdfDoc(
 
 export function exportAllSitesExpensesPdf(params: ExportAllSitesExpensesPdfParams): string {
   const { doc, filename } = buildAllSitesExpensesPdfDoc(params);
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }
 

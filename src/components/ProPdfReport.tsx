@@ -8,6 +8,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { ModalPortal } from './common/ModalPortal.tsx';
 import type {
   BillingSummary,
   PreviewTab,
@@ -146,17 +147,24 @@ export const ProPdfReport: React.FC<Props> = ({
       : [activeTab];
 
   return (
-    <div
-      className="pro-pdf-modal-backdrop fixed inset-0 z-50 flex flex-col bg-slate-950/75 backdrop-blur-xs print:static print:inset-auto print:block print:bg-white print:backdrop-blur-none"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Executive Pro PDF Preview & Export"
-    >
-      {/* Dynamic @page size for Browser Print */}
-      <style>{`@media print { @page { size: A4 ${orientation}; margin: 10mm; } }`}</style>
+    <ModalPortal onClose={onClose}>
+      <div
+        className="pro-pdf-modal-backdrop fixed inset-0 z-[100] flex flex-col bg-slate-950/75 backdrop-blur-xs print:static print:inset-auto print:block print:bg-white print:backdrop-blur-none"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Executive Pro PDF Preview & Export"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        {/* Dynamic @page size for Browser Print */}
+        <style>{`@media print { @page { size: A4 ${orientation}; margin: 10mm; } }`}</style>
 
-      {/* Modal Control Bar (hidden on print) */}
-      <div className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-3 shadow-sm dark:border-[#262626] dark:bg-[#0D0D0D]">
+        {/* Modal Control Bar (hidden on print) */}
+        <div
+          className="no-print flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 pb-3 shadow-sm dark:border-[#262626] dark:bg-[#0D0D0D]"
+          style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+        >
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#0F294A] text-white">
@@ -238,15 +246,22 @@ export const ProPdfReport: React.FC<Props> = ({
             type="button"
             onClick={onClose}
             aria-label="Close Pro PDF preview"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-[#2A2A2A] dark:bg-[#161616] dark:text-[#94A3B8] dark:hover:text-white"
+            data-testid="pro-pdf-top-close"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-black/15 bg-black/[0.06] px-4 text-xs font-bold text-slate-900 transition-colors hover:bg-black/[0.12] dark:border-white/25 dark:bg-white/15 dark:text-white dark:hover:bg-white/25"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
+            <span>Close</span>
           </button>
         </div>
       </div>
 
       {/* Scrollable Pure-White Print Preview Area */}
-      <div className="flex-1 overflow-y-auto bg-slate-200/90 p-4 sm:p-6 dark:bg-[#111111] print:overflow-visible print:bg-white print:p-0">
+      <div
+        className="flex-1 overflow-y-auto bg-slate-200/90 p-4 pb-24 sm:p-6 sm:pb-24 dark:bg-[#111111] print:overflow-visible print:bg-white print:p-0"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
         <div
           className={`pro-pdf-print-root mx-auto space-y-6 print:max-w-none print:space-y-0 ${
             isSingleTaxInvoice ? 'max-w-[820px]' : 'max-w-[1160px]'
@@ -290,7 +305,32 @@ export const ProPdfReport: React.FC<Props> = ({
           ))}
         </div>
       </div>
+
+      {/* Floating Bottom Bar for Effortless One-Tap Close on iPadOS Standalone PWA */}
+      <div className="no-print pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-black/15 bg-white/95 px-3 py-2 shadow-2xl backdrop-blur-2xl dark:border-white/20 dark:bg-[#121614]/95">
+          <button
+            type="button"
+            disabled={isDownloading}
+            onClick={handleDownloadPdf}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#0F294A] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1E3A5F] disabled:opacity-60"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span>Download Pro PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            data-testid="pro-pdf-bottom-close"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-black/[0.08] px-4 text-xs font-bold text-slate-900 transition-colors hover:bg-black/[0.15] dark:bg-white dark:text-[#050706] dark:hover:bg-[#E7ECE9]"
+          >
+            <X className="h-3.5 w-3.5" />
+            <span>Close</span>
+          </button>
+        </div>
+      </div>
     </div>
+    </ModalPortal>
   );
 };
 

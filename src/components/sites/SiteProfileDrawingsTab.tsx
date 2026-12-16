@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   Download,
-  ExternalLink,
   Eye,
   FileCode2,
   FileText,
@@ -13,6 +12,7 @@ import {
   Layers,
   Loader2,
   Search,
+  Share2,
   Trash2,
   Upload,
   X,
@@ -39,6 +39,8 @@ import {
   updateVaultItemMeta,
 } from '../../utils/siteVaultDb.ts';
 import { formatDateDDMMYYYY, getTodayIsoDate } from '../../utils/workerCalculator.ts';
+import { savePdfBlob, shareFileNative } from '../../utils/fileDownload.ts';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 
 interface SiteProfileDrawingsTabProps {
   site: SiteProfile;
@@ -313,10 +315,35 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
         onNotify('Drawing binary not found in vault.', 'error');
         return;
       }
-      triggerBlobDownload(res.blob, res.fileName);
-      onNotify(`Downloaded ${res.fileName}`);
+      if (dwg.fileKind === 'PDF') {
+        savePdfBlob(res.blob, res.fileName);
+      } else {
+        triggerBlobDownload(res.blob, res.fileName);
+        onNotify(`Downloaded ${res.fileName}`);
+      }
     } catch {
       onNotify('Failed to download drawing.', 'error');
+    }
+  };
+
+  const handleShareDrawing = async (dwg: SiteDrawingMeta) => {
+    try {
+      const res = await getVaultFileBlob(dwg.id);
+      if (!res) {
+        onNotify('Drawing binary not found in vault.', 'error');
+        return;
+      }
+      const mimeType =
+        dwg.fileKind === 'PDF'
+          ? 'application/pdf'
+          : res.blob.type || 'application/octet-stream';
+      const shared = await shareFileNative(res.blob, res.fileName, mimeType);
+      if (!shared) {
+        await handleDownloadDrawing(dwg);
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
+      await handleDownloadDrawing(dwg);
     }
   };
 
@@ -707,16 +734,21 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
 
       {/* UPLOAD / NEW REVISION DRAWING MODAL */}
       {uploadOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
-          role="dialog"
-          aria-modal="true"
-          aria-label={
-            supersedingDrawing
-              ? `Upload New Revision for ${supersedingDrawing.drawingNo}`
-              : 'Upload Engineering Drawing'
-          }
-        >
+        <ModalPortal onClose={() => setUploadOpen(false)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              supersedingDrawing
+                ? `Upload New Revision for ${supersedingDrawing.drawingNo}`
+                : 'Upload Engineering Drawing'
+            }
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setUploadOpen(false);
+            }}
+          >
           <form
             onSubmit={handleSaveDrawing}
             className="apple-modal-enter flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-2xl backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#101412]/95"
@@ -961,121 +993,158 @@ export const SiteProfileDrawingsTab: React.FC<SiteProfileDrawingsTabProps> = ({
               </button>
             </div>
           </form>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* PREVIEW MODAL FOR PDF & ZOOMABLE IMAGE DRAWINGS */}
       {previewDrawing && (
-        <div
-          className="no-print fixed inset-0 z-50 flex flex-col bg-black/92 p-3 backdrop-blur-xl sm:p-5"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Drawing Preview: ${previewDrawing.drawingNo}`}
-          data-testid="drawing-preview-modal"
-        >
-          <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/[0.14] bg-[#141416] shadow-2xl">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-3.5 text-[#F5F5F7]">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-semibold">
-                    {previewDrawing.drawingNo} · {previewDrawing.revision}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getApprovalStyle(
-                      previewDrawing.approvalStatus
-                    )}`}
-                  >
-                    {getApprovalLabel(previewDrawing.approvalStatus)}
-                  </span>
+        <ModalPortal onClose={() => setPreviewDrawing(null)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex flex-col bg-black/92 p-3 pb-5 backdrop-blur-xl sm:p-5"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Drawing Preview: ${previewDrawing.drawingNo}`}
+            data-testid="drawing-preview-modal"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPreviewDrawing(null);
+            }}
+          >
+            <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-white/[0.14] bg-[#141416] shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] px-5 py-3.5 text-[#F5F5F7]">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-semibold">
+                      {previewDrawing.drawingNo} · {previewDrawing.revision}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getApprovalStyle(
+                        previewDrawing.approvalStatus
+                      )}`}
+                    >
+                      {getApprovalLabel(previewDrawing.approvalStatus)}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-white/70">
+                    {previewDrawing.title} · {previewDrawing.discipline}
+                  </p>
                 </div>
-                <p className="mt-0.5 truncate text-xs text-white/70">
-                  {previewDrawing.title} · {previewDrawing.discipline}
-                </p>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  {previewDrawing.fileKind === 'IMAGE' && (
+                    <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.08] p-1">
+                      <button
+                        type="button"
+                        aria-label="Zoom out drawing"
+                        onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/15"
+                      >
+                        <ZoomOut className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoom(1)}
+                        className="px-2 font-mono text-[11px] font-semibold tabular-nums"
+                      >
+                        {Math.round(zoom * 100)}%
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Zoom in drawing"
+                        onClick={() => setZoom((z) => Math.min(3.5, Number((z + 0.25).toFixed(2))))}
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/15"
+                      >
+                        <ZoomIn className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => handleShareDrawing(previewDrawing)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/[0.18] bg-white/[0.1] px-3.5 text-xs font-semibold text-white hover:bg-white/[0.18]"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Save / Share</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadDrawing(previewDrawing)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-black hover:bg-[#E5E5EA]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Download</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-label="Close drawing preview"
+                    data-testid="drawing-preview-top-close"
+                    onClick={() => setPreviewDrawing(null)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-black shadow-sm hover:bg-[#E5E5EA]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    <span>Close</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {previewDrawing.fileKind === 'IMAGE' && (
-                  <div className="inline-flex items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.08] p-1">
-                    <button
-                      type="button"
-                      aria-label="Zoom out drawing"
-                      onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/15"
-                    >
-                      <ZoomOut className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setZoom(1)}
-                      className="px-2 font-mono text-[11px] font-semibold tabular-nums"
-                    >
-                      {Math.round(zoom * 100)}%
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Zoom in drawing"
-                      onClick={() => setZoom((z) => Math.min(3.5, Number((z + 0.25).toFixed(2))))}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full hover:bg-white/15"
-                    >
-                      <ZoomIn className="h-3.5 w-3.5" />
-                    </button>
+              <div className="relative flex flex-1 items-center justify-center overflow-auto bg-[#0A0A0C]">
+                {previewLoading ? (
+                  <Loader2 className="h-8 w-8 animate-spin text-white/70" />
+                ) : previewUrl && previewDrawing.fileKind === 'PDF' ? (
+                  <iframe
+                    src={previewUrl}
+                    title={`Drawing PDF ${previewDrawing.drawingNo}`}
+                    className="h-full w-full border-0 bg-white pb-16"
+                  />
+                ) : previewUrl && previewDrawing.fileKind === 'IMAGE' ? (
+                  <div className="flex min-h-full min-w-full items-center justify-center p-6 pb-20">
+                    <img
+                      src={previewUrl}
+                      alt={previewDrawing.title}
+                      style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
+                      className="max-h-[75vh] max-w-[90vw] rounded-xl object-contain transition-transform duration-150"
+                    />
                   </div>
-                )}
+                ) : null}
+              </div>
+            </div>
 
-                {previewDrawing.fileKind === 'PDF' && previewUrl && (
-                  <a
-                    href={previewUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-8.5 items-center gap-1.5 rounded-full border border-white/[0.16] bg-white/[0.08] px-3.5 text-xs font-semibold text-white hover:bg-white/[0.15]"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    <span>Open in New Tab</span>
-                  </a>
-                )}
-
+            {/* Floating Bottom Bar for Easy iPad Dismissal */}
+            <div className="pointer-events-none fixed inset-x-0 bottom-5 z-20 flex justify-center px-4">
+              <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/20 bg-[#121614]/95 px-3 py-2 shadow-2xl backdrop-blur-2xl">
+                <button
+                  type="button"
+                  onClick={() => handleShareDrawing(previewDrawing)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>Save / Share</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => handleDownloadDrawing(previewDrawing)}
-                  className="inline-flex h-8.5 items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-black hover:bg-[#E5E5EA]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white hover:bg-white/20"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Download</span>
                 </button>
-
                 <button
                   type="button"
-                  aria-label="Close drawing preview"
+                  data-testid="drawing-preview-bottom-close"
                   onClick={() => setPreviewDrawing(null)}
-                  className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.1] text-white hover:bg-white/[0.2]"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-4 text-xs font-bold text-black hover:bg-[#E5E5EA]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
+                  <span>Close</span>
                 </button>
               </div>
             </div>
-
-            <div className="relative flex flex-1 items-center justify-center overflow-auto bg-[#0A0A0C]">
-              {previewLoading ? (
-                <Loader2 className="h-8 w-8 animate-spin text-white/70" />
-              ) : previewUrl && previewDrawing.fileKind === 'PDF' ? (
-                <iframe
-                  src={previewUrl}
-                  title={`Drawing PDF ${previewDrawing.drawingNo}`}
-                  className="h-full w-full border-0 bg-white"
-                />
-              ) : previewUrl && previewDrawing.fileKind === 'IMAGE' ? (
-                <div className="flex min-h-full min-w-full items-center justify-center p-6">
-                  <img
-                    src={previewUrl}
-                    alt={previewDrawing.title}
-                    style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
-                    className="max-h-[75vh] max-w-[90vw] rounded-xl object-contain transition-transform duration-150"
-                  />
-                </div>
-              ) : null}
-            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </div>
   );

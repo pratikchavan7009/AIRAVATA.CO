@@ -25,6 +25,7 @@ import {
   parseMonthKey,
 } from './workerCalculator.ts';
 import { numberToIndianWords } from './indianWords.ts';
+import { savePdfDocument } from './fileDownload.ts';
 
 // ---------------------------------------------------------------------------
 // Palette & ASCII / Indian Currency Formatting Helpers (Zero Unicode "₹"!)
@@ -516,7 +517,7 @@ export function exportAttendanceMusterPdf(
   settings: ProjectSettings
 ): string {
   const { doc, filename } = buildAttendanceMusterPdf(workers, attendanceMap, monthKey, settings);
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }
 
@@ -828,7 +829,7 @@ export function exportPaymentDashboardPdf(
   settings: ProjectSettings
 ): string {
   const { doc, filename } = buildPaymentDashboardPdf(summaryData, monthKey, settings);
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }
 
@@ -1295,7 +1296,7 @@ export function exportWorkerMonthlyPdf(
     monthKey,
     settings
   );
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }
 
@@ -1801,6 +1802,6 @@ export function exportSalarySlipPdf(
   settings: ProjectSettings
 ): string {
   const { doc, filename } = buildSalarySlipPdf(worker, settlementOrDraft, settings);
-  doc.save(filename);
+  savePdfDocument(doc, filename);
   return filename;
 }

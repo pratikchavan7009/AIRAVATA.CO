@@ -6,6 +6,7 @@ import { suggestSiteCode } from '../../utils/siteStorage.ts';
 import { compressReceiptImageToDataUrl } from '../../utils/expenseCalculator.ts';
 import { getTodayIsoDate } from '../../utils/workerCalculator.ts';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 
 interface SiteFormModalProps {
   isOpen: boolean;
@@ -161,13 +162,18 @@ export const SiteFormModal: React.FC<SiteFormModalProps> = ({
     'mt-1.5 h-10 w-full rounded-xl border border-black/[0.09] bg-black/[0.03] px-3.5 text-xs text-[#121614] placeholder:text-[#5F6964]/70 focus:border-[#121614] focus:bg-white focus:outline-none dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#F3F5F4] dark:focus:border-white/40 dark:focus:bg-[#131816]';
 
   return (
-    <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
-      role="dialog"
-      aria-modal="true"
-      aria-label={editingSite ? `Edit Site ${editingSite.name}` : 'Add New Construction Site'}
-    >
-      <form
+    <ModalPortal onClose={onClose}>
+      <div
+        className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-3 backdrop-blur-md sm:p-5 dark:bg-black/80"
+        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={editingSite ? `Edit Site ${editingSite.name}` : 'Add New Construction Site'}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+      >
+        <form
         onSubmit={handleSubmit}
         className="apple-modal-enter flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[30px] border border-black/[0.08] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.28)] backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#101412]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
       >
@@ -470,5 +476,6 @@ export const SiteFormModal: React.FC<SiteFormModalProps> = ({
         </div>
       </form>
     </div>
+    </ModalPortal>
   );
 };

@@ -56,6 +56,7 @@ import {
 import { saveBlobFile } from '../../utils/fileDownload.ts';
 import { useSiteContext } from '../../context/SiteContext.tsx';
 import { WheelNumberInput } from '../common/WheelNumberInput.tsx';
+import { ModalPortal } from '../common/ModalPortal.tsx';
 import { WorkforcePulseWireframe } from '../ui/ArchitecturalWireframes.tsx';
 import { TelemetryStatusDot } from '../ui/TelemetryPrimitives.tsx';
 import { WorkerAttendanceCard } from './WorkerAttendanceCard.tsx';
@@ -1445,13 +1446,18 @@ export function WorkersModule({
       {/* ADD WORKER MODAL                                                     */}
       {/* ==================================================================== */}
       {addWorkerOpen && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-md dark:bg-black/75"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Add New Worker"
-        >
-          <form
+        <ModalPortal onClose={() => setAddWorkerOpen(false)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md dark:bg-black/75"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Add New Worker"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setAddWorkerOpen(false);
+            }}
+          >
+            <form
             onSubmit={handleCreateWorker}
             className="apple-modal-enter w-full max-w-lg overflow-hidden rounded-[30px] border border-black/[0.09] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           >
@@ -1664,19 +1670,25 @@ export function WorkersModule({
               </button>
             </div>
           </form>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* ==================================================================== */}
       {/* QUICK ADVANCE MODAL                                                  */}
       {/* ==================================================================== */}
       {quickAdvTarget && quickAdvWorker && (
-        <div
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-md dark:bg-black/75"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Give Advance to ${quickAdvWorker.name}`}
-        >
+        <ModalPortal onClose={() => setQuickAdvTarget(null)}>
+          <div
+            className="no-print fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md dark:bg-black/75"
+            style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 20px)' }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Give Advance to ${quickAdvWorker.name}`}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setQuickAdvTarget(null);
+            }}
+          >
           <div className="apple-modal-enter w-full max-w-md overflow-hidden rounded-[30px] border border-black/[0.09] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.25)] backdrop-blur-2xl dark:border-white/[0.12] dark:bg-[#111714]/95 dark:shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
             <div className="flex items-center justify-between border-b border-black/[0.06] px-6 py-4 dark:border-white/[0.08]">
               <div>
@@ -1797,6 +1809,7 @@ export function WorkersModule({
             </div>
           </div>
         </div>
+        </ModalPortal>
       )}
 
       {/* ==================================================================== */}
